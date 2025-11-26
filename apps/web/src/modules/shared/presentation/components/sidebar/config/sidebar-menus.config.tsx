@@ -1,0 +1,20 @@
+import { ReactNode } from 'react'
+
+import { Coffee } from '@frontend/web/ui'
+
+export type SideBarMenuConfig = {
+  title: string
+  path: string
+  icon?: ReactNode
+  isActive?: (currentPath: string) => boolean
+  submenus?: SideBarMenuConfig[]
+}
+
+export const sidebarMenusConfig: SideBarMenuConfig[] = [
+  {
+    title: 'Usuários',
+    icon: <Coffee />,
+    path: '/administracao',
+    isActive: (location: string) => location.includes('administracao'),
+  },
+]

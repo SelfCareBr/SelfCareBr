@@ -1,0 +1,33 @@
+{
+  "name": "backend-shared-value-objects",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/value-objects/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/backend/shared/value-objects/jest.config.ts",
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "512MB",
+        "testMatch": ["**/*.spec.ts"]
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/value-objects",
+        "main": "libs/backend/shared/value-objects/src",
+        "tsConfig": "libs/backend/shared/value-objects/tsconfig.lib.json"
+      }
+    }
+  },
+  "tags": ["backend"]
+}

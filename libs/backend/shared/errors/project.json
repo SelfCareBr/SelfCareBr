@@ -1,0 +1,24 @@
+{
+  "name": "backend-shared-errors",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/errors/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/errors",
+        "main": "libs/backend/shared/errors/src",
+        "tsConfig": "libs/backend/shared/errors/tsconfig.lib.json"
+      }
+    }
+  },
+  "tags": ["backend"]
+}

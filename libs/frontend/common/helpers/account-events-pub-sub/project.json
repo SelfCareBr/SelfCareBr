@@ -1,0 +1,19 @@
+{
+  "name": "frontend-account-events-pub-sub",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/helpers/account-events-pub-sub/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/helpers/account-events-pub-sub",
+        "main": "libs/frontend/common/helpers/account-events-pub-sub/src/index.ts",
+        "tsConfig": "libs/frontend/common/helpers/account-events-pub-sub/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    }
+  }
+}

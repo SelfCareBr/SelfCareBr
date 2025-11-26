@@ -1,0 +1,21 @@
+{
+  "name": "libs-frontend-common-errors",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/errors/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/errors",
+        "main": "libs/frontend/common/errors/src/index.ts",
+        "tsConfig": "libs/frontend/common/errors/tsconfig.lib.json",
+        "assets": ["libs/frontend/common/errors/*.md"],
+        "format": ["cjs"],
+        "generatePackageJson": true
+      }
+    }
+  }
+}

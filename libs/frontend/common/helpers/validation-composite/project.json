@@ -1,0 +1,19 @@
+{
+  "name": "frontend-validation-composite",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/helpers/validation-composite/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/helpers/validation-composite",
+        "main": "libs/frontend/common/helpers/validation-composite/src/index.ts",
+        "tsConfig": "libs/frontend/common/helpers/validation-composite/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    }
+  }
+}

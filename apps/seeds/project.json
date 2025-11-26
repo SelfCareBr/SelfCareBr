@@ -1,0 +1,68 @@
+{
+  "name": "seeds",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/seeds/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputFileName": "main.js",
+        "format": ["cjs"],
+        "outputPath": "dist/apps/seeds",
+        "tsConfig": "apps/seeds/tsconfig.app.json",
+        "assets": [
+          {
+            "glob": "schema.prisma",
+            "input": "libs/backend/shared/database/src/prisma",
+            "output": "."
+          },
+          {
+            "glob": ".env*",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/backend/shared/database/src/prisma/migrations/",
+            "output": "migrations/"
+          }
+        ],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/seeds/webpack.config.js",
+        "generatePackageJson": true,
+        "watch": false,
+        "main": "apps/seeds/src/index.ts"
+      },
+      "configurations": {}
+    },
+    "run": {
+      "executor": "@nx/js:node",
+      "options": {
+        "buildTarget": "seeds:build",
+        "watch": false
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/seeds/**/*.ts"],
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "compiler": "tsc",
+        "outputPath": "dist/apps/seeds",
+        "main": "apps/seeds/src/development",
+        "tsConfig": "apps/seeds/tsconfig.app.json",
+        "isolatedConfig": true
+      }
+    }
+  },
+  "tags": ["seeds"]
+}

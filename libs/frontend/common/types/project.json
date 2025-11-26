@@ -1,0 +1,20 @@
+{
+  "name": "frontend-types",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/types/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/types",
+        "main": "libs/frontend/common/types/src/index.ts",
+        "tsConfig": "libs/frontend/common/types/tsconfig.lib.json",
+        "assets": [],
+        "format": ["cjs"]
+      }
+    }
+  }
+}

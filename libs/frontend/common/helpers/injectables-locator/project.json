@@ -1,0 +1,19 @@
+{
+  "name": "frontend-injectables-locator",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/helpers/injectables-locator/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/helpers/injectables-locator",
+        "main": "libs/frontend/common/helpers/injectables-locator/src/index.ts",
+        "tsConfig": "libs/frontend/common/helpers/injectables-locator/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    }
+  }
+}

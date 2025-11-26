@@ -1,0 +1,55 @@
+import { PropsWithChildren } from 'react'
+
+import { InjectablesLocator } from '@frontend/common/helpers/injectables-locator'
+import { InjectablesContext, useInjectable } from '@frontend/common/presentation/context'
+
+import { makeAuthenticateUseCase } from '@/modules/auth/factories/make-authenticate-use-case'
+import { makeConfirmSignInUseCase } from '@/modules/auth/use-cases/confirm-signin/confirm-signin-use-case.factory'
+import { makeForgotPasswordConfirmUseCase } from '@/modules/auth/use-cases/forgot-password-confirm/forgot-password-confirm-use-case.factory'
+import { makeForgotPasswordVerifyUseCase } from '@/modules/auth/use-cases/forgot-password-verify/make-forgot-password-verify-use-case.factory'
+import { makeForgotPasswordUseCase } from '@/modules/auth/use-cases/forgot-password/make-forgot-password-use-case'
+import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-case.factory'
+// removed unused domains: campaign, category, cities, establishments, plans, users
+import { makeCreateUserUseCase } from '@/modules/users/use-cases/create-user/create-user-use-case.factory'
+import { makeListUsersUseCase } from '@/modules/users/use-cases/list-users/list-users-use-case.factory'
+import { makeRemoveUserUseCase } from '@/modules/users/use-cases/remove-user/remove-user-use-case.factory'
+import { makeShowUserUseCase } from '@/modules/users/use-cases/show-user/show-user-use-case.factory'
+import { makeUpdateAvatarProfileUseCase } from '@/modules/users/use-cases/update-avatar-profile/update-avatar-profile-use-case.factory'
+import { makeUpdateUserProfilePasswordUseCase } from '@/modules/users/use-cases/update-user-profile-password/update-user-profile-password-use-case.factory'
+import { makeUpdateUserUseCase } from '@/modules/users/use-cases/update-user/update-user-use-case.factory'
+// removed unused domains
+
+import { makeLocalStorageAdapter } from '../../factories/cache/make-local-storage-adapter'
+
+const locator = new InjectablesLocator()
+
+const injectables = {
+  authenticateUseCase: makeAuthenticateUseCase,
+  accountStorageAdapter: makeLocalStorageAdapter,
+  signInUseCase: makeSignInUseCase,
+  confirmSignInUseCase: makeConfirmSignInUseCase,
+  forgotPasswordUseCase: makeForgotPasswordUseCase,
+  forgotPasswordVerifyUseCase: makeForgotPasswordVerifyUseCase,
+  forgotPasswordConfirmUseCase: makeForgotPasswordConfirmUseCase,
+  createUserUseCase: makeCreateUserUseCase,
+  updateUserUseCase: makeUpdateUserUseCase,
+  removeUserUseCase: makeRemoveUserUseCase,
+  showUserUseCase: makeShowUserUseCase,
+  listUsersUseCase: makeListUsersUseCase,
+  updateAvatarProfileUseCase: makeUpdateAvatarProfileUseCase,
+  updateUserProfilePasswordUseCase: makeUpdateUserProfilePasswordUseCase,
+} as const
+
+type InjectableKey = keyof typeof injectables
+
+Object.keys(injectables).forEach((key) => {
+  locator.register(key, injectables[key as InjectableKey])
+})
+
+export function InjectableProvider({ children }: PropsWithChildren) {
+  return <InjectablesContext.Provider value={locator}>{children}</InjectablesContext.Provider>
+}
+
+export function useInjectableProvider<T extends keyof typeof injectables>(key: T) {
+  return useInjectable<ReturnType<(typeof injectables)[T]>>(key)
+}

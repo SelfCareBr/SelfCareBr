@@ -1,0 +1,23 @@
+{
+  "name": "frontend-infra-cache-local-storage",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/infra/cache/local-storage/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/infra/cache/local-storage",
+        "main": "libs/frontend/common/infra/cache/local-storage/src/index.ts",
+        "tsConfig": "libs/frontend/common/infra/cache/local-storage/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    }
+  }
+}

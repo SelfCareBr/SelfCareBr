@@ -1,0 +1,62 @@
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "allowJs": false,
+    "esModuleInterop": false,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "types": ["vite/client"],
+    "baseUrl": "./",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/modules/users/*": ["src/modules/users/*"],
+      "@assets/*": ["../../assets/*"],
+      "@frontend/common/decorators": ["../../libs/frontend/common/decorators/src/index.ts"],
+      "@frontend/common/errors": ["../../libs/frontend/common/errors/src/index.ts"],
+      "@frontend/common/helpers/account-events-pub-sub": [
+        "../../libs/frontend/common/helpers/account-events-pub-sub/src/index.ts"
+      ],
+      "@frontend/common/helpers/injectables-locator": [
+        "../../libs/frontend/common/helpers/injectables-locator/src/index.ts"
+      ],
+      "@frontend/common/helpers/validation-builder": [
+        "../../libs/frontend/common/helpers/validation-builder/src/index.ts"
+      ],
+      "@frontend/common/helpers/validation-composite": [
+        "../../libs/frontend/common/helpers/validation-composite/src/index.ts"
+      ],
+      "@frontend/common/infra/cache/local-storage": [
+        "../../libs/frontend/common/infra/cache/local-storage/src/index.ts"
+      ],
+      "@frontend/common/infra/http/axios": [
+        "../../libs/frontend/common/infra/http/axios/src/index.ts"
+      ],
+      "@frontend/common/presentation/context": [
+        "../../libs/frontend/common/presentation/context/src/index.ts"
+      ],
+      "@frontend/common/presentation/hooks": [
+        "../../libs/frontend/common/presentation/hooks/src/index.ts"
+      ],
+      "@frontend/common/protocols": ["../../libs/frontend/common/protocols/src/index.ts"],
+      "@frontend/common/types": ["../../libs/frontend/common/types/src/index.ts"],
+      "@frontend/common/utils": ["../../libs/frontend/common/utils/src/index.ts"],
+      "@frontend/common/validation/protocols": [
+        "../../libs/frontend/common/validation/protocols/src/index.ts"
+      ],
+      "@frontend/common/validation/validators": [
+        "../../libs/frontend/common/validation/validators/src/index.ts"
+      ],
+      "@frontend/web/ui": ["../../libs/frontend/web/ui/src/index.ts"],
+
+      "@shared/contracts": ["../../libs/shared/contracts/src/index.ts"]
+    }
+  },
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ],
+  "extends": "../../tsconfig.base.json"
+}

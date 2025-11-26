@@ -1,0 +1,44 @@
+{
+  "name": "backend-shared-views",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/views/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/backend/shared/views/**/*.ts"],
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/views",
+        "main": "libs/backend/shared/views/src",
+        "tsConfig": "libs/backend/shared/views/tsconfig.spec.json",
+        "compiler": "tsc",
+        "target": "esnext"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/backend/shared/views/jest.config.ts",
+        "passWithNoTests": true,
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "512MB"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  },
+  "tags": []
+}

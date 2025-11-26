@@ -1,0 +1,5 @@
+export * from './storage-provider.interface'
+export * from './implementations/fake-storage.provider'
+export * from './implementations/local-storage.provider'
+export * from './implementations/s3-storage.provider'
+export * from './storage-provider.factory'

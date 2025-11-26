@@ -1,0 +1,111 @@
+body {
+  background-color: #fff;
+  width: 100%;
+  max-width: 580px;
+}
+
+h1 {
+  color: #212324;
+  font-family: Poppins, sans-serif;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+p {
+  color: #6c7072;
+  font-family: Poppins, sans-serif;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+p.greetings {
+  color: #383b3d;
+  font-family: Poppins, sans-serif;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+p.signature {
+  color: #6c7072;
+  font-family: Poppins, sans-serif;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+p.confirmationCode {
+  color: #fff;
+  font-family: Poppins, sans-serif;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+  padding-top: 16px;
+}
+
+.box {
+  align-items: center;
+  justify-content: center;
+  width: 156px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #141519;
+  padding: 0;
+  align-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+a {
+  color: #141519;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-family: Poppins, sans-serif;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 1.25px;
+  text-decoration: none;
+}
+
+a.email {
+  color: #212324;
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  font-family: Poppins, sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+}

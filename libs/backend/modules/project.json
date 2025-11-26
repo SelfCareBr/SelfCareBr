@@ -1,0 +1,72 @@
+{
+  "name": "backend-modules",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/modules/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/modules",
+        "main": "libs/backend/modules/src",
+        "tsConfig": "libs/backend/modules/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/backend/modules/jest.config.ts",
+        "collectCoverage": false,
+        "logHeapUsage": true,
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "1GB",
+        "testMatch": ["**/*.spec.ts"]
+      }
+    },
+    "test:integration": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/backend/modules/jest.config.ts",
+        "runInBand": true,
+        "testEnvironment": "../shared/database/src/prisma/prisma-test-environment.ts",
+        "testMatch": ["**/*.test.ts"],
+        "testTimeout": 20000,
+        "logHeapUsage": true,
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "512MB"
+      }
+    },
+    "test:coverage": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{options.coverageDirectory}"],
+      "options": {
+        "jestConfig": "libs/backend/modules/jest.config.ts",
+        "passWithNoTests": true,
+        "coverageDirectory": "coverage/libs/backend/modules",
+        "collectCoverage": true,
+        "coverageProvider": "v8",
+        "coverageReporters": ["text-summary", "html"],
+        "collectCoverageFrom": [
+          "<rootDir>/src/**/domain/**/*.ts",
+          "!<rootDir>/src/**/contracts/**/*.ts",
+          "!<rootDir>/src/**/domain/**/index.ts",
+          "<rootDir>/src/modules/**/infra/**/*.ts",
+          "!<rootDir>/src/modules/**/infra/**/index.ts",
+          "!<rootDir>/src/modules/**/infra/**/prisma/repositories/*.ts",
+          "!<rootDir>/src/modules/**/infra/cache/redis/repositories/*.ts",
+          "!<rootDir>/src/modules/**/infra/database/proxy/*.test.ts"
+        ],
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "512MB"
+      }
+    }
+  },
+  "tags": []
+}

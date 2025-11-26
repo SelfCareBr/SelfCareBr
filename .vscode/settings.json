@@ -1,0 +1,37 @@
+{
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+  "cSpell.words": [
+    "bodyone",
+    "bodytwo",
+    "cnpj",
+    "injectables",
+    "ispb",
+    "ISPB",
+    "municipio",
+    "partialize",
+    "self-care",
+    "selfcare",
+    "Pressable",
+    "recurrents",
+    "Sicoob",
+    "situacao",
+    "testid"
+  ],
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "files.watcherExclude": {
+    "**/dist/**": true,
+    "**/node_modules/**": true,
+    "**/.nx/**": true
+  },
+  "emeraldwalk.runonsave": {
+    "commands": [
+      {
+        "match": "locales/(en|pt)\\.json$",
+        "cmd": "yarn interface-language"
+      }
+    ]
+  }
+}
