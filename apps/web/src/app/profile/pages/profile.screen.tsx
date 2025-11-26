@@ -2,11 +2,11 @@ import { cpfMask, phoneMask } from '@frontend/common/utils'
 import { AvatarComponent, ButtonComponent, EntityField } from '@frontend/web/ui'
 
 import { AccountModel } from '@/modules/auth/models/account.model'
+import { CreatedBySectionHeader } from '@/modules/shared/presentation/components/created-by-section-header'
+import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
 import { UpdateAvatarProfileSlideOver } from '@/modules/users/components/update-avatar-profile-slide-over/update-avatar-profile-slide-over'
 import { UpdatePasswordSlideOver } from '@/modules/users/components/update-password-slide-over/update-password-slide-over'
 import { useLoggedUser } from '@/modules/users/hooks/use-logged-user'
-import { CreatedBySectionHeader } from '@/modules/shared/presentation/components/created-by-section-header'
-import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
 
 export function ProfileScreen() {
   const { user } = useLoggedUser()

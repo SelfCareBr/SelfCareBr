@@ -9,12 +9,12 @@ import {
 
 import { CreateUserSlideOver } from '@/modules/admin/components/create-user-slide-over/create-user-slide-over'
 import { DeactivateUserDialog } from '@/modules/admin/components/deactivate-user-dialog/deactivate-user-dialog'
-import { UserListItem } from '@/modules/admin/components/user-list-item/user-list-item'
 import { UpdateUserSlideOver } from '@/modules/admin/components/update-user-slide-over/update-user-slide-over'
-import { useListUsers } from '@/modules/users/hooks/use-list-users'
-import { UserModel } from '@/modules/users/models/user'
+import { UserListItem } from '@/modules/admin/components/user-list-item/user-list-item'
 import { useSearchBar } from '@/modules/shared/presentation/contexts/search-bar.context'
 import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
+import { useListUsers } from '@/modules/users/hooks/use-list-users'
+import { UserModel } from '@/modules/users/models/user'
 
 export function UsersListScreen() {
   const { search, clear } = useSearchBar()

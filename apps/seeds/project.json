@@ -58,7 +58,7 @@
       "options": {
         "compiler": "tsc",
         "outputPath": "dist/apps/seeds",
-        "main": "apps/seeds/src/development",
+        "main": "apps/seeds/src",
         "tsConfig": "apps/seeds/tsconfig.app.json",
         "isolatedConfig": true
       }

@@ -7,9 +7,9 @@ import {
   Trash,
 } from '@frontend/web/ui'
 
-import { UserModel } from '@/modules/users/models/user'
 import { CreatedBySectionHeader } from '@/modules/shared/presentation/components/created-by-section-header'
 import { ScreenActionDispatcher } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
+import { UserModel } from '@/modules/users/models/user'
 
 export type UserListItemProps = {
   userListItem: UserModel

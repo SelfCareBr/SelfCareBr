@@ -17,9 +17,5 @@ export class FakeQueueProvider implements QueueProviderInterface {
     // Método não implementado de forma intencional
   }
 
-  startStripeWebhookWorker() {
-    // Método não implementado de forma intencional
-  }
-
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
 }

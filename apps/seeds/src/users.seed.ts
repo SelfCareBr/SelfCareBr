@@ -21,6 +21,7 @@ export async function usersSeed(): Promise<User[]> {
   try {
     const creator = createFakeUser({
       name: 'Thiago Simões',
+      cpf: '019.717.526-06',
       email: faker.internet.email({ firstName: 'Thiago', lastName: 'Simoes' }),
       password: await hashProvider.generateHash('validpassword1'),
     })
