@@ -8,6 +8,4 @@ export default (app: Express): void => {
   app.use(appConfig.api.baseUrl, router)
 
   router.use('/users', usersRoutes)
-  // Temporary alias to standardize naming as "users"
-  router.use('/users', usersRoutes)
 }

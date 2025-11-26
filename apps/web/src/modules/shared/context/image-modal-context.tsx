@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from 'react'
 
-// decoupled from establishments domain
 type ImageModel = { id: string; url: string }
 
 type ImageModalContextType = {

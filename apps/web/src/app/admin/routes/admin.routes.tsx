@@ -7,7 +7,6 @@ import BreadcrumbsWrapper from '@/app/platform/wrappers/breadcrumbs.wrapper'
 import { UserInformationsList } from '@/modules/admin/components/user-informations-list/user-informations-list'
 import { UserPermissionsList } from '@/modules/admin/components/user-permissions-list/user-permissions-list'
 
-import { UserToolsScreen } from '../pages/user-tools/user-tools.screen'
 import { UserScreen } from '../pages/user/user.screen'
 import { UserScreenCrumb } from '../pages/user/user.screen.crumb'
 import { UsersListScreen } from '../pages/users-list/users-list.screen'
@@ -28,20 +27,6 @@ export const adminRoutes: RouteObject = {
         },
         permissionCriteria: {
           module: 'requestPermissions',
-          resource: 'users',
-          actions: ['read'],
-        },
-      },
-    },
-    {
-      path: 'ferramentas',
-      Component: UserToolsScreen,
-      handle: {
-        searchBarConfig: {
-          title: 'Ferramentas',
-        },
-        permissionCriteria: {
-          module: 'registerPermissions',
           resource: 'users',
           actions: ['read'],
         },
