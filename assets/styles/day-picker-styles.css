@@ -1,0 +1,29 @@
+@import 'react-day-picker/style.css';
+
+.rdp-root {
+  --rdp-accent-color: rgb(var(--color-primary));
+  --rdp-accent-background-color: rgb(var(--color-text-light) / 0.1);
+}
+
+.rdp-day {
+  width: var(--rdp-day-width);
+  height: var(--rdp-day-height);
+  text-align: center;
+  font-size: 1rem;
+}
+
+.rdp-selected {
+  font-weight: 400;
+}
+
+.rdp-selected .rdp-day_button {
+  background: var(--rdp-accent-color);
+  border: var(--rdp-selected-border);
+  color: white;
+}
+
+.rdp-range_middle .rdp-day_button {
+  background: none;
+  border: none;
+  color: rgb(var(--color-text-text));
+}

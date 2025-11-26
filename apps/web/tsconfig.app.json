@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "types": [
+      "node",
+      "@nx/react/typings/cssmodule.d.ts",
+      "@nx/react/typings/image.d.ts",
+      "vite/client"
+    ]
+  },
+  "exclude": ["src/**/*.spec.*", "src/**/__tests__/**", "src/test/**"],
+  "include": [
+    "src/main.tsx",
+    "src/app/**/*.ts",
+    "src/app/**/*.tsx",
+    "src/modules/auth/**/*.ts",
+    "src/modules/auth/**/*.tsx",
+    "src/modules/shared/**/*.ts",
+    "src/modules/shared/**/*.tsx",
+    "src/modules/admin/**/*.ts",
+    "src/modules/admin/**/*.tsx",
+    "src/modules/users/**/*.ts",
+    "src/modules/users/**/*.tsx"
+  ]
+}

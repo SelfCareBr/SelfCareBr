@@ -1,0 +1,116 @@
+import {
+  makeConfirmUserAuthenticateController,
+  makeCreateUserAuthenticateController,
+  makeCreateUserController,
+  makeDeleteUserController,
+  makeUserForgotConfirmController,
+  makeUserForgotVerifyController,
+  makeForgotUserPasswordController,
+  makeListUsersController,
+  makeRefreshUserTokenController,
+  makeShowUserController,
+  makeUpdateUserController,
+  makeUpdateUserProfileAvatarController,
+  makeUpdateUserProfilePasswordController,
+} from '@backend/modules'
+import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
+import {
+  makeAuthenticatedRateLimiterMiddleware,
+  makeEnsureAuthenticatedMiddleware,
+  makeUnauthenticatedRateLimiterMiddleware,
+  uploadImagesMiddleware,
+  UserType,
+} from '@backend/shared/middlewares'
+import { Router } from 'express'
+
+const usersRoutes = Router()
+
+usersRoutes.get(
+  '/',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeListUsersController())
+)
+
+usersRoutes.post(
+  '/',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  uploadImagesMiddleware({ singleField: 'avatarFile' }),
+  adaptExpressRoute(makeCreateUserController())
+)
+
+usersRoutes.put(
+  '/:userId',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  uploadImagesMiddleware({ singleField: 'avatarFile' }),
+  adaptExpressRoute(makeUpdateUserController())
+)
+
+usersRoutes.delete(
+  '/:userId',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeDeleteUserController())
+)
+
+usersRoutes.post(
+  '/signin',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeCreateUserAuthenticateController())
+)
+
+usersRoutes.post(
+  '/confirm-signin',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeConfirmUserAuthenticateController())
+)
+
+usersRoutes.post(
+  '/refresh-token',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeRefreshUserTokenController())
+)
+
+usersRoutes.patch(
+  '/profile/avatar',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  uploadImagesMiddleware({ singleField: 'avatar' }),
+  adaptExpressRoute(makeUpdateUserProfileAvatarController())
+)
+
+usersRoutes.patch(
+  '/profile/password',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeUpdateUserProfilePasswordController())
+)
+
+usersRoutes.get(
+  '/:userId',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeShowUserController())
+)
+
+usersRoutes.post(
+  '/forgot',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeForgotUserPasswordController())
+)
+
+usersRoutes.post(
+  '/forgot-confirm',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeUserForgotConfirmController())
+)
+
+usersRoutes.post(
+  '/forgot-verify',
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
+  adaptExpressRoute(makeUserForgotVerifyController())
+)
+
+export { usersRoutes }

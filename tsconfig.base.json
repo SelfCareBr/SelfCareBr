@@ -1,0 +1,73 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": "./",
+    "baseUrl": "./",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "strict": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2021", "DOM"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "paths": {
+      "@assets/*": ["assets/*"],
+      "@backend/modules": ["libs/backend/modules/src/index.ts"],
+      "@backend/shared/application": ["libs/backend/shared/application/src/index.ts"],
+      "@backend/shared/config": ["libs/backend/shared/config/src/index.ts"],
+      "@backend/shared/contracts": ["libs/backend/shared/contracts/src/index.ts"],
+      "@backend/shared/database": ["libs/backend/shared/database/src/index.ts"],
+      "@backend/shared/entity": ["libs/backend/shared/entity/src/index.ts"],
+      "@backend/shared/errors": ["libs/backend/shared/errors/src/index.ts"],
+      "@backend/shared/helpers": ["libs/backend/shared/helpers/src/index.ts"],
+      "@backend/shared/jobs": ["libs/backend/shared/jobs/src/index.ts"],
+      "@backend/shared/middlewares": ["libs/backend/shared/middlewares/src/index.ts"],
+      "@backend/shared/providers": ["libs/backend/shared/providers/src/index.ts"],
+      "@backend/shared/value-objects": ["libs/backend/shared/value-objects/src/index.ts"],
+      "@backend/shared/views": ["libs/backend/shared/views/src/index.ts"],
+      "@frontend/common/decorators": ["libs/frontend/common/decorators/src/index.ts"],
+      "@frontend/common/helpers/account-events-pub-sub": [
+        "libs/frontend/common/helpers/account-events-pub-sub/src/index.ts"
+      ],
+      "@frontend/common/helpers/injectables-locator": [
+        "libs/frontend/common/helpers/injectables-locator/src/index.ts"
+      ],
+      "@frontend/common/helpers/validation-builder": [
+        "libs/frontend/common/helpers/validation-builder/src/index.ts"
+      ],
+      "@frontend/common/helpers/validation-composite": [
+        "libs/frontend/common/helpers/validation-composite/src/index.ts"
+      ],
+      "@frontend/common/infra/cache/local-storage": [
+        "libs/frontend/common/infra/cache/local-storage/src/index.ts"
+      ],
+      "@frontend/common/infra/http/axios": ["libs/frontend/common/infra/http/axios/src/index.ts"],
+      "@frontend/common/presentation/context": [
+        "libs/frontend/common/presentation/context/src/index.ts"
+      ],
+      "@frontend/common/presentation/hooks": [
+        "libs/frontend/common/presentation/hooks/src/index.ts"
+      ],
+      "@frontend/common/protocols": ["libs/frontend/common/protocols/src/index.ts"],
+      "@frontend/common/types": ["libs/frontend/common/types/src/index.ts"],
+      "@frontend/common/utils": ["libs/frontend/common/utils/src/index.ts"],
+      "@frontend/common/validation/protocols": [
+        "libs/frontend/common/validation/protocols/src/index.ts"
+      ],
+      "@frontend/common/validation/validators": [
+        "libs/frontend/common/validation/validators/src/index.ts"
+      ],
+      "@frontend/web/ui": ["libs/frontend/web/ui/src/index.ts"],
+      "@frontend/common/errors": ["libs/frontend/common/errors/src/index.ts"],
+      "@shared/contracts": ["libs/shared/contracts/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "coverage", "tmp"]
+}

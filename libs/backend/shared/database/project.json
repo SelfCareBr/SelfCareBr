@@ -1,0 +1,68 @@
+{
+  "name": "backend-shared-database",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/database/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/database",
+        "main": "libs/backend/shared/database/src",
+        "tsConfig": "libs/backend/shared/database/tsconfig.lib.json"
+      }
+    },
+    "prisma:generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "envFile": "./.env",
+        "command": "yarn prisma generate --schema ./libs/backend/shared/database/src/prisma/schema.prisma"
+      }
+    },
+    "prisma:migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "envFile": "./.env",
+        "command": "yarn prisma migrate dev --schema ./libs/backend/shared/database/src/prisma/schema.prisma"
+      }
+    },
+    "prisma:reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "envFile": "./.env",
+        "commands": [
+          "yarn prisma migrate reset --force --schema ./libs/backend/shared/database/src/prisma/schema.prisma",
+          "yarn prisma generate --schema ./libs/backend/shared/database/src/prisma/schema.prisma",
+          "yarn nx build seeds",
+          "node dist/apps/seeds/main.cjs"
+        ],
+        "parallel": false
+      }
+    },
+    "prisma:clear": {
+      "executor": "nx:run-commands",
+      "options": {
+        "envFile": "./.env",
+        "commands": [
+          "yarn prisma migrate reset --force --schema ./libs/backend/shared/database/src/prisma/schema.prisma"
+        ],
+        "parallel": false
+      }
+    },
+    "prisma:studio": {
+      "executor": "nx:run-commands",
+      "options": {
+        "envFile": "./.env",
+        "command": "yarn prisma studio --schema ./libs/backend/shared/database/src/prisma/schema.prisma"
+      }
+    }
+  },
+  "tags": ["backend", "shared", "database", "prisma"]
+}

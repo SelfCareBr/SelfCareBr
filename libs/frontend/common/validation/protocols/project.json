@@ -1,0 +1,24 @@
+{
+  "name": "frontend-validation-protocols",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/validation/protocols/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/validation/protocols",
+        "main": "libs/frontend/common/validation/protocols/src/index.ts",
+        "tsConfig": "libs/frontend/common/validation/protocols/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "fix": true,
+      "outputs": ["{options.outputFile}"]
+    }
+  }
+}

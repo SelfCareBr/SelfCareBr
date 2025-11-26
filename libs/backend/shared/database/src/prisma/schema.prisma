@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserModel {
+  id              String    @id
+  avatar          String?
+  name            String
+  cpf             String    @unique
+  phone           String    @unique
+  email           String?   @unique
+  password        String
+  refreshToken    String?
+  createdByUserId String?   @map("createdByUserId")
+  createdAt       DateTime
+  updatedAt       DateTime
+  deletedAt       DateTime?
+
+  createdByUser UserModel?  @relation(fields: [createdByUserId], references: [id], name: "userCreatedByUser")
+  createdUsers  UserModel[] @relation("userCreatedByUser")
+
+  @@map("users")
+}
+
+model UserConfirmationCodeModel {
+  id               String   @id
+  phone            String
+  confirmationCode String
+  objectiveType    String
+  createdAt        DateTime
+  updatedAt        DateTime
+  expiresAt        DateTime
+
+  @@unique([phone, confirmationCode])
+  @@map("userConfirmationCodes")
+}

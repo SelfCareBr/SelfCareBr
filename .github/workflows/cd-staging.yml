@@ -1,0 +1,188 @@
+name: CD - Deploy [staging]
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo to Actions virtual machine
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Build api
+        run: yarn nx build api-core --configuration=production --no-cache
+
+      - name: Build worker-message
+        run: yarn nx build worker-message --configuration=production --no-cache
+
+      - name: Build worker-stripe-webhook
+        run: yarn nx build worker-stripe-webhook --configuration=production --no-cache
+
+      - name: Build seeds
+        run: yarn nx build seeds --configuration=development --no-cache
+
+      - name: Build cimentao-web
+        run: VITE_API_URL=https://SelfCare.dev.br/api/v1 yarn nx build web --configuration=production --no-cache
+
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  setup-api:
+    name: Setup API
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Remove old dist
+        uses: appleboy/ssh-action@master
+        with:
+          command_timeout: 30m
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          script: |
+            find /home/deploy/self-care/dist -type f -delete && rm -rf /home/deploy/self-care/dist
+
+      - name: Download new dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: ./dist/
+
+      - name: Copy API files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/api-core'
+          target: '/home/deploy/self-care/'
+
+      - name: Copy seeds files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/seeds'
+          target: '/home/deploy/self-care/'
+
+      - name: Copy worker-message files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/worker-message'
+          target: '/home/deploy/self-care/'
+
+      - name: Copy worker-stripe-webhook files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/worker-stripe-webhook'
+          target: '/home/deploy/self-care/'
+
+      - name: Setup API on remote server
+        uses: appleboy/ssh-action@master
+        with:
+          command_timeout: 30m
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+
+          script: |
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            nvm use --lts
+            npm install -g yarn
+            cd /home/deploy/self-care/dist/apps/seeds
+            pm2 kill
+            echo "${{ secrets.STAGING_ENV_FILE }}" > .env
+            yarn install
+            yarn add @faker-js/faker@8.0.2 faker-br
+            yarn add prisma@6.3.0
+            npx prisma@6.3.0 generate --schema ./schema.prisma
+            npx prisma@6.3.0 migrate reset --force --skip-seed --schema ./schema.prisma
+            node main.cjs
+            cd /home/deploy/self-care/dist/apps/api-core/api
+            echo "${{ secrets.STAGING_ENV_FILE }}" > .env
+            echo "NEW_RELIC_APP_NAME=${{ secrets.NEW_RELIC_APP_NAME_STAGING_API }}" >> .env
+            export $(grep -v '^#' .env | xargs)
+            yarn install
+            yarn add prisma@6.3.0
+            NR_NATIVE_METRICS_NO_DOWNLOAD=true yarn add newrelic @newrelic/native-metrics
+            npx prisma@6.3.0 generate
+            npx prisma@6.3.0 migrate deploy --schema ./schema.prisma
+            cd /home/deploy/self-care/dist/apps/worker-message
+            echo "${{ secrets.STAGING_ENV_FILE }}" > .env
+            echo "NEW_RELIC_APP_NAME=${{ secrets.NEW_RELIC_APP_NAME_STAGING_WORKERS }}" >> .env
+            yarn install
+            yarn add prisma@6.3.0
+            NR_NATIVE_METRICS_NO_DOWNLOAD=true yarn add newrelic @newrelic/native-metrics
+            npx prisma@6.3.0 generate
+            cd /home/deploy/self-care/dist/apps/worker-stripe-webhook
+            echo "${{ secrets.STAGING_ENV_FILE }}" > .env
+            echo "NEW_RELIC_APP_NAME=${{ secrets.NEW_RELIC_APP_NAME_STAGING_WORKERS }}" >> .env
+            yarn install
+            NR_NATIVE_METRICS_NO_DOWNLOAD=true yarn add newrelic @newrelic/native-metrics
+            npx prisma@6.3.0 generate
+            pm2 kill
+            cd /home/deploy/self-care/dist/apps/worker-message
+            echo "${{ secrets.PRODUCTION_ENV_FILE }}" > .env
+            echo "NEW_RELIC_APP_NAME=${{ secrets.NEW_RELIC_APP_NAME_STAGING_WORKERS }}" >> .env
+            cd /home/deploy/self-care/dist/apps/api-core/api
+            pm2 start index.cjs --time --name api --max-memory-restart 900M --node-args="-r newrelic"
+            pm2 save
+            cd /home/deploy/self-care/dist/apps/worker-message
+            pm2 start main.cjs --time --name worker-message --max-memory-restart 300M --node-args="-r newrelic"
+            pm2 save
+            cd /home/deploy/self-care/dist/apps/worker-stripe-webhook
+            pm2 start main.cjs --time --name worker-stripe-webhook --max-memory-restart 300M --node-args="-r newrelic"
+            pm2 save
+
+  setup-web:
+    name: Setup web
+    needs: [build, setup-api]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: ./dist/
+
+      - name: Copy frontend files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/web'
+          target: '/home/deploy/self-care/'

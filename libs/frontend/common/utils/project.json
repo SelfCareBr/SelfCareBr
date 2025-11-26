@@ -1,0 +1,32 @@
+{
+  "name": "frontend-utils",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/utils/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/utils",
+        "main": "libs/frontend/common/utils/src/index.ts",
+        "tsConfig": "libs/frontend/common/utils/tsconfig.lib.json",
+        "format": ["cjs"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": {
+        "passWithNoTests": true
+      }
+    }
+  }
+}

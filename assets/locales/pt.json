@@ -1,0 +1,515 @@
+{
+  "flows": {
+    "auth": {
+      "account-recover": {
+        "account-recover-options": {
+          "title": "Recuperar Senha",
+          "subtitle": "Para recuperar sua senha escolha onde quer receber o código de recuperação",
+          "sms-button": "Receber código por SMS",
+          "email-button": "Receber código por E-mail"
+        },
+        "confirm-account-recover": {
+          "title": "Recuperar Senha",
+          "subtitle": "Digite o código enviado para seu email",
+          "placeholder": "Digite o código",
+          "submit-button": "Confirmar Código",
+          "resend-button": "Reenviar Código"
+        },
+        "new-password": {
+          "title": "Recuperar Senha",
+          "subtitle": "Crie uma nova senha de acesso",
+          "placeholder": "Senha",
+          "submit-button": "Criar nova senha",
+          "confirm-password-subtitle": "Confirme sua senha"
+        }
+      },
+      "sign-in": {
+        "sign-in-options": {
+          "login-button": "Entrar com telefone",
+          "no-account-button": "Ainda não tenho uma conta",
+          "third-party-sign-up-bs": {
+            "title": "Conta não encontrada",
+            "message": "Sua conta {{provider}} ainda não foi cadastrada no nosso app.\nGostaria de cadastrar agora ?",
+            "no-thanks": "Não, obrigado"
+          }
+        },
+        "phone": {
+          "title": "Login",
+          "subtitle": "Nos diga seu número de telefone",
+          "placeholder": "Insira o Telefone",
+          "submit-button": "Próximo"
+        },
+        "password": {
+          "title": "Login",
+          "subtitle": "Nos diga sua senha",
+          "placeholder": "Insira a senha",
+          "forgot-password-button": "Esqueci minha senha",
+          "submit-button": "Entrar"
+        }
+      },
+      "sign-up": {
+        "sign-up-options": {
+          "sign-up-apple": "Cadastre-se com Apple",
+          "sign-up-google": "Cadastre-se com Google",
+          "sign-up-phone": "Cadastre-se com seu telefone"
+        },
+        "name": {
+          "subtitle": "Como você gostaria de ser chamado? (Exemplo: João da Silva)",
+          "placeholder": "Nome e Sobrenome",
+          "submit-button": "Próximo"
+        },
+        "birthday": {
+          "subtitle": "Nos diga sua data de nascimento",
+          "select-non-future-date": "Selecione uma data que não esteja no futuro",
+          "placeholder": "Data de Nascimento",
+          "submit-button": "Próximo"
+        },
+        "phone": {
+          "subtitle": "Nos diga seu número de telefone",
+          "placeholder": "Insira o Telefone",
+          "submit-button": "Próximo"
+        },
+        "city": {
+          "subtitle": "Selecione sua cidade abaixo",
+          "placeholder": "Selecionar Cidade",
+          "submit-button": "Próximo"
+        },
+        "password": {
+          "subtitle": "Crie uma senha de acesso",
+          "placeholder": "Senha",
+          "submit-button": "Próximo",
+          "confirm-password-subtitle": "Confirme sua senha"
+        },
+        "confirm-phone": {
+          "subtitle": "Confirme o código recebido no seu SMS",
+          "placeholder": "Insira o código",
+          "submit-button": "Confirmar Código"
+        },
+        "finish": {
+          "title": "Seja bem vindo ao Self Care!",
+          "subtitle": "Para aproveitar todos os nossos benefícios, basta realizar sua assinatura!",
+          "later-button": "Quero assinar mais tarde"
+        },
+        "terms": {
+          "subtitle": "Leia e aceite nossos termos de uso",
+          "agree-to-term-prefix": "Concordo com os",
+          "agree-to-term-suffix": "Termos de uso",
+          "submit-button": "Cadastre-se",
+          "success-message": "Cadastro realizado com sucesso",
+          "token-expired-bs": {
+            "title": "Tempo Esgotado",
+            "message": "O processo de cadastro demorou mais que o esperado e será necessário reiniciar.",
+            "restart": "Reiniciar"
+          }
+        }
+      }
+    },
+    "establishments": {
+      "discover-items": {
+        "discover-items-input": "Pesquisar",
+        "categories": "Categorias",
+        "cancel": "Cancelar",
+        "empty-list": {
+          "title": "Nenhum item encontrado",
+          "message": "Nenhum item foi encontrado para o termo: '{{searchTerm}}'",
+          "button": "Limpar busca"
+        },
+        "empty-search": {
+          "title": "Comece a pesquisar",
+          "message": "Digite uma palavra-chave acima para ver os resultados."
+        },
+        "list-categories-error": "Falha ao listar categorias",
+        "list-establishments-error": "Falha ao listar estabelecimentos",
+        "discover-items-error": "Falha ao pesquisar itens"
+      },
+      "establishment": {
+        "coupons": "Cupons",
+        "rules": "Regras",
+        "need-to-subscribe": "Para utilizar os cupons você precisa ser assinante do Self Care",
+        "all-coupons-within-month-benefit": "Este estabelecimento oferece o benefício de usar todos os seus cupons dentro do mês.",
+        "use-coupon": "Utilizar Cupom",
+        "not-a-subscriber-yet": "Você ainda não é um assinante do Self Care. Assine agora e aproveite nossos cupons",
+        "confirm-use-coupon": "Tem certeza que deseja utilizar o cupom '{{couponName}}' no estabelecimento '{{establishmentName}}' ?",
+        "use-only-at-establishment": "Apenas utilize o cupom quando já estiver no estabelecimento.",
+        "drag-to-use-coupon": "Arraste para utilizar o cupom",
+        "both-service-mode": "Presencial, Online",
+        "unavailable-coupons-for-this-month": "Você não tem mais cupons disponíveis para este estabelecimento este mês.",
+        "unlock-coupons-now": "Quer liberar mais cupons agora ?",
+        "change-subscription": "altere sua assinatura",
+        "show-establishment-error": "Falha ao buscar dados do estabelecimento",
+        "table-column-day": "Dia",
+        "table-column-night": "Noite",
+        "coupon-issued": "Cupom emitido"
+      },
+      "establishments-list": {
+        "list-establishments-error": "Falha ao listar estabelecimentos",
+        "empty-list": {
+          "title": "Nenhum item encontrado",
+          "message": "Nenhum item foi encontrado para o termo: '{{searchTerm}}'",
+          "button": "Limpar busca"
+        }
+      }
+    },
+    "home": {
+      "index": {
+        "sign-in-button": "Entrar"
+      },
+      "quick-actions": {
+        "subscribe": "Assine o Self Care",
+        "sign-up": "Cadastre-se no app",
+        "how-app-works": "Como o app funciona?",
+        "visit-link": "Deseja prosseguir com o link?"
+      },
+      "select-city-bs": {
+        "title": "Selecionar Cidade",
+        "select-city-to-get-started": "Para começar, selecione abaixo a cidade onde deseja utilizar o app",
+        "list-cities-error": "Falha ao listar cidades"
+      },
+      "overview-sections-action": "Ver Todos",
+      "show-establishments-error": "Falha ao buscar estabelecimentos"
+    },
+    "onboarding": {
+      "slide-0": "Escolha um dos estabelecimentos no nosso app!",
+      "slide-1": "Descubra novas experiências",
+      "slide-2": "Mostre o cupom e aproveite as vantagens",
+      "go-to-app": "Entrar no app",
+      "go-back-to-app": "Voltar para o app"
+    },
+    "profile": {
+      "history": {
+        "used-coupons-list": {
+          "title": "Histórico",
+          "list-error": "Erro ao listar cupons",
+          "list-empty": {
+            "title": "Nenhum cupom encontrado",
+            "message": "Os cupons utilizados serão exibidos aqui"
+          }
+        },
+        "used-coupon": {
+          "title": "Cupom Utilizado"
+        }
+      },
+      "menu": {
+        "my-info": "Minhas Infos",
+        "my-subscriptions": "Minhas assinaturas",
+        "history": "Histórico",
+        "help": "Ajuda",
+        "others": "Outros",
+        "sign-out": "Sair",
+        "delete-account": "Deletar Conta",
+        "signout-bs": {
+          "message-1": "Tem certeza que deseja sair?",
+          "message-2": "Você poderá se conectar novamente e continuar utilizando os serviços do Self Care a qualquer momento.",
+          "drag-action": "Arraste para Sair"
+        },
+        "delete-account-bs": {
+          "message-1": "Tem certeza que deseja deletar sua conta? Essa é uma ação irreversível.",
+          "message-2": "Ao deletar sua conta você não poderá continuar utilizando os serviços do Self Care.",
+          "drag-action": "Arraste para deletar sua conta",
+          "successfully-delete": "Conta deletada com sucesso"
+        },
+        "help-section": {
+          "title": "Ajuda",
+          "help-1": "Como usar um cupom",
+          "help-1-content": "Escolha o estabelecimento no app e veja o benefício.  \nDepois, toque em **Usar Cupom** e apresente no local (ou siga as instruções, se for online).  \nMesmo que o local não valide, o cupom será **marcado como utilizado automaticamente após 4 horas.**",
+          "help-2": "Tipos de cupons",
+          "help-2-content": "Existem dois tipos de cupons:  \n• **Presenciais:** você mostra o app no local.  \n• **Não presenciais:** usados online, conforme o tipo de estabelecimento.  \n\nCada estabelecimento define **suas próprias regras de uso.**",
+          "help-3": "Regras dos cupons",
+          "help-3-content": "Durante o período da assinatura, você pode usar **1 cupom de cada estabelecimento.**  \nSe o local aceitar **múltiplos cupons**, é possível usar **uma vez cada cupom cadastrado** naquele estabelecimento.  \nAo renovar sua assinatura, todos os cupons voltam a ficar disponíveis.",
+          "help-4": "Login e cadastro",
+          "help-4-content": "Seu login é feito **pelo número de telefone.**  \nO e-mail é opcional — serve apenas para recuperação de acesso e comunicações do app.",
+          "help-5": "Como fazer a assinatura",
+          "help-5-content": "Depois de criar sua conta, vá até **Assinatura.**  \nEscolha o plano e finalize com **cartão, Apple Pay ou Google Pay.**",
+          "help-6": "Troca de plano",
+          "help-6-content": "Você pode trocar de plano quando quiser:  \n• **Trocar na renovação:** continua com o atual até o fim e muda automaticamente no próximo ciclo.  \n• **Trocar agora:** paga o novo valor e o plano é atualizado imediatamente.",
+          "help-7": "Cancelamento",
+          "help-7-content": "Para cancelar, acesse a **página de cancelamento** e preencha o formulário.  \nSeu plano continuará ativo até o fim do período já pago.",
+          "help-8": "Sobre a assinatura",
+          "help-8-content": "A assinatura é **renovada automaticamente.**  \nSe quiser parar a renovação, basta clicar em **Cancelar.**  \nMesmo após cancelar, o plano continua ativo até o fim do período contratado.",
+          "help-9": "Uso em outras cidades e países",
+          "help-9-content": "O Self Care é **internacional**, e você pode usar cupons em qualquer país disponível no app.  \nA **assinatura é nacional**, mas você pode ter **múltiplas assinaturas** — por exemplo, uma no Brasil e outra para usar durante uma viagem.",
+          "help-10": "Validade dos cupons",
+          "help-10-content": "Os cupons ficam disponíveis enquanto sua assinatura estiver ativa.  \nAo renovar, todos são liberados novamente.  \nSe o plano expirar, os cupons ficam bloqueados até a renovação.",
+          "help-11": "Problemas para usar um cupom",
+          "help-11-content": "Se o cupom não funcionar, verifique:  \n• Se já foi usado antes.  \n• Se o benefício ainda está disponível.  \n• Se o estabelecimento realmente participa do Self Care.  \n• Se o erro continuar, entre em contato com o suporte.",
+          "help-12": "Histórico de uso",
+          "help-12-content": "Os cupons utilizados ficam **marcados automaticamente** no app.  \nVocê pode ver quando e onde usou cada benefício.",
+          "help-13": "Pagamento e falha de cobrança",
+          "help-13-content": "Se o pagamento falhar, sua assinatura ficará **inativa** até ser regularizada.  \nVocê pode atualizar os dados de pagamento na área de **Assinatura.**",
+          "help-14": "Restaurar assinatura",
+          "help-14-content": "Trocou de celular ou reinstalou o app?  \nÉ só fazer login com o mesmo número de telefone — sua assinatura será reconhecida automaticamente.",
+          "help-15": "Como fazer parte do Self Care",
+          "help-15-content": "Quer cadastrar seu estabelecimento?  \nEntre em contato com nossa equipe pelo e-mail **selfcare@gmail.com.**",
+          "help-16": "Suporte",
+          "help-16-content": "Dúvidas ou problemas?  \nEnvie uma mensagem pelo app ou e-mail **selfcare@gmail.com.**  \nNossa equipe responderá o mais rápido possível."
+        }
+      },
+      "my-subscriptions": {
+        "my-subscriptions-list": {
+          "title": "Escolha sua Assinatura"
+        }
+      },
+      "my-info": {
+        "title": "Minhas Infos",
+        "name": "Nome",
+        "birthday": "Data de Nascimento",
+        "cellphone": "Celular",
+        "password": "Senha",
+        "my-info-name-bs": {
+          "title": "Nome e Sobrenome",
+          "subtitle": "Atualize seu nome",
+          "placeholder": "Digite seu nome",
+          "button": "Alterar Nome",
+          "message": {
+            "success": "Nome atualizado com sucesso!"
+          }
+        },
+        "my-info-birthday-bs": {
+          "title": "Data de Nascimento",
+          "subtitle": "Atualize sua data de nascimento",
+          "select-non-future-date": "Selecione uma data que não esteja no futuro",
+          "placeholder": "Digite sua data de nascimento",
+          "button": "Alterar Data de Nascimento",
+          "message": {
+            "success": "Data de nascimento atualizada com sucesso!"
+          },
+          "validation": {
+            "warning": "Data de nascimento deve ser anterior a data atual"
+          }
+        },
+        "my-info-phone-bs": {
+          "title": "Telefone",
+          "subtitle": "Atualize seu telefone confirmando o código recebido no SMS",
+          "placeholder": "Digite seu número de celular",
+          "button": "Alterar Telefone",
+          "phone-updated": "Telefone atualizado com sucesso!",
+          "confirm-phone": "Confirme o Telefone"
+        },
+        "my-info-email-bs": {
+          "title": "Email",
+          "subtitle": "Atualize seu email confirmando o código recebido na sua caixa de entrada",
+          "placeholder": "Digite seu email",
+          "button": "Alterar Email",
+          "email-updated": "Email atualizado com sucesso!",
+          "confirm-email": "Confirme o Email"
+        },
+        "my-info-password-bs": {
+          "title": "Senha",
+          "subtitle": "Atualize sua senha",
+          "placeholder": "Digite sua nova senha",
+          "button": "Alterar Senha",
+          "confirm-sms-received": "Confirme o código recebido no seu SMS",
+          "confirm-password-change": "Confirmar Alteração de Senha",
+          "password-updated": "Senha atualizada com sucesso",
+          "validation": {
+            "min": "Senha deve ter pelo menos 8 caracteres"
+          },
+          "confirm-password-subtitle": "Confirme sua senha"
+        }
+      }
+    },
+
+    "subscription": {
+      "payment-method": {
+        "title": "Método de Pagamento",
+        "choose-payment-method": "Escolha sua forma de pagamento",
+        "pay-with-apple": "Pagar com Apple",
+        "pay-with-google": "Pagar com Google",
+        "pay-with-credit-card": "Pagar com Cartão de Crédito"
+      },
+      "pay-with-credit-card": {
+        "title": "Pagar com Cartão",
+        "card-holder-name": "Nome no Cartão",
+        "expiration": "Expiração",
+        "card-details": "Dados do Cartão",
+        "card-number": "Número do Cartão",
+        "zip-code": "CEP",
+        "change-subscription-bs-title": "Alterar Assinatura"
+      },
+      "new-subscription": {
+        "title": "Assine o Self Care",
+        "subtitle": "Selecione o plano que faz mais sentido para você!",
+        "continue": "Continuar",
+        "have-discount-code": "Possuo um código de desconto",
+        "friend-invited": "Um amigo me convidou",
+        "subscription-only-for-country": "A assinatura só será válida no país selecionado",
+        "select-subscription-country-bs-title": "Selecionar País",
+        "confirm-subscription-error-title": "Falha ao confirmar assinatura",
+        "confirm-subscription-error-message": "O seu pagamento foi realizado, mas ainda não conseguimos processá-lo.\nPor favor, aguarde alguns instantes até a normalização do serviço ou, se preferir, entre em contato com o suporte.",
+        "subscribe": "Assinar"
+      },
+      "edit-subscription-options": {
+        "title": "Editar Assinatura",
+        "subtitle": "Selecione o plano que faz mais sentido para você!",
+        "continue": "Continuar",
+        "cancel-subscription": "Cancelar Assinatura",
+        "cancel-subscription-bs": {
+          "title": "Cancelar Assinatura",
+          "text-1": "Tem certeza que deseja cancelar sua assinatura?",
+          "text-2": "Você poderá continuar utilizando os benefícios da sua assinatura até o dia {{expiration}}.",
+          "text-3": "Você poderá assinar novamente o Self Care a qualquer momento.",
+          "drag-to-cancel": "Arraste para cancelar a assinatura"
+        },
+        "subscription-canceled-message": "Assinatura cancelada com sucesso"
+      },
+      "confirm-edit-subscription": {
+        "title": "Editar Assinatura",
+        "subtitle": "Escolha quando quer que sua assinatura mude para o novo plano",
+        "edit-now": {
+          "title": "Quero a nova assinatura Agora",
+          "text": "Você perderá os benefícios da atual, mas poderá aproveitar os da nova assinatura mais cedo."
+        },
+        "edit-on-renew": {
+          "title": "Quero a nova assinatura assim que a minha atual for renovar",
+          "text": "Espere até a renovação da sua assinatura atual e continue aproveitando todos os benefícios até o dia {{renewDate}}\nNa renovação, seu plano será automaticamente alterado para o novo."
+        },
+        "confirm-button": "Confirmar Edição de Assinatura",
+        "confirm-edit-message": "Assinatura editada com sucesso"
+      },
+      "subscription-finished": {
+        "thanks-for-subscribing": "Obrigado por assinar!",
+        "message": "Agora você tem cupons exclusivos para aproveitar experiências incríveis. Prepare-se para viver momentos únicos!",
+        "back-to-home": "Voltar ao início"
+      },
+      "my-subscription-detail": {
+        "title": "Cancelar Assinatura",
+        "subscription-type": "Assinatura {{type}}",
+        "text-1": "Você tem certeza que quer cancelar sua assinatura ?",
+        "text-2": "Renovação",
+        "text-3": "Você poderá assinar novamente o Self Care a qualquer momento.",
+        "drag-to-cancel": "Arraste para cancelar a assinatura",
+        "coupons-usage": {
+          "1": "Os cupons podem ser utilizados novamente a cada mês",
+          "3": "Os cupons podem ser utilizados novamente a cada 3 meses",
+          "6": "Os cupons podem ser utilizados novamente a cada 6 meses",
+          "monthly": "Os cupons podem ser utilizados novamente a cada mês",
+          "quarterly": "Os cupons podem ser utilizados novamente a cada 3 meses",
+          "semiannually": "Os cupons podem ser utilizados novamente a cada 6 meses"
+        }
+      }
+    }
+  },
+  "modules": {
+    "establishments": {
+      "components": {
+        "multiple-coupons-allowed-badge": "Aceita Múltiplos Cupons"
+      },
+      "constants": {
+        "discover-items-group": {
+          "popular": "Popular",
+          "categories": "Categorias",
+          "restaurants": "Restaurantes",
+          "hotels": "Hotéis",
+          "experiences": "Experiencias"
+        },
+        "establishments-section": {
+          "whatsNew": "Novidades",
+          "mostVisited": "Mais Visitados",
+          "nearMe": "Perto de Mim",
+          "favorites": "Favoritos"
+        },
+        "establishments-type": {
+          "restaurants": "Restaurantes",
+          "hotels": "Hotéis",
+          "experiences": "Experiencias"
+        },
+        "service-mode": {
+          "in-person": "Presencial",
+          "online": "Online",
+          "both": "Ambos"
+        }
+      }
+    },
+    "subscriptions": {
+      "components": {
+        "subscriptions-options": {
+          "renew-interval": {
+            "1": "Mensal",
+            "3": "Trimestral",
+            "6": "Semestral",
+            "monthly": "Mensal",
+            "quarterly": "Trimestral",
+            "semiannually": "Semestral"
+          },
+          "renew-interval-tip": {
+            "1": "Utilize os cupons do app todos os meses",
+            "3": "Utilize os cupons do app a cada 3 meses",
+            "6": "Utilize os cupons do app cada 6 meses",
+            "monthly": "Utilize os cupons do app todos os meses",
+            "quarterly": "Utilize os cupons do app a cada 3 meses",
+            "semiannually": "Utilize os cupons do app cada 6 meses"
+          },
+          "list-subscriptions-error": "Falha ao listar opções de assinatura"
+        }
+      }
+    },
+    "users": {
+      "components": {
+        "user-used-coupon-screen": {
+          "title": "Cupom Utilizado",
+          "establishment": "Estabelecimento",
+          "coupon": "Cupom",
+          "expires-in": "Expira em",
+          "coupon-code": "Código do Cupom",
+          "date-and-time": "Data e hora",
+          "show-coupon-to-someone": "Mostre esse cupom para alguém do estabelecimento e garanta seu benefício.",
+          "show-coupon-error": "Falha ao buscar dados do cupom"
+        },
+        "user-used-coupon-status-text": {
+          "coupon-pending-confirmation": "Aguardando confirmação do estabelecimento",
+          "coupon-expired": "Cupom expirado",
+          "coupon-already-used": "Cupom já utilizado"
+        }
+      }
+    }
+  },
+  "common": {
+    "register": "Cadastrar",
+    "renewal": "Renovação",
+    "address": "Endereço",
+    "phone": "Telefone",
+    "search": "Pesquisar",
+    "try-again": "Tentar novamente",
+    "sign-up": "Cadastre-se",
+    "click-to-try-again": "Clique no botão para tentar novamente ou volte mais tarde",
+    "copied-to-clipboard": "Copiado para área de transferência",
+    "subscribe-to-selfcare": "Assinar o Self Care",
+    "confirm": "Confirmar",
+    "confirm-email-received": "Confirme o código recebido no seu email",
+    "confirm-sms-received": "Confirme o código recebido no seu SMS",
+    "resend-code": "Reenviar Código",
+    "subscription-interval": {
+      "1": "Mensal",
+      "3": "Trimestral",
+      "6": "Semestral",
+      "monthly": "Mensal",
+      "quarterly": "Trimestral",
+      "semiannually": "Semestral"
+    },
+    "subscription-detail": {
+      "1": "Assinatura mensal",
+      "3": "Assinatura trimestral",
+      "6": "Assinatura semestral",
+      "monthly": "Assinatura mensal",
+      "quarterly": "Assinatura trimestral",
+      "semiannually": "Assinatura semestral"
+    }
+  },
+  "errors": {
+    "required-field": "Campo obrigatório",
+    "min-characters": "Mínimo de {{min}} caracteres",
+    "invalid-phone": "Telefone inválido",
+    "invalid-password": "Insira pelo menos um número",
+    "invalid-name": "Nome inválido",
+    "passwords-do-not-match": "As senhas não coincidem",
+    "invalid-family-name": "Insira um sobrenome",
+    "min-age": "Você deve ter pelo menos {{min}} anos",
+    "credit-card-number-invalid": "Número do cartão inválido",
+    "credit-card-expiration-invalid": "Expiração inválida",
+    "play-services-not-available": "Serviço não disponível ou expirado",
+    "unexpected-error": "Ocorreu um erro inesperado",
+    "missing-authentication-data": "Alguns dados de autenticação estão ausentes",
+    "cep-number-invalid": "CEP inválido",
+    "update-avatar": "Erro ao atualizar avatar, permissão não concedida"
+  }
+}

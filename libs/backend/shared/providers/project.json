@@ -1,0 +1,24 @@
+{
+  "name": "backend-shared-providers",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/providers/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/providers",
+        "main": "libs/backend/shared/providers/src",
+        "tsConfig": "libs/backend/shared/providers/tsconfig.lib.json"
+      }
+    }
+  },
+  "tags": []
+}

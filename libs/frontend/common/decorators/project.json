@@ -1,0 +1,20 @@
+{
+  "name": "frontend-decorators",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/common/decorators/src",
+  "projectType": "library",
+  "tags": ["frontend"],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/frontend/common/decorators",
+        "main": "libs/frontend/common/decorators/src/index.ts",
+        "tsConfig": "libs/frontend/common/decorators/tsconfig.lib.json",
+        "assets": [],
+        "format": ["cjs"]
+      }
+    }
+  }
+}

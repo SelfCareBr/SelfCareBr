@@ -1,0 +1,55 @@
+name: CD - Seeds [staging]
+
+on:
+  workflow_dispatch:
+
+jobs:
+  seeds:
+    name: Seeds
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo to Actions virtual machine
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v3
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Build seeds
+        run: yarn nx build seeds --configuration=development --no-cache
+
+      - name: Copy files to remote server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          source: './dist/apps/seeds/*'
+          target: '/home/deploy/self-care/'
+
+      - name: Run seeds
+        uses: appleboy/ssh-action@master
+        with:
+          command_timeout: 30m
+          host: ${{ secrets.STAGING_API_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT }}
+          script: |
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            nvm use --lts
+            cd /home/deploy/self-care/dist/apps/seeds
+            echo "${{ secrets.STAGING_ENV_FILE }}" > .env
+            yarn install
+            yarn add @faker-js/faker@8.0.2 faker-br
+            npx prisma@6.3.0 generate --schema ./schema.prisma
+            npx prisma migrate reset --force --skip-seed --schema ./schema.prisma
+            node main.cjs

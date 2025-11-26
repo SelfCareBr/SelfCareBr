@@ -1,0 +1,24 @@
+{
+  "name": "backend-shared-middlewares",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/middlewares/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/middlewares",
+        "main": "libs/backend/shared/middlewares/src",
+        "tsConfig": "libs/backend/shared/middlewares/tsconfig.lib.json"
+      }
+    }
+  },
+  "tags": []
+}

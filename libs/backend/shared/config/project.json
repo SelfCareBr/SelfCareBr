@@ -1,0 +1,24 @@
+{
+  "name": "backend-shared-config",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/backend/shared/config/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/backend/shared/config",
+        "main": "libs/backend/shared/config/src",
+        "tsConfig": "libs/backend/shared/config/tsconfig.lib.json"
+      }
+    }
+  },
+  "tags": ["backend"]
+}

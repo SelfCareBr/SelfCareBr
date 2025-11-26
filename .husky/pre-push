@@ -1,0 +1,14 @@
+python3 "$(dirname "$0")/../.github/inspect-code.py"
+
+base_branch="${base_branch:=next}" 
+
+local_branch_name="$(git rev-parse --abbrev-ref --symbolic HEAD)"
+origin_branch_name="$(git rev-parse --abbrev-ref --symbolic $base_branch)"
+
+git checkout $origin_branch_name
+git pull origin $origin_branch_name
+git checkout $local_branch_name
+
+yarn nx affected -t lint tsc build test --base=$origin_branch_name --head=$local_branch_name --exclude='tag:e2e'
+
+bash "$(dirname "$0")/jest-test-integration.sh"

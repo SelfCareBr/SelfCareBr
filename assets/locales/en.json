@@ -1,0 +1,514 @@
+{
+  "flows": {
+    "auth": {
+      "account-recover": {
+        "account-recover-options": {
+          "title": "Recover Password",
+          "subtitle": "To recover your password, choose where you want to receive the recovery code.",
+          "sms-button": "Receive code by SMS",
+          "email-button": "Receive code by Email"
+        },
+        "confirm-account-recover": {
+          "title": "Recover Password",
+          "subtitle": "Enter the code sent to your email",
+          "placeholder": "Enter code",
+          "submit-button": "Confirm Code",
+          "resend-button": "Resend Code"
+        },
+        "new-password": {
+          "title": "Recover Password",
+          "subtitle": "Create a new access password",
+          "placeholder": "Password",
+          "submit-button": "Create new password",
+          "confirm-password-subtitle": "Confirm your password"
+        }
+      },
+      "sign-in": {
+        "sign-in-options": {
+          "login-button": "Login using phone number",
+          "no-account-button": "I don't have an account yet",
+          "third-party-sign-up-bs": {
+            "title": "Account not found",
+            "message": "Your {{provider}} account is not registered on our app yet.\nWould you like registering now ?",
+            "no-thanks": "No, thanks"
+          }
+        },
+        "phone": {
+          "title": "Login",
+          "subtitle": "Tell us your phone number",
+          "placeholder": "Enter phone number",
+          "submit-button": "Next"
+        },
+        "password": {
+          "title": "Login",
+          "subtitle": "Tell us your password",
+          "placeholder": "Enter password",
+          "forgot-password-button": "Forgot my password",
+          "submit-button": "Login"
+        }
+      },
+      "sign-up": {
+        "sign-up-options": {
+          "sign-up-apple": "Sign up with Apple",
+          "sign-up-google": "Sign up with Google",
+          "sign-up-phone": "Sign up with phone number"
+        },
+        "name": {
+          "subtitle": "How would you like to be called? (Example: John Doe)",
+          "placeholder": "First Name and Last Name",
+          "submit-button": "Next"
+        },
+        "birthday": {
+          "subtitle": "Tell us your birthday",
+          "select-non-future-date": "Please select a date that is not in the future",
+          "placeholder": "Birthday",
+          "submit-button": "Next"
+        },
+        "phone": {
+          "subtitle": "Tell us your phone number",
+          "placeholder": "Enter phone number",
+          "submit-button": "Next"
+        },
+        "city": {
+          "subtitle": "Select your city below",
+          "placeholder": "Select City",
+          "submit-button": "Next"
+        },
+        "password": {
+          "subtitle": "Create an access password",
+          "placeholder": "Password",
+          "submit-button": "Next",
+          "confirm-password-subtitle": "Confirm your password"
+        },
+        "confirm-phone": {
+          "subtitle": "Enter the code sent to your phone",
+          "placeholder": "Enter code",
+          "submit-button": "Confirm Code"
+        },
+        "finish": {
+          "title": "Welcome to Self Care!",
+          "subtitle": "Subscribe to the app to enjoy all of our benefits",
+          "later-button": "I'll subscribe later"
+        },
+        "terms": {
+          "subtitle": "Read and accept our terms of use",
+          "submit-button": "Sign up",
+          "agree-to-term-prefix": "I agree to the",
+          "agree-to-term-suffix": "Terms of Use",
+          "success-message": "Registration successful",
+          "token-expired-bs": {
+            "title": "Time's up",
+            "message": "The sign-up process took longer than expected, and you'll need to restart.",
+            "restart": "Restart"
+          }
+        }
+      }
+    },
+    "establishments": {
+      "discover-items": {
+        "discover-items-input": "Search",
+        "categories": "Categories",
+        "cancel": "Cancel",
+        "empty-list": {
+          "title": "No itens found",
+          "message": "Any items were found for the search term: '{{searchTerm}}'",
+          "button": "Clear search"
+        },
+        "empty-search": {
+          "title": "Start your search",
+          "message": "Type a keyword above to explore available items."
+        },
+        "list-categories-error": "Listing categories failed",
+        "list-establishments-error": "Listing establishments failed",
+        "discover-items-error": "Searching items failed"
+      },
+      "establishment": {
+        "coupons": "Coupons",
+        "rules": "Rules",
+        "need-to-subscribe": "To use the coupons you need to be subscribed to Self Care",
+        "all-coupons-within-month-benefit": "This establishment offers the benefit of using all its coupons within the month.",
+        "use-coupon": "Use Coupon",
+        "not-a-subscriber-yet": "You're not a Self Care subscriber yet. Subscribe now and enjoy our coupons",
+        "confirm-use-coupon": "Are you sure you want to use the coupon '{{couponName}}' at the establishment '{{establishmentName}}' ?",
+        "use-only-at-establishment": "Only use the coupon once you're at the establishment.",
+        "drag-to-use-coupon": "Drag to use the coupon",
+        "both-service-mode": "In Person, Online",
+        "unavailable-coupons-for-this-month": "You don't have any available coupons for this establishment this month.",
+        "unlock-coupons-now": "Want to unlock more coupons now?",
+        "change-subscription": "change your subscription",
+        "show-establishment-error": "Failed to get establishment data",
+        "table-column-day": "Day",
+        "table-column-night": "Night",
+        "coupon-issued": "Coupon Issued"
+      },
+      "establishments-list": {
+        "list-establishments-error": "Listing establishments failed",
+        "empty-list": {
+          "title": "No itens found",
+          "message": "Any items were found for the search term: '{{searchTerm}}'",
+          "button": "Clear search"
+        }
+      }
+    },
+    "home": {
+      "index": {
+        "sign-in-button": "Sign In"
+      },
+      "quick-actions": {
+        "subscribe": "Subscribe to Self Care",
+        "sign-up": "Sign up for the app",
+        "how-app-works": "How the app works?",
+        "visit-link": "Do you want to visit the link?"
+      },
+      "select-city-bs": {
+        "title": "Select City",
+        "select-city-to-get-started": "To get started, select the city below where you want to use the app",
+        "list-cities-error": "Listing cities failed"
+      },
+      "overview-sections-action": "See All",
+      "show-establishments-error": "Show establishments overview failed"
+    },
+    "onboarding": {
+      "slide-0": "Choose one of the establishments in our app!",
+      "slide-1": "Discover new experiences",
+      "slide-2": "Show the coupon and enjoy the benefits",
+      "go-to-app": "Go to app",
+      "go-back-to-app": "Go back to app"
+    },
+    "profile": {
+      "history": {
+        "used-coupons-list": {
+          "title": "History",
+          "list-error": "Listing used coupons failed",
+          "list-empty": {
+            "title": "No coupons found",
+            "message": "The coupons you’ve used will appear here"
+          }
+        },
+        "used-coupon": {
+          "title": "Coupon Used"
+        }
+      },
+      "menu": {
+        "my-info": "My Info",
+        "my-subscriptions": "My Subscriptions",
+        "history": "History",
+        "help": "Help",
+        "others": "Others",
+        "sign-out": "Sign Out",
+        "delete-account": "Delete Account",
+        "signout-bs": {
+          "message-1": "Are you sure you want to sign out?",
+          "message-2": "You'll be able to sign in again and keep using Self Care services any time.",
+          "drag-action": "Drag to sign out"
+        },
+        "delete-account-bs": {
+          "message-1": "Are you sure you want to delete your account? This is an irreversible action.",
+          "message-2": "After deleting your account you won't be able to use Self Care services anymore.",
+          "drag-action": "Drag to delete your account",
+          "successfully-delete": "Account successfully deleted"
+        },
+        "help-section": {
+          "title": "Help",
+          "help-1": "How to use a coupon",
+          "help-1-content": "Choose the establishment in the app and check the available benefit.  \nThen, tap **Use Coupon** and show it at the location (or follow the instructions if it’s online).  \nEven if the establishment doesn’t validate it, the coupon will be **automatically marked as used after 4 hours.**",
+          "help-2": "Types of coupons",
+          "help-2-content": "There are two types of coupons:  \n• **In-person:** show the app at the location.  \n• **Online:** used digitally, depending on the type of establishment.  \n\nEach establishment defines **its own usage rules.**",
+          "help-3": "Coupon rules",
+          "help-3-content": "During your subscription period, you can use **1 coupon per establishment.**  \nIf the place accepts **multiple coupons**, you can use **each registered coupon once** for that establishment.  \nWhen your subscription renews, all coupons become available again.",
+          "help-4": "Login and registration",
+          "help-4-content": "Your login is done **via phone number.**  \nEmail is optional — it’s only used for access recovery and app communication.",
+          "help-5": "How to subscribe",
+          "help-5-content": "After creating your account, go to **Subscription.**  \nChoose your plan and complete the payment using **card, Apple Pay, or Google Pay.**",
+          "help-6": "Changing plans",
+          "help-6-content": "You can change your plan anytime:  \n• **Change at renewal:** keeps the current plan until the end of the billing cycle, then switches automatically.  \n• **Change now:** pay the new amount and the plan updates immediately.",
+          "help-7": "Cancellation",
+          "help-7-content": "To cancel, go to the **cancellation page** and fill out the form.  \nYour plan will remain active until the end of the already-paid period.",
+          "help-8": "About your subscription",
+          "help-8-content": "The subscription is **automatically renewed.**  \nIf you wish to stop renewal, just tap **Cancel.**  \nEven after canceling, your plan stays active until the end of the contracted period.",
+          "help-9": "Use in other cities and countries",
+          "help-9-content": "Self Care is **international**, so you can use coupons in any available country in the app.  \nThe **subscription is national**, but you can have **multiple subscriptions** — for example, one in Brazil and another for use during travel.",
+          "help-10": "Coupon validity",
+          "help-10-content": "Coupons remain available as long as your subscription is active.  \nWhen renewed, they are all released again.  \nIf the plan expires, coupons are locked until renewal.",
+          "help-11": "Issues using a coupon",
+          "help-11-content": "If a coupon doesn’t work, check:  \n• If it has already been used.  \n• If the benefit is still available.  \n• If the establishment is really part of Self Care.  \n• If the problem persists, contact support.",
+          "help-12": "Usage history",
+          "help-12-content": "Used coupons are **automatically marked** in the app.  \nYou can check when and where each benefit was used.",
+          "help-13": "Payment and billing failure",
+          "help-13-content": "If payment fails, your subscription will be **inactive** until resolved.  \nYou can update your payment information in the **Subscription** section.",
+          "help-14": "Restore subscription",
+          "help-14-content": "Changed your phone or reinstalled the app?  \nJust log in with the same phone number — your subscription will be automatically recognized.",
+          "help-15": "How to join Self Care",
+          "help-15-content": "Want to register your establishment?  \nContact our team at **selfcare@gmail.com.**",
+          "help-16": "Support",
+          "help-16-content": "Questions or issues?  \nSend us a message through the app or email **selfcare@gmail.com.**  \nOur team will get back to you as soon as possible."
+        }
+      },
+      "my-subscriptions": {
+        "my-subscriptions-list": {
+          "title": "Choose Subscription"
+        }
+      },
+      "my-info": {
+        "title": "My Info",
+        "name": "Name",
+        "birthday": "Birthday",
+        "cellphone": "Phone",
+        "password": "Password",
+        "my-info-name-bs": {
+          "title": "First Name and Last Name",
+          "subtitle": "Update your name",
+          "placeholder": "Enter your name",
+          "button": "Change Name",
+          "message": {
+            "success": "Name updated successfully!"
+          }
+        },
+        "my-info-birthday-bs": {
+          "title": "Birthday",
+          "subtitle": "Update your birthday",
+          "select-non-future-date": "Please select a date that is not in the future",
+          "placeholder": "Enter your birthday",
+          "button": "Change Birthday",
+          "message": {
+            "success": "Birthday updated successfully!"
+          },
+          "validation": {
+            "warning": "Birthday must be in the past"
+          }
+        },
+        "my-info-phone-bs": {
+          "title": "Phone",
+          "subtitle": "Update your phone number confirming the code received via SMS",
+          "placeholder": "Enter your phone number",
+          "button": "Change Phone",
+          "phone-updated": "Phone updated successfully!",
+          "confirm-phone": "Confirm Phone"
+        },
+        "my-info-email-bs": {
+          "title": "Email",
+          "subtitle": "Update your email confirming the code received sent to your inbox",
+          "placeholder": "Enter your email",
+          "button": "Change Email",
+          "email-updated": "Email updated successfully!",
+          "confirm-email": "Confirm Email"
+        },
+        "my-info-password-bs": {
+          "title": "Password",
+          "subtitle": "Update your password",
+          "placeholder": "Enter your new password",
+          "button": "Change Password",
+          "confirm-sms-received": "Confirm the code received in your SMS",
+          "confirm-password-change": "Confirm Password Change",
+          "password-updated": "Password updated successfully!",
+          "validation": {
+            "min": "Password must have at least 8 characters"
+          },
+          "confirm-password-subtitle": "Confirm your password"
+        }
+      }
+    },
+    "subscription": {
+      "payment-method": {
+        "title": "Payment Method",
+        "choose-payment-method": "Choose your payment method",
+        "pay-with-apple": "Pay with Apple",
+        "pay-with-google": "Pay with Google",
+        "pay-with-credit-card": "Pay with Credit Card"
+      },
+      "pay-with-credit-card": {
+        "title": "Credit Card Payment",
+        "card-holder-name": "Card Holder Name",
+        "expiration": "Expiration",
+        "card-details": "Card Details",
+        "card-number": "Card Number",
+        "zip-code": "Zip Code",
+        "change-subscription-bs-title": "Change Subscription"
+      },
+      "new-subscription": {
+        "title": "Subscribe to Self Care",
+        "subtitle": "Choose the subscription that makes most sense for you!",
+        "continue": "Continue",
+        "have-discount-code": "I have a discount code",
+        "friend-invited": "A friend invited me",
+        "subscription-only-for-country": "The subscription is only valid for the selected country",
+        "select-subscription-country-bs-title": "Select Country",
+        "confirm-subscription-error-title": "Confirming subscription failed",
+        "confirm-subscription-error-message": "Your payment went through, but we couldn’t process it.\nPlease wait a moment until our service is back to normal, or if you prefer, contact support.",
+        "subscribe": "Subscribe"
+      },
+      "edit-subscription-options": {
+        "title": "Edit Subscription",
+        "subtitle": "Choose the subscription that makes most sense for you!",
+        "continue": "Continue",
+        "cancel-subscription": "Cancel Subscription",
+        "cancel-subscription-bs": {
+          "title": "Cancel Subscription",
+          "text-1": "Are you sure you wan't to cancel your subscription ?",
+          "text-2": "You can keep enjoying your subscription benefits until {{expiration}}.",
+          "text-3": "You can subscribe back to Self Care anytime you wan't.",
+          "drag-to-cancel": "Drag to cancel subscription"
+        },
+        "subscription-canceled-message": "Subscription canceled successfully"
+      },
+      "confirm-edit-subscription": {
+        "title": "Edit Subscription",
+        "subtitle": "Choose when you want your subscription to change",
+        "edit-now": {
+          "title": "I want the new subscription now",
+          "text": "You will lose the benefits of the current plan, but you can enjoy the benefits of the new subscription sooner."
+        },
+        "edit-on-renew": {
+          "title": "I want the new subscription when my current subscription renews",
+          "text": "Wait until your current subscription renews and keep enjoying all the benefits until the date {{renewDate}}\nAt renewal, your plan will automatically change to the new one."
+        },
+        "confirm-button": "Confirm Subscription Edit",
+        "confirm-edit-message": "Subscription edited successfully"
+      },
+      "subscription-finished": {
+        "thanks-for-subscribing": "Thanks for Subscribing!",
+        "message": "Now you have exclusive coupons to enjoy amazing experiences. Get ready to create unforgettable moments!",
+        "back-to-home": "Back to home"
+      },
+      "my-subscription-detail": {
+        "title": "Cancel Subscription",
+        "subscription-type": "Subscription {{type}}",
+        "text-1": "Are you sure you wan't to cancel your subscription ?",
+        "text-2": "Renew",
+        "text-3": "You can subscribe back to Self Care anytime you wan't.",
+        "drag-to-cancel": "Drag to cancel subscription",
+        "coupons-usage": {
+          "1": "Coupons can be used again every every month",
+          "3": "Coupons can be used again every every 3 months",
+          "6": "Coupons can be used again every every 6 months",
+          "monthly": "Coupons can be used again every every month",
+          "quarterly": "Coupons can be used again every every 3 months",
+          "semiannually": "Coupons can be used again every every 6 months"
+        }
+      }
+    }
+  },
+  "modules": {
+    "establishments": {
+      "components": {
+        "multiple-coupons-allowed-badge": "Allow Multiple Coupons"
+      },
+      "constants": {
+        "discover-items-group": {
+          "popular": "Popular",
+          "categories": "Categories",
+          "restaurants": "Restaurants",
+          "hotels": "Hotels",
+          "experiences": "Experiences"
+        },
+        "establishments-section": {
+          "whatsNew": "What's new",
+          "mostVisited": "Most Visited",
+          "nearMe": "Near Me",
+          "favorites": "Favorites"
+        },
+        "establishments-type": {
+          "restaurants": "Restaurants",
+          "hotels": "Hotels",
+          "experiences": "Experiences"
+        },
+        "service-mode": {
+          "in-person": "In Person",
+          "online": "Online",
+          "both": "Both"
+        }
+      }
+    },
+    "subscriptions": {
+      "components": {
+        "subscriptions-options": {
+          "renew-interval": {
+            "1": "Monthly",
+            "3": "Quarterly",
+            "6": "Semiannual",
+            "monthly": "Monthly",
+            "quarterly": "Quarterly",
+            "semiannually": "Semiannual"
+          },
+          "renew-interval-tip": {
+            "1": "Redeem app coupons monthly",
+            "3": "Redeem app coupons every 3 months",
+            "6": "Redeem app coupons every 6 months",
+            "monthly": "Redeem app coupons monthly",
+            "quarterly": "Redeem app coupons every 3 months",
+            "semiannually": "Redeem app coupons every 6 months"
+          },
+          "list-subscriptions-error": "Failed to list subscriptions options"
+        }
+      }
+    },
+    "users": {
+      "components": {
+        "user-used-coupon-screen": {
+          "title": "Coupon Used",
+          "establishment": "Establishment",
+          "coupon": "Coupon",
+          "expires-in": "Expires in",
+          "coupon-code": "Coupon Code",
+          "date-and-time": "Date and Time",
+          "show-coupon-to-someone": "Show this coupon to someone at the establishment and claim your benefit.",
+          "show-coupon-error": "Failed to get coupon data"
+        },
+        "user-used-coupon-status-text": {
+          "coupon-pending-confirmation": "Waiting for establishment confirmation",
+          "coupon-expired": "Coupon expired",
+          "coupon-already-used": "Coupon already used"
+        }
+      }
+    }
+  },
+  "common": {
+    "register": "Register",
+    "renewal": "Renewal",
+    "address": "Address",
+    "phone": "Phone",
+    "search": "Search",
+    "sign-up": "Sign Up",
+    "try-again": "Try Again",
+    "click-to-try-again": "Click on the button to try again or come back later",
+    "copied-to-clipboard": "Copied to clipboard",
+    "subscribe-to-selfcare": "Subscribe To Self Care",
+    "confirm": "Confirm",
+    "confirm-email-received": "Confirm the code received in your email",
+    "confirm-sms-received": "Confirm the code received in your SMS",
+    "resend-code": "Resend Code",
+    "subscription-interval": {
+      "1": "Monthly",
+      "3": "Quarterly",
+      "6": "Semiannual",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "semiannually": "Semiannual"
+    },
+    "subscription-detail": {
+      "1": "Monthly subscription",
+      "3": "Quarterly subscription",
+      "6": "Semiannual subscription",
+      "monthly": "Monthly subscription",
+      "quarterly": "Quarterly subscription",
+      "semiannually": "Semiannual subscription"
+    }
+  },
+  "errors": {
+    "required-field": "Field required",
+    "min-characters": "Min {{min}} characters",
+    "invalid-phone": "Phone invalid",
+    "invalid-password": "Add at least one number",
+    "invalid-name": "Invalid name",
+    "passwords-do-not-match": "Passwords do not match",
+    "invalid-family-name": "Please enter a last name",
+    "min-age": "You must be at least {{min}} years old",
+    "credit-card-number-invalid": "Credit card number is invalid",
+    "credit-card-expiration-invalid": "Expiration invalid",
+    "play-services-not-available": "Service not available or outdated",
+    "unexpected-error": "Unexpected error",
+    "missing-authentication-data": "Some authentication data are missing",
+    "cep-number-invalid": "CEP invalid",
+    "update-avatar": "Error updating avatar, permission not granted"
+  }
+}

@@ -1,0 +1,197 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, next]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://postgres:docker@localhost:5432/self-care-api-core-development
+  DIRECT_DATABASE_URL: postgresql://postgres:docker@localhost:5432/self-care-api-core-development
+
+jobs:
+  cache-deps:
+    name: cache-deps
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Dependencies cache
+        uses: actions/cache@v4
+        id: node-modules-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**/schema.prisma') }}
+
+      - name: Install dependencies
+        if: ${{ steps.node-modules-cache.outputs.cache-hit != 'true' }}
+        run: yarn --frozen-lockfile
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: cache-deps
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Get node_modules
+        uses: actions/cache@v4
+        id: node-modules-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**/schema.prisma') }}
+
+      - name: Install dependencies
+        if: ${{ steps.node-modules-cache.outputs.cache-hit != 'true' }}
+        run: yarn --frozen-lockfile
+
+      - name: Run build
+        run: |
+          yarn nx affected -t build \
+            --exclude='tag:e2e' \
+            --base=${{ github.event.pull_request.base.sha }} \
+            --head=${{ github.event.pull_request.head.sha }}
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: cache-deps
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Get node_modules
+        uses: actions/cache@v4
+        id: node-modules-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**/schema.prisma') }}
+
+      - name: Install dependencies
+        if: ${{ steps.node-modules-cache.outputs.cache-hit != 'true' }}
+        run: yarn --frozen-lockfile
+
+      - name: Run lint
+        run: |
+          yarn nx affected -t lint \
+            --exclude='tag:e2e' \
+            --base=${{ github.event.pull_request.base.sha }} \
+            --head=${{ github.event.pull_request.head.sha }}
+
+  test:
+    name: test
+    runs-on: ubuntu-latest-8cores
+    timeout-minutes: 20
+    needs: cache-deps
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Get node_modules
+        uses: actions/cache@v4
+        id: node-modules-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**/schema.prisma') }}
+
+      - name: Install dependencies
+        if: ${{ steps.node-modules-cache.outputs.cache-hit != 'true' }}
+        run: yarn --frozen-lockfile
+
+      - name: Run tests
+        run: |
+          yarn nx affected -t test \
+            --exclude='tag:e2e' \
+            --base=${{ github.event.pull_request.base.sha }} \
+            --head=${{ github.event.pull_request.head.sha }}
+
+  tsc:
+    name: tsc
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: cache-deps
+
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_DB: self-care-api-core-development
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: docker
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Get node_modules
+        uses: actions/cache@v4
+        id: node-modules-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**/schema.prisma') }}
+
+      - name: Install dependencies
+        if: ${{ steps.node-modules-cache.outputs.cache-hit != 'true' }}
+        run: yarn --frozen-lockfile
+
+      - name: Run prisma generate
+        run: |
+          yarn prisma generate --schema ./libs/backend/shared/database/src/prisma/schema.prisma
+
+      - name: Copy .env 1
+        run: echo "${{ secrets.DEVELOPMENT_ENV_FILE }}" > ./apps/api-core/.env
+
+      - name: Copy .env 2
+        run: echo "${{ secrets.DEVELOPMENT_ENV_FILE }}" > ./.env
+
+      - name: Run prisma:reset
+        run: yarn nx prisma:reset backend-shared-database
+
+      - name: Run tsc
+        run: |
+          yarn nx affected -t tsc \
+            --exclude='tag:e2e' \
+            --base=${{ github.event.pull_request.base.sha }} \
+            --head=${{ github.event.pull_request.head.sha }}

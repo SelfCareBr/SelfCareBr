@@ -1,0 +1,138 @@
+{
+  "name": "api-core",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/api-core/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "outputPath": "dist/apps/api-core/api",
+        "format": ["cjs"],
+        "bundle": true,
+        "main": "apps/api-core/src/http/index.ts",
+        "tsConfig": "apps/api-core/tsconfig.app.json",
+        "generatePackageJson": true,
+        "isolatedConfig": true,
+        "assets": [
+          {
+            "glob": "schema.prisma",
+            "input": "libs/backend/shared/database/src/prisma",
+            "output": "."
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/backend/shared/database/src/prisma/migrations/",
+            "output": "migrations/"
+          },
+          {
+            "glob": ".env*",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/api-core/tmp/",
+            "output": "tmp"
+          },
+          {
+            "glob": "*.ejs",
+            "input": "libs/backend/shared/views/src",
+            "output": "views"
+          }
+        ]
+      },
+      "configurations": {
+        "development": {
+          "minify": false
+        },
+        "production": {
+          "minify": true
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "api-core:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "api-core:build:development"
+        },
+        "production": {
+          "buildTarget": "api-core:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "fix": true
+      }
+    },
+    "tsc": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "target": "es2021",
+        "compiler": "tsc",
+        "outputPath": "dist/apps/api-core",
+        "main": "apps/api-core/src/http/index.ts",
+        "tsConfig": "apps/api-core/tsconfig.app.json",
+        "isolatedConfig": true
+      }
+    },
+    "test:integration": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "apps/api-core/jest.config.ts",
+        "testEnvironment": "../../libs/backend/shared/database/src/prisma/prisma-test-environment.ts",
+        "runInBand": true,
+        "testMatch": ["**/*.test.ts"],
+        "testTimeout": 20000,
+        "logHeapUsage": true,
+        "maxWorkers": 4,
+        "workerIdleMemoryLimit": "512MB"
+      }
+    },
+    "buildClearCache": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/api-core/clear-cache",
+        "outputFileName": "main.js",
+        "main": "libs/backend/shared/database/src/redis/helpers/clear-cache.helper.ts",
+        "format": ["cjs"],
+        "tsConfig": "apps/api-core/tsconfig.app.json",
+        "generatePackageJson": true,
+        "extractLicenses": true,
+        "isolatedConfig": true,
+        "progress": true,
+        "optimization": true,
+        "assets": [
+          {
+            "glob": ".env*",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "versions.json",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "schema.prisma",
+            "input": "libs/backend/shared/database/src/prisma",
+            "output": "."
+          }
+        ]
+      }
+    }
+  },
+  "tags": ["api", "core"]
+}
