@@ -50,9 +50,23 @@ model PsychologistModel {
   bio             String?
   specialties     String[]
   pricePerSession Int
+  refreshToken    String?
   createdAt       DateTime
   updatedAt       DateTime
   deletedAt       DateTime?
 
   @@map("psychologists")
+}
+
+model PsychologistConfirmationCodeModel {
+  id               String   @id
+  phone            String
+  confirmationCode String
+  objectiveType    String
+  createdAt        DateTime
+  updatedAt        DateTime
+  expiresAt        DateTime
+
+  @@unique([phone, confirmationCode])
+  @@map("psychologistConfirmationCodes")
 }

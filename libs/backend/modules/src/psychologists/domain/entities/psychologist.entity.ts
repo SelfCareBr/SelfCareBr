@@ -1,3 +1,4 @@
+import { appConfig } from '@backend/shared/config'
 import { AggregateRoot, EntityConstructor } from '@backend/shared/entity'
 import {
   DeletedAt,
@@ -10,6 +11,8 @@ import {
   Currency,
   Crp,
   Specialty,
+  FilePath,
+  Jwt,
 } from '@backend/shared/value-objects'
 
 export type PsychologistProps = {
@@ -23,6 +26,7 @@ export type PsychologistProps = {
   specialties: Specialty[]
   pricePerSession: Currency
   deletedAt: DeletedAt | null
+  refreshToken: Jwt | null
 }
 
 export type PsychologistPresentation = {
@@ -39,6 +43,7 @@ export type PsychologistPresentation = {
   createdAt: string
   updatedAt: string
   deletedAt: string | null
+  refreshToken: string | null
 }
 
 export class Psychologist extends AggregateRoot<PsychologistProps> {
@@ -70,6 +75,10 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     return this.props.avatar?.value ?? null
   }
 
+  get avatarFolder() {
+    return FilePath.create(appConfig.storage.folders.psychologists.avatar).value as FilePath
+  }
+
   get bio() {
     return this.props.bio?.value ?? null
   }
@@ -86,6 +95,10 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     return this.props.deletedAt
   }
 
+  get refreshToken() {
+    return this.props.refreshToken?.value ?? null
+  }
+
   toPresentation(): PsychologistPresentation {
     return {
       id: this.id.value,
@@ -98,6 +111,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
       bio: this.bio,
       specialties: this.specialties,
       pricePerSession: this.pricePerSession,
+      refreshToken: this.refreshToken,
       createdAt: this.createdAt.value.toISOString(),
       updatedAt: this.updatedAt.value.toISOString(),
       deletedAt: this.deletedAt?.value.toISOString() ?? null,
@@ -116,6 +130,11 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
 
   updatePhone(newPhone: Phone): void {
     this.props.phone = newPhone
+    this.updated()
+  }
+
+  updateCrp(newCrp: Crp): void {
+    this.props.crp = newCrp
     this.updated()
   }
 
@@ -139,8 +158,18 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     this.updated()
   }
 
+  updatePassword(newPassword: Password) {
+    this.props.password = newPassword
+    this.updated()
+  }
+
   delete() {
     this.props.deletedAt = DeletedAt.create(new Date()).value as DeletedAt
+    this.updated()
+  }
+
+  changeRefreshToken(refreshToken: Jwt | null) {
+    this.props.refreshToken = refreshToken
     this.updated()
   }
 
@@ -162,6 +191,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
         specialties: props.specialties,
         pricePerSession: props.pricePerSession,
         deletedAt: props.deletedAt,
+        refreshToken: props.refreshToken,
       },
       id,
       createdAt,

@@ -1,0 +1,138 @@
+import { appConfig } from '@backend/shared/config'
+import { Either, left, right } from '@backend/shared/contracts'
+import {
+  AlreadyExistsEntityTypes,
+  AlreadyExistsError,
+  AlreadyExistsFieldTypes,
+  NotFoundError,
+} from '@backend/shared/errors'
+import {
+  HashProviderInterface,
+  ImageManipulationProviderInterface,
+  StorageProviderInterface,
+} from '@backend/shared/providers'
+import {
+  ActivatedStatusFilter,
+  ActivatedStatusFilterTypes,
+  Crp,
+  Currency,
+  Description,
+  Email,
+  FilePath,
+  ImageName,
+  ImageRotation,
+  Password,
+  PersonName,
+  Phone,
+  Specialty,
+} from '@backend/shared/value-objects'
+
+import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
+import { Psychologist } from '../../entities'
+
+type Input = {
+  name: PersonName
+  crp: Crp
+  phone: Phone
+  email: Email | null
+  bio: Description | null
+  specialties: Specialty[]
+  pricePerSession: Currency
+  avatarFile: ImageName | null
+  avatarRotation: ImageRotation | null
+}
+
+export namespace CreatePsychologistUseCaseOutput {
+  export type Error = AlreadyExistsError | NotFoundError
+  export type Success = { psychologistId: string }
+}
+
+export class CreatePsychologistUseCase {
+  constructor(
+    private psychologistsRepository: PsychologistsRepositoryInterface,
+    private hashProvider: HashProviderInterface,
+    private storageProvider: StorageProviderInterface,
+    private imageManipulationProvider: ImageManipulationProviderInterface
+  ) {}
+
+  async execute(
+    input: Input
+  ): Promise<
+    Either<CreatePsychologistUseCaseOutput.Error, CreatePsychologistUseCaseOutput.Success>
+  > {
+    const psychologistAlreadyExists = await this.psychologistsRepository.findFirst({
+      filter: {
+        crp: input.crp,
+        phone: input.phone,
+        email: input.email ? input.email : undefined,
+      },
+      activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.ONLY_ACTIVATED)
+        .value as ActivatedStatusFilter,
+    })
+    if (psychologistAlreadyExists)
+      return left(
+        new AlreadyExistsError({
+          entity: AlreadyExistsEntityTypes.PSYCHOLOGIST,
+          field:
+            psychologistAlreadyExists.crp === input.crp.value
+              ? AlreadyExistsFieldTypes.CRP
+              : psychologistAlreadyExists.phone === input.phone.value
+                ? AlreadyExistsFieldTypes.PHONE
+                : AlreadyExistsFieldTypes.EMAIL,
+        })
+      )
+
+    let convertedFileNameOrNull = null
+    if (input.avatarFile) {
+      const folderOrError = FilePath.create(appConfig.storage.folders.psychologists.avatar)
+      if (folderOrError.isLeft()) return left(folderOrError.value)
+
+      const convertedFilename = await this.imageManipulationProvider.convertToJpeg(input.avatarFile)
+
+      await this.imageManipulationProvider.resize({
+        filename: convertedFilename,
+        width: appConfig.storage.avatar.width,
+        height: appConfig.storage.avatar.height,
+      })
+
+      if (input.avatarRotation?.value !== 0) {
+        await this.imageManipulationProvider.rotate({
+          filename: convertedFilename,
+          rotation: input.avatarRotation?.value ?? 0,
+        })
+      }
+
+      await this.storageProvider.save(convertedFilename, folderOrError.value)
+
+      convertedFileNameOrNull = convertedFilename
+    }
+
+    const hashedPassword = await this.hashProvider.generateHash('SelfCare2023')
+    const passwordProps = Password.create(hashedPassword).value as Password
+
+    const psychologist = Psychologist.create({
+      props: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        password: passwordProps,
+        crp: input.crp,
+        bio: input.bio,
+        specialties: input.specialties,
+        pricePerSession: input.pricePerSession,
+        avatar: convertedFileNameOrNull,
+        refreshToken: null,
+        deletedAt: null,
+      },
+      id: null,
+      createdAt: null,
+      updatedAt: null,
+    })
+
+    await this.psychologistsRepository.save(psychologist)
+
+    return right({
+      psychologistId: psychologist.id.value,
+    })
+  }
+}

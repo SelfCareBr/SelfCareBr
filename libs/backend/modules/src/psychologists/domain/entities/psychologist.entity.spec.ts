@@ -10,6 +10,7 @@ import {
   Crp,
   Specialty,
   UpdatedAt,
+  Jwt,
 } from '@backend/shared/value-objects'
 
 import { Psychologist, PsychologistProps, createFakePsychologist } from '.'
@@ -32,6 +33,9 @@ describe('Entity - Psychologist', () => {
     Specialty.create('Ansiedade').value as Specialty,
   ]
   const pricePerSession = Currency.create(1800).value as Currency
+  const refreshToken = Jwt.create(
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE2NTI2NjI2MjIsImV4cCI6MTY1MjY2MzUyMiwic3ViIjoiZDFmNTk0MjUtMzA5Zi00YmJlLWFiNTItMGVhYWM2YzE3YWI1In0.fv5JLREzTZd5W8ufBDg3bojkhK6bPcY675KHKgU__yA'
+  ).value as Jwt
 
   beforeEach(() => {
     props = {
@@ -45,6 +49,7 @@ describe('Entity - Psychologist', () => {
       specialties,
       pricePerSession,
       deletedAt: null,
+      refreshToken,
     }
   })
 
@@ -68,6 +73,7 @@ describe('Entity - Psychologist', () => {
     expect(entity.bio).toEqual(props.bio?.value ?? null)
     expect(entity.specialties).toEqual(props.specialties.map((s) => s.value))
     expect(entity.pricePerSession).toEqual(props.pricePerSession.value)
+    expect(entity.refreshToken).toEqual(props.refreshToken?.value ?? null)
   })
 
   test('Constructor com dados para a abstract entity', () => {
@@ -97,44 +103,93 @@ describe('Entity - Psychologist', () => {
       bio: entity.bio,
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
+      refreshToken: entity.refreshToken,
       createdAt: entity.createdAt.value.toISOString(),
       updatedAt: entity.updatedAt.value.toISOString(),
       deletedAt: entity.deletedAt?.value ?? null,
     })
   })
 
-  test('updates', () => {
-    const entity = createFakePsychologist({
-      bio: 'X',
-      avatar: 'a.png',
-      specialties: ['Ansiedade'],
-      pricePerSession: 1000,
-    })
-    const newName = PersonName.create('Novo Nome').value as PersonName
-    const newEmail = Email.create('nova@example.com').value as Email
+  test('changeRefreshToken', () => {
+    const psychologist = createFakePsychologist()
+
+    expect(psychologist.refreshToken).toEqual(null)
+
+    const refreshToken = Jwt.create(
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE2NTI2NjI2MjIsImV4cCI6MTY1MjY2MzUyMiwic3ViIjoiZDFmNTk0MjUtMzA5Zi00YmJlLWFiNTItMGVhYWM2YzE3YWI1In0.fv5JLREzTZd5W8ufBDg3bojkhK6bPcY675KHKgU__yA'
+    ).value as Jwt
+    psychologist.changeRefreshToken(refreshToken)
+
+    expect(psychologist.refreshToken).toEqual(refreshToken.value)
+  })
+
+  test('updateName', () => {
+    const psychologist = createFakePsychologist({ name: 'Old Name' })
+
+    const newName = PersonName.create('New Name').value as PersonName
+    psychologist.updateName(newName)
+
+    expect(psychologist.name).toEqual(newName.value)
+  })
+
+  test('updateEmail', () => {
+    const psychologist = createFakePsychologist({ email: 'example@email.com' })
+
+    const newEmail = Email.create('new_email@email.com').value as Email
+
+    psychologist.updateEmail(newEmail)
+
+    expect(psychologist.email).toEqual(newEmail.value)
+  })
+
+  test('updateCrp', () => {
+    const psychologist = createFakePsychologist({ crp: '06/123456' })
+
+    expect(psychologist.crp).toEqual('06/123456')
+
+    const newCrp = Crp.create('06/654321').value as Crp
+    psychologist.updateCrp(newCrp)
+
+    expect(psychologist.crp).toEqual(newCrp.value)
+  })
+
+  test('updatePhone', () => {
+    const psychologist = createFakePsychologist()
+
     const newPhone = Phone.create('5537996690461').value as Phone
-    const newAvatar = ImageName.create('b.png').value as ImageName
-    const newBio = null
-    const newSpecialties = [
-      Specialty.create('TCC').value as Specialty,
-      Specialty.create('Depressão').value as Specialty,
-    ]
-    const newPrice = Currency.create(2000).value as Currency
 
-    entity.updateName(newName)
-    entity.updateEmail(newEmail)
-    entity.updatePhone(newPhone)
-    entity.updateAvatar(newAvatar)
-    entity.updateBio(newBio)
-    entity.updateSpecialties(newSpecialties)
-    entity.updatePricePerSession(newPrice)
+    psychologist.updatePhone(newPhone)
 
-    expect(entity.name).toBe(newName.value)
-    expect(entity.email).toBe(newEmail.value)
-    expect(entity.phone).toBe(newPhone.value)
-    expect(entity.avatar).toBe(newAvatar.value)
-    expect(entity.bio).toBeNull()
-    expect(entity.specialties).toEqual(newSpecialties.map((s) => s.value))
-    expect(entity.pricePerSession).toBe(newPrice.value)
+    expect(psychologist.phone).toEqual(newPhone.value)
+  })
+
+  test('updateAvatar', () => {
+    const psychologist = createFakePsychologist({ avatar: 'valid_avatar.png' })
+
+    expect(psychologist.avatar).toEqual('valid_avatar.png')
+
+    const newAvatar = ImageName.create('other_valid_avatar.png').value as ImageName
+    psychologist.updateAvatar(newAvatar)
+
+    expect(psychologist.avatar).toEqual(newAvatar.value)
+  })
+
+  test('updatePassword', () => {
+    const psychologist = createFakePsychologist({ password: 'validPassword1' })
+
+    expect(psychologist.password).toEqual('validPassword1')
+
+    const newPassword = Password.create('otherPassword1').value as Password
+    psychologist.updatePassword(newPassword)
+
+    expect(psychologist.password).toEqual(newPassword.value)
+  })
+
+  test('delete', () => {
+    const psychologist = createFakePsychologist()
+
+    psychologist.delete()
+
+    expect(psychologist.deletedAt).toBeDefined()
   })
 })

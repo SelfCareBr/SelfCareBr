@@ -12,6 +12,7 @@ import {
   Specialty,
   UpdatedAt,
   Currency,
+  Jwt,
 } from '@backend/shared/value-objects'
 import { PsychologistModel } from '@prisma/client'
 
@@ -30,6 +31,7 @@ export class PsychologistMapper {
       bio: entity.bio,
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
+      refreshToken: entity.refreshToken,
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
       deletedAt: entity.deletedAt?.value ?? null,
@@ -51,6 +53,7 @@ export class PsychologistMapper {
       createdAt,
       updatedAt,
       deletedAt,
+      refreshToken,
     } = model
 
     const idProps = Uuid.create(id).value as Uuid
@@ -75,6 +78,9 @@ export class PsychologistMapper {
     let deletedAtProps = null
     if (deletedAt) deletedAtProps = DeletedAt.create(deletedAt).value as DeletedAt
 
+    let refreshTokenProps = null
+    if (refreshToken) refreshTokenProps = Jwt.create(refreshToken).value as Jwt
+
     return PsychologistEntity.create({
       props: {
         name: nameProps,
@@ -87,6 +93,7 @@ export class PsychologistMapper {
         specialties: specialtiesProps,
         pricePerSession: priceProps,
         deletedAt: deletedAtProps,
+        refreshToken: refreshTokenProps,
       },
       id: idProps,
       createdAt: createdAtProps,

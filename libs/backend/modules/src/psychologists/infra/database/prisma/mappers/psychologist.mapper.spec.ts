@@ -12,6 +12,7 @@ import {
   Crp,
   Specialty,
   UpdatedAt,
+  Jwt,
 } from '@backend/shared/value-objects'
 
 import { createFakePsychologist, Psychologist } from '../../../../domain/entities'
@@ -39,6 +40,7 @@ describe('Mapper - Psychologist', () => {
       bio: entity.bio,
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
+      refreshToken: entity.refreshToken,
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
       deletedAt: entity.deletedAt?.value ?? null,
@@ -77,6 +79,9 @@ describe('Mapper - Psychologist', () => {
     let deletedAtProps = null
     if (model.deletedAt) deletedAtProps = DeletedAt.create(model.deletedAt).value as DeletedAt
 
+    let refreshTokenProps = null
+    if (model.refreshToken) refreshTokenProps = Jwt.create(model.refreshToken).value as Jwt
+
     const expected = Psychologist.create({
       props: {
         name: nameProps,
@@ -89,6 +94,7 @@ describe('Mapper - Psychologist', () => {
         specialties: specialtiesProps,
         pricePerSession: priceProps,
         deletedAt: deletedAtProps,
+        refreshToken: refreshTokenProps,
       },
       id: idProps,
       createdAt: createdAtProps,

@@ -49,17 +49,9 @@ export const storageConfig = {
     users: {
       avatar: 'users/avatar',
     },
-    establishments: {
-      logo: 'establishments/logo',
-      images: 'establishments/images',
+    psychologists: {
+      avatar: 'psychologists/avatar',
     },
-    categories: {
-      icon: 'categories/icon',
-    },
-    plans: {
-      icon: 'plans/icon',
-    },
-    banners: 'banners',
   },
   s3: {
     bucket: {
@@ -71,11 +63,5 @@ export const storageConfig = {
   avatar: {
     width: Number(process.env.STORAGE_AVATAR_WIDTH ?? 360),
     height: Number(process.env.STORAGE_AVATAR_HEIGHT ?? 360),
-  },
-  establishmentImage: {
-    width: Number(process.env.STORAGE_ESTABLISHMENT_IMAGE_WIDTH ?? 800),
-  },
-  bannerImage: {
-    width: Number(process.env.STORAGE_BANNER_IMAGE_WIDTH ?? 800),
   },
 }
