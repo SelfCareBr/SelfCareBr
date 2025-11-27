@@ -28,3 +28,5 @@ export * from './expiration-month'
 export * from './expiration-year'
 export * from './link'
 // removed unused value-objects: stripe*, google*, apple*
+export * from './crp'
+export * from './specialty'
