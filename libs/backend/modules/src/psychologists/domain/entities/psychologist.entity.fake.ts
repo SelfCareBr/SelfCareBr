@@ -1,0 +1,102 @@
+import {
+  CreatedAt,
+  DeletedAt,
+  Description,
+  Email,
+  ImageName,
+  Password,
+  PersonName,
+  Phone,
+  Uuid,
+  Currency,
+  Crp,
+  Specialty,
+  UpdatedAt,
+} from '@backend/shared/value-objects'
+
+import { Psychologist } from '.'
+
+type PsychologistOverrides = {
+  id?: string
+  name?: string
+  email?: string | null
+  phone?: string
+  password?: string
+  crp?: string
+  avatar?: string | null
+  bio?: string | null
+  specialties?: string[]
+  pricePerSession?: number
+  createdAt?: Date
+  updatedAt?: Date
+  deletedAt?: Date | null
+}
+
+function generateUniquePhone(): string {
+  const suffix = Math.floor(1000000 + Math.random() * 8999999)
+  return `55379${suffix}`
+}
+
+export function createFakePsychologist(overrides?: PsychologistOverrides) {
+  const id = overrides?.id ?? null
+  const name = overrides?.name ?? 'Dra. Psicóloga'
+  const email = overrides?.email ?? 'psico@example.com'
+  const phone = overrides?.phone ?? generateUniquePhone()
+  const password = overrides?.password ?? 'hashed-password'
+  const crp = overrides?.crp ?? '06/123456'
+  const avatar = overrides?.avatar ?? null
+  const bio = overrides?.bio ?? 'Psicóloga com experiência em TCC.'
+  const specialties = overrides?.specialties ?? ['Terapia Cognitivo-Comportamental', 'Ansiedade']
+  const pricePerSession = overrides?.pricePerSession ?? 1500
+  const createdAt = overrides?.createdAt ?? null
+  const updatedAt = overrides?.updatedAt ?? null
+  const deletedAt = overrides?.deletedAt ?? null
+
+  let idProps = null
+  if (id) idProps = Uuid.create(id).value as Uuid
+
+  let emailProps = null
+  if (email) emailProps = Email.create(email).value as Email
+
+  let avatarProps = null
+  if (avatar) avatarProps = ImageName.create(avatar).value as ImageName
+
+  let bioProps = null
+  if (bio) bioProps = Description.create(bio).value as Description
+
+  let createdAtProps = null
+  if (createdAt) createdAtProps = CreatedAt.create(createdAt).value as CreatedAt
+
+  let updatedAtProps = null
+  if (updatedAt) updatedAtProps = UpdatedAt.create(updatedAt).value as UpdatedAt
+
+  let deletedAtProps = null
+  if (deletedAt) deletedAtProps = DeletedAt.create(deletedAt).value as DeletedAt
+
+  const nameProps = PersonName.create(name).value as PersonName
+  const phoneProps = Phone.create(phone).value as Phone
+  const passwordProps = Password.create(password).value as Password
+  const crpProps = Crp.create(crp).value as Crp
+  const specialtiesProps = specialties.map((s) => Specialty.create(s).value as Specialty)
+  const priceProps = Currency.create(pricePerSession).value as Currency
+
+  const psychologist = Psychologist.create({
+    props: {
+      name: nameProps,
+      email: emailProps,
+      phone: phoneProps,
+      password: passwordProps,
+      crp: crpProps,
+      avatar: avatarProps,
+      bio: bioProps,
+      specialties: specialtiesProps,
+      pricePerSession: priceProps,
+      deletedAt: deletedAtProps,
+    },
+    id: idProps,
+    createdAt: createdAtProps,
+    updatedAt: updatedAtProps,
+  })
+
+  return psychologist
+}

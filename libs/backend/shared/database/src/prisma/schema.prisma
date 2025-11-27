@@ -38,3 +38,21 @@ model UserConfirmationCodeModel {
   @@unique([phone, confirmationCode])
   @@map("userConfirmationCodes")
 }
+
+model PsychologistModel {
+  id              String    @id
+  name            String
+  email           String?   @unique
+  phone           String    @unique
+  password        String
+  crp             String    @unique
+  avatar          String?
+  bio             String?
+  specialties     String[]
+  pricePerSession Int
+  createdAt       DateTime
+  updatedAt       DateTime
+  deletedAt       DateTime?
+
+  @@map("psychologists")
+}
