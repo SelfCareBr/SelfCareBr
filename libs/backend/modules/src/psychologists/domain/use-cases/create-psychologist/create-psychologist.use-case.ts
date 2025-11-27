@@ -69,6 +69,7 @@ export class CreatePsychologistUseCase {
       activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.ONLY_ACTIVATED)
         .value as ActivatedStatusFilter,
     })
+
     if (psychologistAlreadyExists)
       return left(
         new AlreadyExistsError({
