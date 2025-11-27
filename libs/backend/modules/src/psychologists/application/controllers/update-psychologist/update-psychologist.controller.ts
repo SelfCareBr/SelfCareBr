@@ -43,7 +43,7 @@ export class UpdatePsychologistController implements Controller {
     const nameOrError = PersonName.create(name)
     const crpOrError = Crp.create(crp)
     const phoneOrError = Phone.create(phone)
-    const pricePerSessionOrError = Currency.create(pricePerSession)
+    const pricePerSessionOrError = Currency.create(Number(pricePerSession))
 
     if (psychologistIdOrError.isLeft()) return unprocessableEntity(psychologistIdOrError.value)
     if (nameOrError.isLeft()) return unprocessableEntity(nameOrError.value)
@@ -75,11 +75,13 @@ export class UpdatePsychologistController implements Controller {
       bioOrNull = bioOrError.value
     }
 
-    const specialtiesArray = Array.isArray(specialtiesInput)
-      ? specialtiesInput
-      : specialtiesInput.split(',')
-    const specialties = []
+    let specialtiesArray: string[] = []
+    const specialties: Specialty[] = []
     if (specialtiesInput) {
+      specialtiesArray = Array.isArray(specialtiesInput)
+        ? specialtiesInput
+        : specialtiesInput.split(',')
+
       for (const specialty of specialtiesArray) {
         const specialtyOrError = Specialty.create(specialty)
         if (specialtyOrError.isLeft()) return unprocessableEntity(specialtyOrError.value)
@@ -97,7 +99,7 @@ export class UpdatePsychologistController implements Controller {
       email: emailOrNull,
       bio: bioOrNull,
       pricePerSession: pricePerSessionOrError.value,
-      specialties: specialtiesArray,
+      specialties,
     })
 
     if (result.isLeft()) return badRequest(result.value)

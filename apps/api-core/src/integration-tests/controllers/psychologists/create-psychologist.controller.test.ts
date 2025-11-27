@@ -32,7 +32,7 @@ describe('Controller - CreatePsychologist', () => {
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
 
-    const { psychologist, accessToken } = createAuthenticatedFakePsychologist({ crp: '06/123456' })
+    const { psychologist, accessToken } = createAuthenticatedFakePsychologist()
     await psychologistsRepository.save(psychologist)
 
     validAccessToken = accessToken
@@ -43,8 +43,6 @@ describe('Controller - CreatePsychologist', () => {
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {
-    const unique = createFakePsychologist({ crp: '06/123123' })
-    const uniqueEmail = `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
       .set('x-access-token', validAccessToken)
@@ -52,11 +50,11 @@ describe('Controller - CreatePsychologist', () => {
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
         name: 'Name Valid',
-        crp: unique.crp,
-        phone: unique.phone,
-        email: uniqueEmail,
-        pricePerSession: unique.pricePerSession,
-        specialtiesInput: unique.specialties,
+        crp: '01/010101',
+        phone: '5537991440678',
+        email: 'unique@mail.com',
+        pricePerSession: 10000,
+        specialtiesInput: [],
       })
 
     expect(createResponse.statusCode).toBe(201)
@@ -75,12 +73,12 @@ describe('Controller - CreatePsychologist', () => {
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
-        name: psychologist.name,
-        crp: psychologist.crp,
-        phone: psychologist.phone,
-        email: psychologist.email as string,
-        pricePerSession: psychologist.pricePerSession,
-        specialtiesInput: psychologist.specialties,
+        name: 'Name Valid',
+        crp: '01/010101',
+        phone: '5537991440678',
+        email: uniqueEmail,
+        pricePerSession: 10000,
+        specialtiesInput: [],
       })
 
     expect(createResponse.statusCode).toBe(400)
@@ -88,19 +86,17 @@ describe('Controller - CreatePsychologist', () => {
   })
 
   test('Deve obter erro se não estiver autenticado', async () => {
-    const unique = createFakePsychologist()
-    const uniqueEmail = `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
         name: 'Name Valid',
-        crp: unique.crp,
-        phone: unique.phone,
-        email: uniqueEmail,
-        pricePerSession: unique.pricePerSession,
-        specialtiesInput: unique.specialties,
+        crp: '01/010101',
+        phone: '5537991440678',
+        email: 'unique@mail.com',
+        pricePerSession: 10000,
+        specialtiesInput: [],
       })
 
     expect(createResponse.statusCode).toBe(401)

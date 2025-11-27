@@ -41,13 +41,24 @@ function generateUniquePhone(): string {
   return `55379${suffix}`
 }
 
+function generateUniqueCrp(): string {
+  const prefix = Math.floor(Math.random() * 100)
+  const suffix = Math.floor(100000 + Math.random() * 900000)
+  return `${String(prefix).padStart(2, '0')}/${suffix}`
+}
+
+function generateUniqueEmail(): string {
+  const unique = `${Date.now()}${Math.random().toString(36).slice(2, 8)}`
+  return `psychologist+${unique}@example.com`
+}
+
 export function createFakePsychologist(overrides?: PsychologistOverrides) {
   const id = overrides?.id ?? null
   const name = overrides?.name ?? 'Dra Psicóloga'
-  const email = overrides?.email ?? 'psico@example.com'
+  const email = overrides?.email ?? generateUniqueEmail()
   const phone = overrides?.phone ?? generateUniquePhone()
   const password = overrides?.password ?? 'hashed-validpassword1'
-  const crp = overrides?.crp ?? '06/123456'
+  const crp = overrides?.crp ?? generateUniqueCrp()
   const avatar = overrides?.avatar ?? null
   const bio = overrides?.bio ?? 'Psicóloga com experiência em TCC.'
   const specialties = overrides?.specialties ?? ['Terapia Cognitivo-Comportamental', 'Ansiedade']

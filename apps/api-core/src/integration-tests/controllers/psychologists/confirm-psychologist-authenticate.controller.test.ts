@@ -62,7 +62,7 @@ describe('Controller - AuthenticatePsychologist', () => {
   })
 
   test('Deve obter erro ao receber regra de negócio inválida', async () => {
-    const notOnDatabasePsychologistCrp = '80941822028'
+    const notOnDatabasePsychologistCrp = createFakePsychologist().crp
 
     const response = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists/confirm-signin`)
