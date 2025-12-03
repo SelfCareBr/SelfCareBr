@@ -1,9 +1,9 @@
 import { QueueProviderInterface } from '@backend/shared/contracts'
 import { InvalidCredentialsError } from '@backend/shared/errors'
 import {
-  HashProviderInterface,
   FakeHashProvider,
   FakeQueueProvider,
+  HashProviderInterface,
 } from '@backend/shared/providers'
 import { Password } from '@backend/shared/value-objects'
 
@@ -16,22 +16,22 @@ import {
   UsersRepositoryInterface,
 } from '../../contracts/database/repositories'
 import { createFakeUser, createFakeUserConfirmationCode } from '../../entities'
-import { CreateUserAuthenticateUseCase } from './create-user-authenticate.use-case'
+import { SigninUserAuthenticateUseCase } from './signin-user-authenticate.use-case'
 
 let usersRepository: UsersRepositoryInterface
 let userConfirmationCodesRepository: UserConfirmationCodesRepositoryInterface
 let hashProvider: HashProviderInterface
 let queueProvider: QueueProviderInterface
-let createUserAuthenticateUseCase: CreateUserAuthenticateUseCase
+let signinUserAuthenticateUseCase: SigninUserAuthenticateUseCase
 
-describe('UseCase - CreateUserAuthenticate', () => {
+describe('UseCase - SigninUserAuthenticate', () => {
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
     userConfirmationCodesRepository = new InMemoryUserConfirmationCodesRepository()
     hashProvider = new FakeHashProvider()
     queueProvider = new FakeQueueProvider()
 
-    createUserAuthenticateUseCase = new CreateUserAuthenticateUseCase(
+    signinUserAuthenticateUseCase = new SigninUserAuthenticateUseCase(
       usersRepository,
       userConfirmationCodesRepository,
       hashProvider,
@@ -45,7 +45,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -65,7 +65,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -78,7 +78,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -99,7 +99,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -131,7 +131,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
     await userConfirmationCodesRepository.create(confirmationCode2)
     await userConfirmationCodesRepository.create(confirmationCode3)
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -149,7 +149,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password,
     })
@@ -164,7 +164,7 @@ describe('UseCase - CreateUserAuthenticate', () => {
 
     const wrongPassword = Password.create('another-valid-password1').value as Password
 
-    const result = await createUserAuthenticateUseCase.execute({
+    const result = await signinUserAuthenticateUseCase.execute({
       cpf: user.props.cpf,
       password: wrongPassword,
     })

@@ -7,14 +7,14 @@ import {
 } from '@backend/shared/database'
 import { makeHashProvider, makeQueueProvider } from '@backend/shared/providers'
 
-import { CreateUserAuthenticateUseCase } from '../../domain/use-cases/create-user-authenticate'
+import { SigninUserAuthenticateUseCase } from '../../domain/use-cases/signin-user-authenticate'
 import {
   PrismaUserConfirmationCodes,
   PrismaUsersRepository,
 } from '../../infra/database/prisma/repositories'
-import { CreateUserAuthenticateController } from '../controllers/create-user-authenticate'
+import { SigninUserAuthenticateController } from '../controllers/signin-user-authenticate'
 
-export function makeCreateUserAuthenticateController(): Controller {
+export function makeSigninUserAuthenticateController(): Controller {
   const contextProvider = makeContextProvider()
   const clientManager = new PrismaClientManager(prisma, contextProvider)
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
@@ -25,16 +25,16 @@ export function makeCreateUserAuthenticateController(): Controller {
 
   const hashProvider = makeHashProvider()
 
-  const createUserAuthenticateUseCase = new CreateUserAuthenticateUseCase(
+  const signinUserAuthenticateUseCase = new SigninUserAuthenticateUseCase(
     usersRepository,
     userConfirmationCodesRepository,
     hashProvider,
     queueProvider
   )
 
-  const createUserAuthenticateController = new CreateUserAuthenticateController(
-    createUserAuthenticateUseCase
+  const signinUserAuthenticateController = new SigninUserAuthenticateController(
+    signinUserAuthenticateUseCase
   )
 
-  return createUserAuthenticateController
+  return signinUserAuthenticateController
 }

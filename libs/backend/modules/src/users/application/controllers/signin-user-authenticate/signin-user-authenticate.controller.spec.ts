@@ -10,35 +10,35 @@ import {
 import { createFakeUser } from '../../../domain'
 import { UsersRepositoryInterface } from '../../../domain/contracts'
 import { UserConfirmationCodesRepositoryInterface } from '../../../domain/contracts/database/repositories'
-import { CreateUserAuthenticateUseCase } from '../../../domain/use-cases/create-user-authenticate'
+import { SigninUserAuthenticateUseCase } from '../../../domain/use-cases/signin-user-authenticate'
 import {
   InMemoryUserConfirmationCodesRepository,
   InMemoryUsersRepository,
 } from '../../../infra/database/in-memory'
-import { CreateUserAuthenticateController } from './create-user-authenticate.controller'
+import { SigninUserAuthenticateController } from './signin-user-authenticate.controller'
 
 let usersRepository: UsersRepositoryInterface
 let userConfirmationCodesRepository: UserConfirmationCodesRepositoryInterface
 let hashProvider: HashProviderInterface
 let queueProvider: QueueProviderInterface
-let createUserAuthenticateController: CreateUserAuthenticateController
+let signinUserAuthenticateController: SigninUserAuthenticateController
 
-describe('Controller - CreateUserAuthenticate', () => {
+describe('Controller - SigninUserAuthenticate', () => {
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
     userConfirmationCodesRepository = new InMemoryUserConfirmationCodesRepository()
     hashProvider = new FakeHashProvider()
     queueProvider = new FakeQueueProvider()
 
-    const createUserAuthenticateUseCase = new CreateUserAuthenticateUseCase(
+    const signinUserAuthenticateUseCase = new SigninUserAuthenticateUseCase(
       usersRepository,
       userConfirmationCodesRepository,
       hashProvider,
       queueProvider
     )
 
-    createUserAuthenticateController = new CreateUserAuthenticateController(
-      createUserAuthenticateUseCase
+    signinUserAuthenticateController = new SigninUserAuthenticateController(
+      signinUserAuthenticateUseCase
     )
   })
 
@@ -54,7 +54,7 @@ describe('Controller - CreateUserAuthenticate', () => {
       },
     }
 
-    const response = await createUserAuthenticateController.handle(request)
+    const response = await signinUserAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(200)
   })
@@ -69,7 +69,7 @@ describe('Controller - CreateUserAuthenticate', () => {
       },
     }
 
-    const response = await createUserAuthenticateController.handle(request)
+    const response = await signinUserAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(401)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)
@@ -83,7 +83,7 @@ describe('Controller - CreateUserAuthenticate', () => {
       },
     }
 
-    const response = await createUserAuthenticateController.handle(request)
+    const response = await signinUserAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)
@@ -99,7 +99,7 @@ describe('Controller - CreateUserAuthenticate', () => {
       },
     }
 
-    const response = await createUserAuthenticateController.handle(request)
+    const response = await signinUserAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)

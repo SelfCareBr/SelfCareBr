@@ -1,9 +1,4 @@
-import {
-  UsersRepositoryInterface,
-  PrismaUsersRepository,
-  createAuthenticatedFakeUser,
-  createFakeUser,
-} from '@backend/modules'
+import { UsersRepositoryInterface, PrismaUsersRepository, createFakeUser } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
   ContextProviderInterface,
@@ -18,11 +13,10 @@ import request from 'supertest'
 
 import { app } from '../../../http/app'
 
-describe('Controller - CreateUser', () => {
+describe('Controller - SignupUser', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope
-  let validAccessToken: string
   let usersRepository: UsersRepositoryInterface
 
   beforeAll(async () => {
@@ -31,11 +25,6 @@ describe('Controller - CreateUser', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
-
-    const { user, accessToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
-
-    validAccessToken = accessToken
   })
 
   afterEach(() => {
@@ -47,7 +36,6 @@ describe('Controller - CreateUser', () => {
     const uniqueEmail = `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/users`)
-      .set('x-access-token', validAccessToken)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
@@ -55,6 +43,7 @@ describe('Controller - CreateUser', () => {
         cpf: unique.cpf,
         phone: unique.phone,
         email: uniqueEmail,
+        password: 'validpassword1',
       })
 
     expect(createResponse.statusCode).toBe(201)
@@ -69,7 +58,6 @@ describe('Controller - CreateUser', () => {
 
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/users`)
-      .set('x-access-token', validAccessToken)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
@@ -77,27 +65,26 @@ describe('Controller - CreateUser', () => {
         cpf: user.cpf,
         phone: user.phone,
         email: user.email as string,
+        password: 'validpassword1',
       })
 
     expect(createResponse.statusCode).toBe(400)
     expect(createResponse.body.error.name).toEqual('AlreadyExistsError')
   })
 
-  test('Deve obter erro se não estiver autenticado', async () => {
-    const unique = createFakeUser()
-    const uniqueEmail = `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
+  test('Deve obter erro ao receber valor inválido', async () => {
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/users`)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
         name: 'Name Valid',
-        cpf: unique.cpf,
-        phone: unique.phone,
-        email: uniqueEmail,
+        cpf: 'invalid',
+        phone: '5599999999999',
+        email: `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`,
+        password: 'validpassword1',
       })
 
-    expect(createResponse.statusCode).toBe(401)
-    expect(createResponse.body.error.name).toEqual('AccessTokenRequiredError')
+    expect(createResponse.statusCode).toBe(422)
   })
 })

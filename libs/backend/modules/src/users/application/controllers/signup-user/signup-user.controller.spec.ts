@@ -12,48 +12,43 @@ import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
 import { createFakeUser } from '../../../domain'
 import { UsersRepositoryInterface } from '../../../domain/contracts'
-import { CreateUserUseCase } from '../../../domain/use-cases/create-user'
+import { SignupUserUseCase } from '../../../domain/use-cases/signup-user'
 import { InMemoryUsersRepository } from '../../../infra/database/in-memory'
-import { CreateUserController } from './create-user.controller'
+import { SignupUserController } from './signup-user.controller'
 
-let createUserController: CreateUserController
+let signupUserController: SignupUserController
 let usersRepository: UsersRepositoryInterface
 let hashProvider: HashProviderInterface
 let storageProvider: StorageProviderInterface
 let imageManipulationProvider: ImageManipulationProviderInterface
 
-describe('Controller - CreateUser', () => {
+describe('Controller - SignupUser', () => {
   beforeEach(() => {
     hashProvider = new FakeHashProvider()
     storageProvider = new FakeStorageProvider()
     imageManipulationProvider = new FakeImageManipulationProvider()
     usersRepository = new InMemoryUsersRepository()
 
-    const createUserUseCase = new CreateUserUseCase(
+    const signupUserUseCase = new SignupUserUseCase(
       usersRepository,
       hashProvider,
       storageProvider,
       imageManipulationProvider
     )
 
-    createUserController = new CreateUserController(createUserUseCase)
+    signupUserController = new SignupUserController(signupUserUseCase)
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -63,27 +58,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(201)
   })
 
   test('Deve obter erro ao receber regra de negócio inválida', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
     await usersRepository.save(user)
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -93,27 +83,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(400)
     expect(response.data).toBeInstanceOf(AlreadyExistsError)
   })
 
   test('Deve obter erro ao receber um name inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: 'inval1d',
         cpf: user.cpf,
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -123,27 +108,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
   })
 
   test('Deve obter erro ao receber um cpf inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: 'invalid',
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -153,27 +133,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
   })
 
   test('Deve obter erro ao receber um phone inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: 'invalid',
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -183,27 +158,47 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
+
+    expect(response.statusCode).toBe(422)
+    expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
+  })
+
+  test('Deve obter erro ao receber um password inválido', async () => {
+    const user = createFakeUser()
+
+    const request: HttpRequest = {
+      body: {
+        name: user.name,
+        cpf: user.cpf,
+        phone: user.phone,
+        email: user.email,
+        password: 'short',
+      },
+      file: {
+        filename: 'sample-image.jpeg',
+      },
+      query: {
+        rotation: 10,
+      },
+    }
+
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
   })
 
   test('Deve obter erro ao receber um email inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: user.phone,
         email: 'invalid',
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -213,27 +208,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
   })
 
   test('Deve obter erro ao receber um filename inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'invalid/name',
@@ -243,27 +233,22 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
   })
 
   test('Deve obter erro ao receber um rotation inválido', async () => {
-    const createdByUser = createFakeUser({ cpf: '69004136096', phone: '5537991919090' })
-    await usersRepository.save(createdByUser)
-
     const user = createFakeUser()
 
     const request: HttpRequest = {
-      user: {
-        id: createdByUser.id,
-      },
       body: {
         name: user.name,
         cpf: user.cpf,
         phone: user.phone,
         email: user.email,
+        password: 'validpassword1',
       },
       file: {
         filename: 'sample-image.jpeg',
@@ -273,7 +258,7 @@ describe('Controller - CreateUser', () => {
       },
     }
 
-    const response = await createUserController.handle(request)
+    const response = await signupUserController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)

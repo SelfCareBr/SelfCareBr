@@ -10,21 +10,21 @@ import { InvalidCredentialsError } from '@backend/shared/errors'
 import { Cpf, Password, ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
 import {
-  CreateUserAuthenticateUseCaseOutput,
-  CreateUserAuthenticateUseCase,
-} from '../../../domain/use-cases/create-user-authenticate'
+  SigninUserAuthenticateUseCaseOutput,
+  SigninUserAuthenticateUseCase,
+} from '../../../domain/use-cases/signin-user-authenticate'
 
-type CreateUserAuthenticateControllerError = InvalidCredentialsError | ValueObjectValueInvalidError
+type SigninUserAuthenticateControllerError = InvalidCredentialsError | ValueObjectValueInvalidError
 
-type CreateUserAuthenticateModel =
-  | CreateUserAuthenticateControllerError
-  | CreateUserAuthenticateUseCaseOutput.Error
-  | CreateUserAuthenticateUseCaseOutput.Success
+type SigninUserAuthenticateModel =
+  | SigninUserAuthenticateControllerError
+  | SigninUserAuthenticateUseCaseOutput.Error
+  | SigninUserAuthenticateUseCaseOutput.Success
 
-export class CreateUserAuthenticateController implements Controller {
-  constructor(private createUserAuthenticateUseCase: CreateUserAuthenticateUseCase) {}
+export class SigninUserAuthenticateController implements Controller {
+  constructor(private signinUserAuthenticateUseCase: SigninUserAuthenticateUseCase) {}
 
-  async handle(httpRequest: HttpRequest): Promise<HttpResponse<CreateUserAuthenticateModel>> {
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse<SigninUserAuthenticateModel>> {
     const { cpf, password } = httpRequest.body
 
     const cpfOrError = Cpf.create(cpf)
@@ -33,7 +33,7 @@ export class CreateUserAuthenticateController implements Controller {
     const passwordOrError = Password.create(password)
     if (passwordOrError.isLeft()) return unprocessableEntity(new InvalidCredentialsError())
 
-    const result = await this.createUserAuthenticateUseCase.execute({
+    const result = await this.signinUserAuthenticateUseCase.execute({
       cpf: cpfOrError.value,
       password: passwordOrError.value,
     })

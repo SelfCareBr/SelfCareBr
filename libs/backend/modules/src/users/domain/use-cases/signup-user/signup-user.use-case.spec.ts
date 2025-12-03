@@ -16,39 +16,35 @@ import {
   ActivatedStatusFilterTypes,
   ImageName,
   ImageRotation,
-  Uuid,
+  Password,
 } from '@backend/shared/value-objects'
 
 import { InMemoryUsersRepository } from '../../../infra/database/in-memory'
 import { UsersRepositoryInterface } from '../../contracts/database/repositories'
 import { User, createFakeUser } from '../../entities'
-import { CreateUserUseCase, CreateUserUseCaseOutput } from './create-user.use-case'
+import { SignupUserUseCase, SignupUserUseCaseOutput } from './signup-user.use-case'
 
 let hashProvider: HashProviderInterface
 let storageProvider: StorageProviderInterface
 let imageManipulationProvider: ImageManipulationProviderInterface
-let createUserUseCase: CreateUserUseCase
+let signupUserUseCase: SignupUserUseCase
 let usersRepository: UsersRepositoryInterface
 let user: User
-let creatorId: Uuid
+let password: Password
 
-describe('UseCase - CreateUser', () => {
+describe('UseCase - SignupUser', () => {
   beforeEach(async () => {
     hashProvider = new FakeHashProvider()
     storageProvider = new FakeStorageProvider()
     imageManipulationProvider = new FakeImageManipulationProvider()
     usersRepository = new InMemoryUsersRepository()
 
-    createUserUseCase = new CreateUserUseCase(
+    signupUserUseCase = new SignupUserUseCase(
       usersRepository,
       hashProvider,
       storageProvider,
       imageManipulationProvider
     )
-
-    const creator = createFakeUser({ cpf: '10550703039', phone: '5537999998888', email: null })
-    await usersRepository.save(creator)
-    creatorId = creator.id
 
     user = createFakeUser({
       avatar: 'valid-file.jpeg',
@@ -56,32 +52,34 @@ describe('UseCase - CreateUser', () => {
       cpf: '97576558059',
       phone: '37988888888',
     })
+
+    password = Password.create('validpassword1').value as Password
   })
 
   test('Deve cadastrar um funcionário ao enviar dados válidos', async () => {
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: user.props.phone,
       name: user.props.name,
       cpf: user.props.cpf,
       avatarFile: user.props.avatar,
       email: user.props.email,
       avatarRotation: null,
+      password,
     })
 
     expect(result.isRight()).toBeTruthy()
-    expect((result.value as CreateUserUseCaseOutput.Success).userId).toBeDefined()
+    expect((result.value as SignupUserUseCaseOutput.Success).userId).toBeDefined()
   })
 
   test('Deve salvar no banco de dados o novo funcionário ao ser enviados dados válidos', async () => {
-    await createUserUseCase.execute({
-      creatorId,
+    await signupUserUseCase.execute({
       phone: user.props.phone,
       name: user.props.name,
       cpf: user.props.cpf,
       avatarFile: user.props.avatar,
       email: user.props.email,
       avatarRotation: null,
+      password,
     })
 
     const result = await usersRepository.findFirst({
@@ -97,6 +95,7 @@ describe('UseCase - CreateUser', () => {
     expect(result?.cpf).toEqual(user.cpf)
     expect(result?.avatar).toEqual(user.avatar)
     expect(result?.email).toEqual(user.email)
+    expect(result?.password).toEqual(`hashed-${password.value}`)
     expect(result?.createdAt.value).toBeInstanceOf(Date)
     expect(result?.updatedAt.value).toBeInstanceOf(Date)
   })
@@ -104,14 +103,14 @@ describe('UseCase - CreateUser', () => {
   test('Deve converter o avatar em formato jpeg', async () => {
     const avatarFile = ImageName.create('valid-file.png').value as ImageName
 
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: user.props.phone,
       name: user.props.name,
       cpf: user.props.cpf,
       email: user.props.email,
       avatarFile: avatarFile,
       avatarRotation: null,
+      password,
     })
 
     const newUser = await usersRepository.findFirst({
@@ -131,14 +130,14 @@ describe('UseCase - CreateUser', () => {
 
     const avatarRotation = ImageRotation.create(250).value as ImageRotation
 
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: user.props.phone,
       name: user.props.name,
       cpf: user.props.cpf,
       email: user.props.email,
       avatarFile: user.props.avatar,
       avatarRotation,
+      password,
     })
 
     expect(result.isRight()).toBeTruthy()
@@ -149,14 +148,14 @@ describe('UseCase - CreateUser', () => {
     await usersRepository.save(user)
     const otherUser = createFakeUser()
 
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: otherUser.props.phone,
       name: otherUser.props.name,
       cpf: user.props.cpf,
       email: otherUser.props.email,
       avatarFile: user.props.avatar,
       avatarRotation: null,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()
@@ -172,14 +171,14 @@ describe('UseCase - CreateUser', () => {
     await usersRepository.save(user)
     const otherUser = createFakeUser()
 
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: user.props.phone,
       name: otherUser.props.name,
       cpf: otherUser.props.cpf,
       email: otherUser.props.email,
       avatarFile: user.props.avatar,
       avatarRotation: null,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()
@@ -197,14 +196,14 @@ describe('UseCase - CreateUser', () => {
       email: 'valid@mail.com',
     })
 
-    const result = await createUserUseCase.execute({
-      creatorId,
+    const result = await signupUserUseCase.execute({
       phone: otherUser.props.phone,
       name: otherUser.props.name,
       cpf: otherUser.props.cpf,
       email: user.props.email,
       avatarFile: user.props.avatar,
       avatarRotation: null,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()

@@ -11,37 +11,38 @@ import {
   Email,
   ImageName,
   ImageRotation,
+  Password,
   PersonName,
   Phone,
-  Uuid,
   ValueObjectValueInvalidError,
 } from '@backend/shared/value-objects'
 
-import { CreateUserUseCaseOutput, CreateUserUseCase } from '../../../domain/use-cases/create-user'
+import { SignupUserUseCaseOutput, SignupUserUseCase } from '../../../domain/use-cases/signup-user'
 
-type CreateUserControllerError = ValueObjectValueInvalidError
+type SignupUserControllerError = ValueObjectValueInvalidError
 
-type CreateUserModel =
-  | CreateUserControllerError
-  | CreateUserUseCaseOutput.Error
-  | CreateUserUseCaseOutput.Success
+type SignupUserModel =
+  | SignupUserControllerError
+  | SignupUserUseCaseOutput.Error
+  | SignupUserUseCaseOutput.Success
 
-export class CreateUserController implements Controller {
-  constructor(private createUserUseCase: CreateUserUseCase) {}
+export class SignupUserController implements Controller {
+  constructor(private signupUserUseCase: SignupUserUseCase) {}
 
-  async handle(httpRequest: HttpRequest): Promise<HttpResponse<CreateUserModel>> {
-    const creatorId = httpRequest.user?.id as Uuid
-    const { name, cpf, email, phone } = httpRequest.body
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse<SignupUserModel>> {
+    const { name, cpf, email, phone, password } = httpRequest.body
     const avatarFile = httpRequest.file?.filename as string
     const rotation = httpRequest.query?.rotation
 
     const nameOrError = PersonName.create(name)
     const cpfOrError = Cpf.create(cpf)
     const phoneOrError = Phone.create(phone)
+    const passwordOrError = Password.create(password)
 
     if (nameOrError.isLeft()) return unprocessableEntity(nameOrError.value)
     if (cpfOrError.isLeft()) return unprocessableEntity(cpfOrError.value)
     if (phoneOrError.isLeft()) return unprocessableEntity(phoneOrError.value)
+    if (passwordOrError.isLeft()) return unprocessableEntity(passwordOrError.value)
 
     let emailOrNull = null
     if (email) {
@@ -66,14 +67,14 @@ export class CreateUserController implements Controller {
       imageRotationOrNull = imageRotationOrError.value
     }
 
-    const result = await this.createUserUseCase.execute({
-      creatorId,
+    const result = await this.signupUserUseCase.execute({
       name: nameOrError.value,
       cpf: cpfOrError.value,
       phone: phoneOrError.value,
       avatarFile: avatarOrNull,
       avatarRotation: imageRotationOrNull,
       email: emailOrNull,
+      password: passwordOrError.value,
     })
 
     if (result.isLeft()) return badRequest(result.value)

@@ -13,13 +13,14 @@ const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 })
 
+const isJest = Boolean(process.env.JEST_WORKER_ID)
+
 // In tests we stub PrismaClient because @prisma/client isn't generated in CI unit runs
 const prisma =
-  appConfig.node.env === appConfigTypes.node.TEST
+  appConfig.node.env === appConfigTypes.node.TEST || isJest
     ? ({} as unknown as PrismaClient)
     : new PrismaClient({ adapter: new PrismaPg(pool) })
 
-const isJest = Boolean(process.env.JEST_WORKER_ID)
 if (appConfig.node.env !== appConfigTypes.node.TEST && !isJest) {
   prisma.$queryRaw`SELECT 1`
     .then(() => {

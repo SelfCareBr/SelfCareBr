@@ -1,7 +1,7 @@
 import {
   makeConfirmUserAuthenticateController,
-  makeCreateUserAuthenticateController,
-  makeCreateUserController,
+  makeSigninUserAuthenticateController,
+  makeSignupUserController,
   makeDeleteUserController,
   makeUserForgotConfirmController,
   makeUserForgotVerifyController,
@@ -34,10 +34,9 @@ usersRoutes.get(
 
 usersRoutes.post(
   '/',
-  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
-  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   uploadImagesMiddleware({ singleField: 'avatarFile' }),
-  adaptExpressRoute(makeCreateUserController())
+  adaptExpressRoute(makeSignupUserController())
 )
 
 usersRoutes.put(
@@ -58,7 +57,7 @@ usersRoutes.delete(
 usersRoutes.post(
   '/signin',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
-  adaptExpressRoute(makeCreateUserAuthenticateController())
+  adaptExpressRoute(makeSigninUserAuthenticateController())
 )
 
 usersRoutes.post(

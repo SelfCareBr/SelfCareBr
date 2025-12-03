@@ -26,7 +26,7 @@ type Input = {
   password: Password
 }
 
-export namespace CreateUserAuthenticateUseCaseOutput {
+export namespace SigninUserAuthenticateUseCaseOutput {
   export type Error = InvalidCredentialsError
   export type Success = {
     id: string
@@ -34,7 +34,7 @@ export namespace CreateUserAuthenticateUseCaseOutput {
   }
 }
 
-export class CreateUserAuthenticateUseCase {
+export class SigninUserAuthenticateUseCase {
   constructor(
     private usersRepository: UsersRepositoryInterface,
     private userConfirmationCodesRepository: UserConfirmationCodesRepositoryInterface,
@@ -45,7 +45,7 @@ export class CreateUserAuthenticateUseCase {
   async execute(
     input: Input
   ): Promise<
-    Either<CreateUserAuthenticateUseCaseOutput.Error, CreateUserAuthenticateUseCaseOutput.Success>
+    Either<SigninUserAuthenticateUseCaseOutput.Error, SigninUserAuthenticateUseCaseOutput.Success>
   > {
     const user = await this.usersRepository.findFirst({
       filter: {

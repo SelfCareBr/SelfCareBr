@@ -1,5 +1,5 @@
-export * from './create-user'
-export * from './create-user-authenticate'
+export * from './signup-user'
+export * from './signin-user-authenticate'
 export * from './confirm-user-authenticate'
 export * from './list-users'
 export * from './update-user'

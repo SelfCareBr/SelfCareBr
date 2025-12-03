@@ -4,7 +4,6 @@ import {
   AlreadyExistsEntityTypes,
   AlreadyExistsError,
   AlreadyExistsFieldTypes,
-  NotFoundError,
 } from '@backend/shared/errors'
 import {
   HashProviderInterface,
@@ -19,31 +18,30 @@ import {
   FilePath,
   ImageName,
   ImageRotation,
-  Password,
   PersonName,
   Phone,
-  Uuid,
+  Password,
 } from '@backend/shared/value-objects'
 
 import { UsersRepositoryInterface } from '../../contracts/database/repositories'
 import { User } from '../../entities'
 
 type Input = {
-  creatorId: Uuid
   name: PersonName
   cpf: Cpf
   phone: Phone
   email: Email | null
   avatarFile: ImageName | null
   avatarRotation: ImageRotation | null
+  password: Password
 }
 
-export namespace CreateUserUseCaseOutput {
-  export type Error = AlreadyExistsError | NotFoundError
+export namespace SignupUserUseCaseOutput {
+  export type Error = AlreadyExistsError
   export type Success = { userId: string }
 }
 
-export class CreateUserUseCase {
+export class SignupUserUseCase {
   constructor(
     private usersRepository: UsersRepositoryInterface,
     private hashProvider: HashProviderInterface,
@@ -53,7 +51,7 @@ export class CreateUserUseCase {
 
   async execute(
     input: Input
-  ): Promise<Either<CreateUserUseCaseOutput.Error, CreateUserUseCaseOutput.Success>> {
+  ): Promise<Either<SignupUserUseCaseOutput.Error, SignupUserUseCaseOutput.Success>> {
     const userAlreadyExists = await this.usersRepository.findFirst({
       filter: {
         cpf: input.cpf,
@@ -101,7 +99,7 @@ export class CreateUserUseCase {
       convertedFileNameOrNull = convertedFilename
     }
 
-    const hashedPassword = await this.hashProvider.generateHash('SelfCare2023')
+    const hashedPassword = await this.hashProvider.generateHash(input.password.value)
     const passwordProps = Password.create(hashedPassword).value as Password
 
     const user = User.create({
@@ -114,7 +112,7 @@ export class CreateUserUseCase {
         avatar: convertedFileNameOrNull,
         refreshToken: null,
         deletedAt: null,
-        createdByUserId: input.creatorId,
+        createdByUserId: null,
       },
       id: null,
       createdAt: null,

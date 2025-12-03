@@ -11,11 +11,11 @@ import {
   makeStorageProvider,
 } from '@backend/shared/providers'
 
-import { CreateUserUseCase } from '../../domain/use-cases/create-user'
+import { SignupUserUseCase } from '../../domain/use-cases/signup-user'
 import { PrismaUsersRepository } from '../../infra/database/prisma/repositories'
-import { CreateUserController } from '../controllers/create-user'
+import { SignupUserController } from '../controllers/signup-user'
 
-export function makeCreateUserController(): Controller {
+export function makeSignupUserController(): Controller {
   const contextProvider = makeContextProvider()
   const clientManager = new PrismaClientManager(prisma, contextProvider)
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
@@ -26,14 +26,14 @@ export function makeCreateUserController(): Controller {
   const storageProvider = makeStorageProvider()
   const imageManipulationProvider = makeImageManipulationProvider()
 
-  const createUserUseCase = new CreateUserUseCase(
+  const signupUserUseCase = new SignupUserUseCase(
     usersRepository,
     hashProvider,
     storageProvider,
     imageManipulationProvider
   )
 
-  const createUserController = new CreateUserController(createUserUseCase)
+  const signupUserController = new SignupUserController(signupUserUseCase)
 
-  return createUserController
+  return signupUserController
 }
