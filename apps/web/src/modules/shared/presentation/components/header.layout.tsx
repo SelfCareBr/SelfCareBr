@@ -41,6 +41,9 @@ export function Header() {
     isSearchBarHidden: searchBarConfig?.hidden || false,
   })
 
+  const profileName =
+    account?.type === 'psychologist' ? account.psychologist.name : account?.user.name
+
   const signUserOut = async () => {
     await signOut()
   }
@@ -85,7 +88,7 @@ export function Header() {
             <button className="flex items-center gap-2">
               <LoggedUserAvatar size="small" />
 
-              <span className="text-base">{account?.user.name}</span>
+              <span className="text-base">{profileName}</span>
 
               <ChevronDown className="size-6 text-primary" />
             </button>

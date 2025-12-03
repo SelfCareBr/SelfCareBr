@@ -3,7 +3,7 @@ import { HttpClient } from '@frontend/common/protocols'
 
 import { Either, right } from '@shared/contracts'
 
-import { AccountModel } from '@/modules/auth/domain/models/account.model'
+import type { AccountModel } from '@/modules/auth/domain/models/account.model'
 
 export type AuthenticateUseCaseInput = {
   cpf: string
@@ -45,6 +45,7 @@ export class ApiAuthenticateUseCase implements AuthenticateUseCaseInterface {
     const date = new Date()
 
     return right({
+      type: 'user',
       accessToken: faker.string.uuid(),
       refreshToken: faker.string.uuid(),
       user: {

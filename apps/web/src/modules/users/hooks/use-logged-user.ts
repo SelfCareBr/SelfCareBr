@@ -5,5 +5,7 @@ import { useShowUser } from './use-show-user'
 export function useLoggedUser() {
   const { account } = useAuth()
 
-  return useShowUser(account?.user.id ?? '')
+  const userId = account?.type === 'user' ? account.user.id : ''
+
+  return useShowUser(userId, { enabled: account?.type === 'user' && !!userId })
 }

@@ -8,7 +8,11 @@ import { makeConfirmSignInUseCase } from '@/modules/auth/use-cases/confirm-signi
 import { makeForgotPasswordConfirmUseCase } from '@/modules/auth/use-cases/forgot-password-confirm/forgot-password-confirm-use-case.factory'
 import { makeForgotPasswordVerifyUseCase } from '@/modules/auth/use-cases/forgot-password-verify/make-forgot-password-verify-use-case.factory'
 import { makeForgotPasswordUseCase } from '@/modules/auth/use-cases/forgot-password/make-forgot-password-use-case'
+import { makeConfirmPsychologistSignInUseCase } from '@/modules/auth/use-cases/confirm-psychologist-signin/confirm-psychologist-signin-use-case.factory'
+import { makePsychologistSignInUseCase } from '@/modules/auth/use-cases/psychologist-sign-in/psychologist-sign-in-use-case.factory'
 import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-case.factory'
+import { makeSignUpPsychologistUseCase } from '@/modules/auth/use-cases/signup-psychologist/signup-psychologist-use-case.factory'
+import { makeSignUpUserUseCase } from '@/modules/auth/use-cases/signup-user/signup-user-use-case.factory'
 // removed unused domains: campaign, category, cities, establishments, plans, users
 import { makeCreateUserUseCase } from '@/modules/users/use-cases/create-user/create-user-use-case.factory'
 import { makeListUsersUseCase } from '@/modules/users/use-cases/list-users/list-users-use-case.factory'
@@ -27,7 +31,11 @@ const injectables = {
   authenticateUseCase: makeAuthenticateUseCase,
   accountStorageAdapter: makeLocalStorageAdapter,
   signInUseCase: makeSignInUseCase,
+  psychologistSignInUseCase: makePsychologistSignInUseCase,
   confirmSignInUseCase: makeConfirmSignInUseCase,
+  confirmPsychologistSignInUseCase: makeConfirmPsychologistSignInUseCase,
+  signUpUserUseCase: makeSignUpUserUseCase,
+  signUpPsychologistUseCase: makeSignUpPsychologistUseCase,
   forgotPasswordUseCase: makeForgotPasswordUseCase,
   forgotPasswordVerifyUseCase: makeForgotPasswordVerifyUseCase,
   forgotPasswordConfirmUseCase: makeForgotPasswordConfirmUseCase,

@@ -10,7 +10,7 @@ import {
 import { useInjectableProvider } from '@/modules/shared/presentation/contexts/injectable-provider.context'
 
 import { getAccountKey } from '../../core/utils/get-account-gey'
-import { AccountModel } from '../../models/account.model'
+import type { AccountModel } from '../../models/account.model'
 
 type AuthenticationProps = {
   signIn: (account: AccountModel) => Promise<void>
@@ -29,8 +29,15 @@ export const AuthenticationProvider = ({ children }: PropsWithChildren) => {
   const signIn = useCallback(
     async (account: AccountModel) => {
       const accountKey = await getAccountKey()
-      accountStorageAdapter.set(accountKey, account)
-      setAccount(account)
+
+      const normalizedAccount: AccountModel = account.type
+        ? account
+        : 'psychologist' in account
+          ? ({ ...account, type: 'psychologist' } as AccountModel)
+          : ({ ...account, type: 'user' } as AccountModel)
+
+      accountStorageAdapter.set(accountKey, normalizedAccount)
+      setAccount(normalizedAccount)
     },
     [accountStorageAdapter]
   )
@@ -45,8 +52,17 @@ export const AuthenticationProvider = ({ children }: PropsWithChildren) => {
     // eslint-disable-next-line @typescript-eslint/no-extra-semi
     ;(async () => {
       const accountKey = await getAccountKey()
-      const account = accountStorageAdapter.get(accountKey)
-      setAccount(account)
+      const storedAccount = accountStorageAdapter.get<AccountModel>(accountKey)
+
+      const normalizedAccount = storedAccount?.type
+        ? storedAccount
+        : storedAccount?.psychologist
+          ? ({ ...storedAccount, type: 'psychologist' } as AccountModel)
+          : storedAccount?.user
+            ? ({ ...storedAccount, type: 'user' } as AccountModel)
+            : storedAccount
+
+      setAccount(normalizedAccount)
     })()
   }, [accountStorageAdapter])
 
