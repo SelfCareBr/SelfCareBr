@@ -1,3 +1,5 @@
+import { appConfig } from '@backend/shared/config'
+import { JsonWebTokenJwtProvider } from '@backend/shared/providers'
 import {
   CreatedAt,
   DeletedAt,
@@ -12,6 +14,7 @@ import {
   Crp,
   Specialty,
   UpdatedAt,
+  Jwt,
 } from '@backend/shared/value-objects'
 
 import { Psychologist } from '.'
@@ -27,6 +30,7 @@ type PsychologistOverrides = {
   bio?: string | null
   specialties?: string[]
   pricePerSession?: number
+  refreshToken?: string | null
   createdAt?: Date
   updatedAt?: Date
   deletedAt?: Date | null
@@ -37,17 +41,29 @@ function generateUniquePhone(): string {
   return `55379${suffix}`
 }
 
+function generateUniqueCrp(): string {
+  const prefix = Math.floor(Math.random() * 100)
+  const suffix = Math.floor(100000 + Math.random() * 900000)
+  return `${String(prefix).padStart(2, '0')}/${suffix}`
+}
+
+function generateUniqueEmail(): string {
+  const unique = `${Date.now()}${Math.random().toString(36).slice(2, 8)}`
+  return `psychologist+${unique}@example.com`
+}
+
 export function createFakePsychologist(overrides?: PsychologistOverrides) {
   const id = overrides?.id ?? null
-  const name = overrides?.name ?? 'Dra. Psicóloga'
-  const email = overrides?.email ?? 'psico@example.com'
+  const name = overrides?.name ?? 'Dra Psicóloga'
+  const email = overrides?.email ?? generateUniqueEmail()
   const phone = overrides?.phone ?? generateUniquePhone()
-  const password = overrides?.password ?? 'hashed-password'
-  const crp = overrides?.crp ?? '06/123456'
+  const password = overrides?.password ?? 'hashed-validpassword1'
+  const crp = overrides?.crp ?? generateUniqueCrp()
   const avatar = overrides?.avatar ?? null
   const bio = overrides?.bio ?? 'Psicóloga com experiência em TCC.'
   const specialties = overrides?.specialties ?? ['Terapia Cognitivo-Comportamental', 'Ansiedade']
   const pricePerSession = overrides?.pricePerSession ?? 1500
+  const refreshToken = overrides?.refreshToken ?? null
   const createdAt = overrides?.createdAt ?? null
   const updatedAt = overrides?.updatedAt ?? null
   const deletedAt = overrides?.deletedAt ?? null
@@ -73,6 +89,9 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   let deletedAtProps = null
   if (deletedAt) deletedAtProps = DeletedAt.create(deletedAt).value as DeletedAt
 
+  let refreshTokenProps = null
+  if (refreshToken) refreshTokenProps = Jwt.create(refreshToken).value as Jwt
+
   const nameProps = PersonName.create(name).value as PersonName
   const phoneProps = Phone.create(phone).value as Phone
   const passwordProps = Password.create(password).value as Password
@@ -92,6 +111,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
       specialties: specialtiesProps,
       pricePerSession: priceProps,
       deletedAt: deletedAtProps,
+      refreshToken: refreshTokenProps,
     },
     id: idProps,
     createdAt: createdAtProps,
@@ -99,4 +119,25 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   })
 
   return psychologist
+}
+
+export function createAuthenticatedFakePsychologist(overrides?: PsychologistOverrides) {
+  const psychologist = createFakePsychologist(overrides)
+
+  const jwtProvider = new JsonWebTokenJwtProvider()
+  const accessToken = jwtProvider.create(
+    {
+      subject: psychologist.id.value,
+      expiresIn: appConfig.jwt.psychologist.accessToken.expiresIn,
+      payload: {
+        isActivated: true,
+      },
+    },
+    appConfig.jwt.psychologist.accessToken.secret
+  )
+
+  return {
+    psychologist,
+    accessToken,
+  }
 }

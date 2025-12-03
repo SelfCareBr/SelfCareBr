@@ -6,7 +6,9 @@ export enum MailTypes {
   TWILIO = 'TWILIO',
   LOG = 'LOG',
 }
-if (process.env.NODE_ENV !== NodeEnvTypes.TEST) {
+const isJest = Boolean(process.env.JEST_WORKER_ID)
+
+if (process.env.NODE_ENV !== NodeEnvTypes.TEST && !isJest) {
   if (!process.env.MAIL_DRIVER) {
     console.error('MAIL_DRIVER not defined in .env')
   } else if (!Object.values(MailTypes)?.includes(process.env.MAIL_DRIVER as MailTypes)) {

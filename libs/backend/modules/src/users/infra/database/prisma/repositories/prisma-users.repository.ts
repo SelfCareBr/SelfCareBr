@@ -23,21 +23,11 @@ export class PrismaUsersRepository implements UsersRepositoryInterface {
     await this.transactionScope.run(async () => {
       const prisma = this.clientManager.getClient()
 
-      const existing = await prisma.userModel.findUnique({
+      await prisma.userModel.upsert({
+        create: userModel,
+        update: userModel,
         where: { id: userModel.id },
-        select: { id: true },
       })
-
-      if (existing) {
-        await prisma.userModel.update({
-          where: { id: userModel.id },
-          data: userModel,
-        })
-      } else {
-        await prisma.userModel.create({
-          data: userModel,
-        })
-      }
     })
   }
 

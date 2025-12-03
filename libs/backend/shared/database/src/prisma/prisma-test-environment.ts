@@ -18,9 +18,8 @@ export default class PrismaTestEnvironment extends NodeEnvironment {
   private connectionString: string
   private resetDatabaseUrl: string
 
-  constructor(config: JestEnvironmentConfig, context: EnvironmentContext) {
-    // Adapt to different Jest versions' config typing
-    super(config as any, context as any)
+  constructor({ globalConfig, projectConfig }: JestEnvironmentConfig, context: EnvironmentContext) {
+    super({ globalConfig, projectConfig }, context)
 
     this.resetDatabaseUrl = process.env.DATABASE_URL as string
 
@@ -40,7 +39,7 @@ export default class PrismaTestEnvironment extends NodeEnvironment {
       },
     })
 
-    // In Prisma 7, for ephemeral test schemas, using db push is sufficient.
+    await execSync(`${prismaBinary} migrate deploy`)
 
     return super.setup()
   }
