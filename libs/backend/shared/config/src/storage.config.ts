@@ -9,7 +9,9 @@ export enum StorageTypes {
   S3 = 'S3',
 }
 
-if (process.env.NODE_ENV !== NodeEnvTypes.TEST) {
+const isJest = Boolean(process.env.JEST_WORKER_ID)
+
+if (process.env.NODE_ENV !== NodeEnvTypes.TEST && !isJest) {
   if (!process.env.STORAGE_DRIVER) {
     console.error('STORAGE_DRIVER must be defined in .env')
   } else if (!Object.values(StorageTypes)?.includes(process.env.STORAGE_DRIVER as StorageTypes)) {

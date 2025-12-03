@@ -16,7 +16,7 @@ import request from 'supertest'
 
 import { app } from '../../../http/app'
 
-describe('Controller - AuthenticatePsychologist', () => {
+describe('Controller - SigninPsychologistAuthenticate', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope

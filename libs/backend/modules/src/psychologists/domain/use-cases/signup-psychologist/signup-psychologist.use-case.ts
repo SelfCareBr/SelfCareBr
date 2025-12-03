@@ -4,7 +4,6 @@ import {
   AlreadyExistsEntityTypes,
   AlreadyExistsError,
   AlreadyExistsFieldTypes,
-  NotFoundError,
 } from '@backend/shared/errors'
 import {
   HashProviderInterface,
@@ -40,14 +39,15 @@ type Input = {
   pricePerSession: Currency
   avatarFile: ImageName | null
   avatarRotation: ImageRotation | null
+  password: Password
 }
 
-export namespace CreatePsychologistUseCaseOutput {
-  export type Error = AlreadyExistsError | NotFoundError
+export namespace SignupPsychologistUseCaseOutput {
+  export type Error = AlreadyExistsError
   export type Success = { psychologistId: string }
 }
 
-export class CreatePsychologistUseCase {
+export class SignupPsychologistUseCase {
   constructor(
     private psychologistsRepository: PsychologistsRepositoryInterface,
     private hashProvider: HashProviderInterface,
@@ -58,7 +58,7 @@ export class CreatePsychologistUseCase {
   async execute(
     input: Input
   ): Promise<
-    Either<CreatePsychologistUseCaseOutput.Error, CreatePsychologistUseCaseOutput.Success>
+    Either<SignupPsychologistUseCaseOutput.Error, SignupPsychologistUseCaseOutput.Success>
   > {
     const psychologistAlreadyExists = await this.psychologistsRepository.findFirst({
       filter: {
@@ -108,7 +108,7 @@ export class CreatePsychologistUseCase {
       convertedFileNameOrNull = convertedFilename
     }
 
-    const hashedPassword = await this.hashProvider.generateHash('SelfCare2023')
+    const hashedPassword = await this.hashProvider.generateHash(input.password.value)
     const passwordProps = Password.create(hashedPassword).value as Password
 
     const psychologist = Psychologist.create({

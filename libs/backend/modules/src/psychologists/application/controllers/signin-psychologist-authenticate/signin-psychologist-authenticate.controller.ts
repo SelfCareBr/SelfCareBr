@@ -10,27 +10,27 @@ import { InvalidCredentialsError } from '@backend/shared/errors'
 import { Crp, Password, ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
 import {
-  CreatePsychologistAuthenticateUseCaseOutput,
-  CreatePsychologistAuthenticateUseCase,
-} from '../../../domain/use-cases/create-psychologist-authenticate'
+  SigninPsychologistAuthenticateUseCaseOutput,
+  SigninPsychologistAuthenticateUseCase,
+} from '../../../domain/use-cases/signin-psychologist-authenticate'
 
-type CreatePsychologistAuthenticateControllerError =
+type SigninPsychologistAuthenticateControllerError =
   | InvalidCredentialsError
   | ValueObjectValueInvalidError
 
-type CreatePsychologistAuthenticateModel =
-  | CreatePsychologistAuthenticateControllerError
-  | CreatePsychologistAuthenticateUseCaseOutput.Error
-  | CreatePsychologistAuthenticateUseCaseOutput.Success
+type SigninPsychologistAuthenticateModel =
+  | SigninPsychologistAuthenticateControllerError
+  | SigninPsychologistAuthenticateUseCaseOutput.Error
+  | SigninPsychologistAuthenticateUseCaseOutput.Success
 
-export class CreatePsychologistAuthenticateController implements Controller {
+export class SigninPsychologistAuthenticateController implements Controller {
   constructor(
-    private createPsychologistAuthenticateUseCase: CreatePsychologistAuthenticateUseCase
+    private signinPsychologistAuthenticateUseCase: SigninPsychologistAuthenticateUseCase
   ) {}
 
   async handle(
     httpRequest: HttpRequest
-  ): Promise<HttpResponse<CreatePsychologistAuthenticateModel>> {
+  ): Promise<HttpResponse<SigninPsychologistAuthenticateModel>> {
     const { crp, password } = httpRequest.body
 
     const crpOrError = Crp.create(crp)
@@ -39,7 +39,7 @@ export class CreatePsychologistAuthenticateController implements Controller {
     const passwordOrError = Password.create(password)
     if (passwordOrError.isLeft()) return unprocessableEntity(new InvalidCredentialsError())
 
-    const result = await this.createPsychologistAuthenticateUseCase.execute({
+    const result = await this.signinPsychologistAuthenticateUseCase.execute({
       crp: crpOrError.value,
       password: passwordOrError.value,
     })

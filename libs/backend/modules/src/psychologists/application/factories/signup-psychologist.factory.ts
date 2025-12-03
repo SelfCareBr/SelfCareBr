@@ -11,11 +11,11 @@ import {
   makeStorageProvider,
 } from '@backend/shared/providers'
 
-import { CreatePsychologistUseCase } from '../../domain/use-cases/create-psychologist'
+import { SignupPsychologistUseCase } from '../../domain/use-cases/signup-psychologist'
 import { PrismaPsychologistsRepository } from '../../infra/database/prisma/repositories'
-import { CreatePsychologistController } from '../controllers/create-psychologist'
+import { SignupPsychologistController } from '../controllers/signup-psychologist'
 
-export function makeCreatePsychologistController(): Controller {
+export function makeSignupPsychologistController(): Controller {
   const contextProvider = makeContextProvider()
   const clientManager = new PrismaClientManager(prisma, contextProvider)
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
@@ -26,14 +26,14 @@ export function makeCreatePsychologistController(): Controller {
   const storageProvider = makeStorageProvider()
   const imageManipulationProvider = makeImageManipulationProvider()
 
-  const createPsychologistUseCase = new CreatePsychologistUseCase(
+  const signupPsychologistUseCase = new SignupPsychologistUseCase(
     psychologistsRepository,
     hashProvider,
     storageProvider,
     imageManipulationProvider
   )
 
-  const createPsychologistController = new CreatePsychologistController(createPsychologistUseCase)
+  const signupPsychologistController = new SignupPsychologistController(signupPsychologistUseCase)
 
-  return createPsychologistController
+  return signupPsychologistController
 }

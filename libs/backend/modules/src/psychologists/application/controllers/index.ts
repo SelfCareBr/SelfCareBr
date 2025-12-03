@@ -1,5 +1,5 @@
-export * from './create-psychologist'
-export * from './create-psychologist-authenticate'
+export * from './signup-psychologist'
+export * from './signin-psychologist-authenticate'
 export * from './confirm-psychologist-authenticate'
 export * from './list-psychologists'
 export * from './update-psychologist'

@@ -26,7 +26,7 @@ type Input = {
   password: Password
 }
 
-export namespace CreatePsychologistAuthenticateUseCaseOutput {
+export namespace SigninPsychologistAuthenticateUseCaseOutput {
   export type Error = InvalidCredentialsError
   export type Success = {
     id: string
@@ -34,7 +34,7 @@ export namespace CreatePsychologistAuthenticateUseCaseOutput {
   }
 }
 
-export class CreatePsychologistAuthenticateUseCase {
+export class SigninPsychologistAuthenticateUseCase {
   constructor(
     private psychologistsRepository: PsychologistsRepositoryInterface,
     private psychologistConfirmationCodesRepository: PsychologistConfirmationCodesRepositoryInterface,
@@ -46,8 +46,8 @@ export class CreatePsychologistAuthenticateUseCase {
     input: Input
   ): Promise<
     Either<
-      CreatePsychologistAuthenticateUseCaseOutput.Error,
-      CreatePsychologistAuthenticateUseCaseOutput.Success
+      SigninPsychologistAuthenticateUseCaseOutput.Error,
+      SigninPsychologistAuthenticateUseCaseOutput.Success
     >
   > {
     const psychologist = await this.psychologistsRepository.findFirst({

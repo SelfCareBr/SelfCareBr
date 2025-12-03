@@ -1,7 +1,6 @@
 import {
   PsychologistsRepositoryInterface,
   PrismaPsychologistsRepository,
-  createAuthenticatedFakePsychologist,
   createFakePsychologist,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
@@ -18,11 +17,10 @@ import request from 'supertest'
 
 import { app } from '../../../http/app'
 
-describe('Controller - CreatePsychologist', () => {
+describe('Controller - SignupPsychologist', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope
-  let validAccessToken: string
   let psychologistsRepository: PsychologistsRepositoryInterface
 
   beforeAll(async () => {
@@ -31,11 +29,6 @@ describe('Controller - CreatePsychologist', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
-
-    const { psychologist, accessToken } = createAuthenticatedFakePsychologist()
-    await psychologistsRepository.save(psychologist)
-
-    validAccessToken = accessToken
   })
 
   afterEach(() => {
@@ -45,7 +38,6 @@ describe('Controller - CreatePsychologist', () => {
   test('Deve obter sucesso ao receber dados validos', async () => {
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
-      .set('x-access-token', validAccessToken)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
@@ -53,6 +45,7 @@ describe('Controller - CreatePsychologist', () => {
         crp: '01/010101',
         phone: '5537991440678',
         email: 'unique@mail.com',
+        password: 'validpassword1',
         pricePerSession: 10000,
         specialtiesInput: [],
       })
@@ -69,7 +62,6 @@ describe('Controller - CreatePsychologist', () => {
 
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
-      .set('x-access-token', validAccessToken)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
@@ -77,6 +69,7 @@ describe('Controller - CreatePsychologist', () => {
         crp: '01/010101',
         phone: '5537991440678',
         email: uniqueEmail,
+        password: 'validpassword1',
         pricePerSession: 10000,
         specialtiesInput: [],
       })
@@ -85,21 +78,21 @@ describe('Controller - CreatePsychologist', () => {
     expect(createResponse.body.error.name).toEqual('AlreadyExistsError')
   })
 
-  test('Deve obter erro se não estiver autenticado', async () => {
+  test('Deve obter erro ao receber valor inválido', async () => {
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
         name: 'Name Valid',
-        crp: '01/010101',
+        crp: 'invalid',
         phone: '5537991440678',
         email: 'unique@mail.com',
+        password: 'validpassword1',
         pricePerSession: 10000,
         specialtiesInput: [],
       })
 
-    expect(createResponse.statusCode).toBe(401)
-    expect(createResponse.body.error.name).toEqual('AccessTokenRequiredError')
+    expect(createResponse.statusCode).toBe(422)
   })
 })

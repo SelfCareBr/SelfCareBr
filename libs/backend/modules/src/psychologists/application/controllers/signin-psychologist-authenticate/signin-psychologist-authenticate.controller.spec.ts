@@ -10,35 +10,35 @@ import {
 import { createFakePsychologist } from '../../../domain'
 import { PsychologistsRepositoryInterface } from '../../../domain'
 import { PsychologistConfirmationCodesRepositoryInterface } from '../../../domain/contracts/database/repositories'
-import { CreatePsychologistAuthenticateUseCase } from '../../../domain/use-cases/create-psychologist-authenticate'
+import { SigninPsychologistAuthenticateUseCase } from '../../../domain/use-cases/signin-psychologist-authenticate'
 import {
   InMemoryPsychologistConfirmationCodesRepository,
   InMemoryPsychologistsRepository,
 } from '../../../infra/database/in-memory'
-import { CreatePsychologistAuthenticateController } from './create-psychologist-authenticate.controller'
+import { SigninPsychologistAuthenticateController } from './signin-psychologist-authenticate.controller'
 
 let psychologistsRepository: PsychologistsRepositoryInterface
 let psychologistConfirmationCodesRepository: PsychologistConfirmationCodesRepositoryInterface
 let hashProvider: HashProviderInterface
 let queueProvider: QueueProviderInterface
-let createPsychologistAuthenticateController: CreatePsychologistAuthenticateController
+let signinPsychologistAuthenticateController: SigninPsychologistAuthenticateController
 
-describe('Controller - CreatePsychologistAuthenticate', () => {
+describe('Controller - SigninPsychologistAuthenticate', () => {
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     psychologistConfirmationCodesRepository = new InMemoryPsychologistConfirmationCodesRepository()
     hashProvider = new FakeHashProvider()
     queueProvider = new FakeQueueProvider()
 
-    const createPsychologistAuthenticateUseCase = new CreatePsychologistAuthenticateUseCase(
+    const signinPsychologistAuthenticateUseCase = new SigninPsychologistAuthenticateUseCase(
       psychologistsRepository,
       psychologistConfirmationCodesRepository,
       hashProvider,
       queueProvider
     )
 
-    createPsychologistAuthenticateController = new CreatePsychologistAuthenticateController(
-      createPsychologistAuthenticateUseCase
+    signinPsychologistAuthenticateController = new SigninPsychologistAuthenticateController(
+      signinPsychologistAuthenticateUseCase
     )
   })
 
@@ -53,7 +53,7 @@ describe('Controller - CreatePsychologistAuthenticate', () => {
       },
     }
 
-    const response = await createPsychologistAuthenticateController.handle(request)
+    const response = await signinPsychologistAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(200)
   })
@@ -68,7 +68,7 @@ describe('Controller - CreatePsychologistAuthenticate', () => {
       },
     }
 
-    const response = await createPsychologistAuthenticateController.handle(request)
+    const response = await signinPsychologistAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(401)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)
@@ -82,7 +82,7 @@ describe('Controller - CreatePsychologistAuthenticate', () => {
       },
     }
 
-    const response = await createPsychologistAuthenticateController.handle(request)
+    const response = await signinPsychologistAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)
@@ -98,7 +98,7 @@ describe('Controller - CreatePsychologistAuthenticate', () => {
       },
     }
 
-    const response = await createPsychologistAuthenticateController.handle(request)
+    const response = await signinPsychologistAuthenticateController.handle(request)
 
     expect(response.statusCode).toBe(422)
     expect(response.data).toBeInstanceOf(InvalidCredentialsError)

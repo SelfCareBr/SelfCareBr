@@ -16,31 +16,33 @@ import {
   ActivatedStatusFilterTypes,
   ImageName,
   ImageRotation,
+  Password,
 } from '@backend/shared/value-objects'
 
 import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
 import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
 import { Psychologist, createFakePsychologist } from '../../entities'
 import {
-  CreatePsychologistUseCase,
-  CreatePsychologistUseCaseOutput,
-} from './create-psychologist.use-case'
+  SignupPsychologistUseCase,
+  SignupPsychologistUseCaseOutput,
+} from './signup-psychologist.use-case'
 
 let hashProvider: HashProviderInterface
 let storageProvider: StorageProviderInterface
 let imageManipulationProvider: ImageManipulationProviderInterface
-let createPsychologistUseCase: CreatePsychologistUseCase
+let signupPsychologistUseCase: SignupPsychologistUseCase
 let psychologistsRepository: PsychologistsRepositoryInterface
 let psychologist: Psychologist
+let password: Password
 
-describe('UseCase - CreatePsychologist', () => {
+describe('UseCase - SignupPsychologist', () => {
   beforeEach(async () => {
     hashProvider = new FakeHashProvider()
     storageProvider = new FakeStorageProvider()
     imageManipulationProvider = new FakeImageManipulationProvider()
     psychologistsRepository = new InMemoryPsychologistsRepository()
 
-    createPsychologistUseCase = new CreatePsychologistUseCase(
+    signupPsychologistUseCase = new SignupPsychologistUseCase(
       psychologistsRepository,
       hashProvider,
       storageProvider,
@@ -53,10 +55,12 @@ describe('UseCase - CreatePsychologist', () => {
       crp: '97576558059',
       phone: '37988888888',
     })
+
+    password = Password.create('validpassword1').value as Password
   })
 
   test('Deve cadastrar um funcionário ao enviar dados válidos', async () => {
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: psychologist.props.phone,
       name: psychologist.props.name,
       crp: psychologist.props.crp,
@@ -66,14 +70,15 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     expect(result.isRight()).toBeTruthy()
-    expect((result.value as CreatePsychologistUseCaseOutput.Success).psychologistId).toBeDefined()
+    expect((result.value as SignupPsychologistUseCaseOutput.Success).psychologistId).toBeDefined()
   })
 
   test('Deve salvar no banco de dados o novo funcionário ao ser enviados dados válidos', async () => {
-    await createPsychologistUseCase.execute({
+    await signupPsychologistUseCase.execute({
       phone: psychologist.props.phone,
       name: psychologist.props.name,
       crp: psychologist.props.crp,
@@ -83,6 +88,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     const result = await psychologistsRepository.findFirst({
@@ -98,6 +104,7 @@ describe('UseCase - CreatePsychologist', () => {
     expect(result?.crp).toEqual(psychologist.crp)
     expect(result?.avatar).toEqual(psychologist.avatar)
     expect(result?.email).toEqual(psychologist.email)
+    expect(result?.password).toEqual(`hashed-${password.value}`)
     expect(result?.createdAt.value).toBeInstanceOf(Date)
     expect(result?.updatedAt.value).toBeInstanceOf(Date)
   })
@@ -105,7 +112,7 @@ describe('UseCase - CreatePsychologist', () => {
   test('Deve converter o avatar em formato jpeg', async () => {
     const avatarFile = ImageName.create('valid-file.png').value as ImageName
 
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: psychologist.props.phone,
       name: psychologist.props.name,
       crp: psychologist.props.crp,
@@ -115,6 +122,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     const newPsychologist = await psychologistsRepository.findFirst({
@@ -134,7 +142,7 @@ describe('UseCase - CreatePsychologist', () => {
 
     const avatarRotation = ImageRotation.create(250).value as ImageRotation
 
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: psychologist.props.phone,
       name: psychologist.props.name,
       crp: psychologist.props.crp,
@@ -144,6 +152,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     expect(result.isRight()).toBeTruthy()
@@ -154,7 +163,7 @@ describe('UseCase - CreatePsychologist', () => {
     await psychologistsRepository.save(psychologist)
     const otherPsychologist = createFakePsychologist()
 
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: otherPsychologist.props.phone,
       name: otherPsychologist.props.name,
       crp: psychologist.props.crp,
@@ -164,6 +173,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()
@@ -179,7 +189,7 @@ describe('UseCase - CreatePsychologist', () => {
     await psychologistsRepository.save(psychologist)
     const otherPsychologist = createFakePsychologist()
 
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: psychologist.props.phone,
       name: otherPsychologist.props.name,
       crp: otherPsychologist.props.crp,
@@ -189,6 +199,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()
@@ -206,7 +217,7 @@ describe('UseCase - CreatePsychologist', () => {
       email: 'valid@mail.com',
     })
 
-    const result = await createPsychologistUseCase.execute({
+    const result = await signupPsychologistUseCase.execute({
       phone: otherPsychologist.props.phone,
       name: otherPsychologist.props.name,
       crp: otherPsychologist.props.crp,
@@ -216,6 +227,7 @@ describe('UseCase - CreatePsychologist', () => {
       bio: psychologist.props.bio,
       pricePerSession: psychologist.props.pricePerSession,
       specialties: psychologist.props.specialties,
+      password,
     })
 
     expect(result.isLeft()).toBeTruthy()

@@ -13,6 +13,7 @@ import {
   Email,
   ImageName,
   ImageRotation,
+  Password,
   PersonName,
   Phone,
   Specialty,
@@ -20,22 +21,32 @@ import {
 } from '@backend/shared/value-objects'
 
 import {
-  CreatePsychologistUseCaseOutput,
-  CreatePsychologistUseCase,
-} from '../../../domain/use-cases/create-psychologist'
+  SignupPsychologistUseCaseOutput,
+  SignupPsychologistUseCase,
+} from '../../../domain/use-cases/signup-psychologist'
 
-type CreatePsychologistControllerError = ValueObjectValueInvalidError
+type SignupPsychologistControllerError = ValueObjectValueInvalidError
 
-type CreatePsychologistModel =
-  | CreatePsychologistControllerError
-  | CreatePsychologistUseCaseOutput.Error
-  | CreatePsychologistUseCaseOutput.Success
+type SignupPsychologistModel =
+  | SignupPsychologistControllerError
+  | SignupPsychologistUseCaseOutput.Error
+  | SignupPsychologistUseCaseOutput.Success
 
-export class CreatePsychologistController implements Controller {
-  constructor(private createPsychologistUseCase: CreatePsychologistUseCase) {}
+export class SignupPsychologistController implements Controller {
+  constructor(private signupPsychologistUseCase: SignupPsychologistUseCase) {}
 
-  async handle(httpRequest: HttpRequest): Promise<HttpResponse<CreatePsychologistModel>> {
-    const { name, crp, email, phone, bio, pricePerSession, specialtiesInput } = httpRequest.body
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse<SignupPsychologistModel>> {
+    const {
+      name,
+      crp,
+      email,
+      phone,
+      bio,
+      pricePerSession,
+      specialtiesInput,
+      specialties: specialtiesBody,
+      password,
+    } = httpRequest.body
     const avatarFile = httpRequest.file?.filename as string
     const rotation = httpRequest.query?.rotation
 
@@ -43,11 +54,13 @@ export class CreatePsychologistController implements Controller {
     const crpOrError = Crp.create(crp)
     const phoneOrError = Phone.create(phone)
     const pricePerSessionOrError = Currency.create(Number(pricePerSession))
+    const passwordOrError = Password.create(password)
 
     if (nameOrError.isLeft()) return unprocessableEntity(nameOrError.value)
     if (crpOrError.isLeft()) return unprocessableEntity(crpOrError.value)
     if (phoneOrError.isLeft()) return unprocessableEntity(phoneOrError.value)
     if (pricePerSessionOrError.isLeft()) return unprocessableEntity(pricePerSessionOrError.value)
+    if (passwordOrError.isLeft()) return unprocessableEntity(passwordOrError.value)
 
     let emailOrNull = null
     if (email) {
@@ -82,10 +95,11 @@ export class CreatePsychologistController implements Controller {
 
     let specialtiesArray: string[] = []
     const specialties: Specialty[] = []
-    if (specialtiesInput) {
-      specialtiesArray = Array.isArray(specialtiesInput)
-        ? specialtiesInput
-        : specialtiesInput.split(',')
+    const specialtiesPayload = specialtiesInput ?? specialtiesBody
+    if (specialtiesPayload) {
+      specialtiesArray = Array.isArray(specialtiesPayload)
+        ? specialtiesPayload
+        : String(specialtiesPayload).split(',')
 
       for (const specialty of specialtiesArray) {
         const specialtyOrError = Specialty.create(specialty)
@@ -95,7 +109,7 @@ export class CreatePsychologistController implements Controller {
       }
     }
 
-    const result = await this.createPsychologistUseCase.execute({
+    const result = await this.signupPsychologistUseCase.execute({
       name: nameOrError.value,
       crp: crpOrError.value,
       phone: phoneOrError.value,
@@ -105,6 +119,7 @@ export class CreatePsychologistController implements Controller {
       bio: bioOrNull,
       pricePerSession: pricePerSessionOrError.value,
       specialties,
+      password: passwordOrError.value,
     })
 
     if (result.isLeft()) return badRequest(result.value)

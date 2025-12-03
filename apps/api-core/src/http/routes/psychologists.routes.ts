@@ -1,7 +1,7 @@
 import {
   makeConfirmPsychologistAuthenticateController,
-  makeCreatePsychologistAuthenticateController,
-  makeCreatePsychologistController,
+  makeSigninPsychologistAuthenticateController,
+  makeSignupPsychologistController,
   makeDeletePsychologistController,
   makePsychologistForgotConfirmController,
   makePsychologistForgotVerifyController,
@@ -34,10 +34,9 @@ psychologistsRoutes.get(
 
 psychologistsRoutes.post(
   '/',
-  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
-  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   uploadImagesMiddleware({ singleField: 'avatarFile' }),
-  adaptExpressRoute(makeCreatePsychologistController())
+  adaptExpressRoute(makeSignupPsychologistController())
 )
 
 psychologistsRoutes.put(
@@ -58,7 +57,7 @@ psychologistsRoutes.delete(
 psychologistsRoutes.post(
   '/signin',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
-  adaptExpressRoute(makeCreatePsychologistAuthenticateController())
+  adaptExpressRoute(makeSigninPsychologistAuthenticateController())
 )
 
 psychologistsRoutes.post(

@@ -7,14 +7,14 @@ import {
 } from '@backend/shared/database'
 import { makeHashProvider, makeQueueProvider } from '@backend/shared/providers'
 
-import { CreatePsychologistAuthenticateUseCase } from '../../domain/use-cases/create-psychologist-authenticate'
+import { SigninPsychologistAuthenticateUseCase } from '../../domain/use-cases/signin-psychologist-authenticate'
 import {
   PrismaPsychologistConfirmationCodes,
   PrismaPsychologistsRepository,
 } from '../../infra/database/prisma/repositories'
-import { CreatePsychologistAuthenticateController } from '../controllers/create-psychologist-authenticate'
+import { SigninPsychologistAuthenticateController } from '../controllers/signin-psychologist-authenticate'
 
-export function makeCreatePsychologistAuthenticateController(): Controller {
+export function makeSigninPsychologistAuthenticateController(): Controller {
   const contextProvider = makeContextProvider()
   const clientManager = new PrismaClientManager(prisma, contextProvider)
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
@@ -25,16 +25,16 @@ export function makeCreatePsychologistAuthenticateController(): Controller {
 
   const hashProvider = makeHashProvider()
 
-  const createPsychologistAuthenticateUseCase = new CreatePsychologistAuthenticateUseCase(
+  const signinPsychologistAuthenticateUseCase = new SigninPsychologistAuthenticateUseCase(
     psychologistsRepository,
     psychologistConfirmationCodesRepository,
     hashProvider,
     queueProvider
   )
 
-  const createPsychologistAuthenticateController = new CreatePsychologistAuthenticateController(
-    createPsychologistAuthenticateUseCase
+  const signinPsychologistAuthenticateController = new SigninPsychologistAuthenticateController(
+    signinPsychologistAuthenticateUseCase
   )
 
-  return createPsychologistAuthenticateController
+  return signinPsychologistAuthenticateController
 }

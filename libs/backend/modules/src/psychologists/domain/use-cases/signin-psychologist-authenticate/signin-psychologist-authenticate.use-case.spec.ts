@@ -16,22 +16,22 @@ import {
   PsychologistsRepositoryInterface,
 } from '../../contracts/database/repositories'
 import { createFakePsychologist, createFakePsychologistConfirmationCode } from '../../entities'
-import { CreatePsychologistAuthenticateUseCase } from './create-psychologist-authenticate.use-case'
+import { SigninPsychologistAuthenticateUseCase } from './signin-psychologist-authenticate.use-case'
 
 let psychologistsRepository: PsychologistsRepositoryInterface
 let psychologistConfirmationCodesRepository: PsychologistConfirmationCodesRepositoryInterface
 let hashProvider: HashProviderInterface
 let queueProvider: QueueProviderInterface
-let createPsychologistAuthenticateUseCase: CreatePsychologistAuthenticateUseCase
+let signinPsychologistAuthenticateUseCase: SigninPsychologistAuthenticateUseCase
 
-describe('UseCase - CreatePsychologistAuthenticate', () => {
+describe('UseCase - SigninPsychologistAuthenticate', () => {
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     psychologistConfirmationCodesRepository = new InMemoryPsychologistConfirmationCodesRepository()
     hashProvider = new FakeHashProvider()
     queueProvider = new FakeQueueProvider()
 
-    createPsychologistAuthenticateUseCase = new CreatePsychologistAuthenticateUseCase(
+    signinPsychologistAuthenticateUseCase = new SigninPsychologistAuthenticateUseCase(
       psychologistsRepository,
       psychologistConfirmationCodesRepository,
       hashProvider,
@@ -45,7 +45,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -65,7 +65,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -78,7 +78,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -99,7 +99,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -131,7 +131,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
     await psychologistConfirmationCodesRepository.create(confirmationCode2)
     await psychologistConfirmationCodesRepository.create(confirmationCode3)
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -150,7 +150,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const password = Password.create('validpassword1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password,
     })
@@ -165,7 +165,7 @@ describe('UseCase - CreatePsychologistAuthenticate', () => {
 
     const wrongPassword = Password.create('another-valid-password1').value as Password
 
-    const result = await createPsychologistAuthenticateUseCase.execute({
+    const result = await signinPsychologistAuthenticateUseCase.execute({
       crp: psychologist.props.crp,
       password: wrongPassword,
     })
