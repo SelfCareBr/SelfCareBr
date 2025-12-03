@@ -1,6 +1,5 @@
 import {
   makeContextProvider,
-  prisma,
   PrismaClientManager,
   PrismaTransactionScope,
 } from '@backend/shared/database'
@@ -10,6 +9,7 @@ import {
   Email,
   PersonName,
 } from '@backend/shared/value-objects'
+import { PrismaClient } from '@prisma/client'
 
 import {
   createFakePsychologist,
@@ -19,9 +19,10 @@ import {
 import { InMemoryPsychologistsRepository } from '../in-memory'
 import { PrismaPsychologistsRepository } from '../prisma/repositories'
 
+const prismaClient = new PrismaClient()
 const contextProvider = makeContextProvider()
-const clientManager = new PrismaClientManager(prisma, contextProvider)
-const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
+const clientManager = new PrismaClientManager(prismaClient, contextProvider)
+const transactionScope = new PrismaTransactionScope(prismaClient, contextProvider)
 
 const psychologistsRepositories: PsychologistsRepositoryInterface[] = []
 
@@ -35,8 +36,8 @@ describe.each(psychologistsRepositories)(
 
     afterEach(async () => {
       if (psychologistsRepository.constructor.name === 'PrismaPsychologistsRepository') {
-        await prisma.psychologistAvailabilityModel.deleteMany()
-        await prisma.psychologistModel.deleteMany()
+        await prismaClient.psychologistAvailabilityModel.deleteMany()
+        await prismaClient.psychologistModel.deleteMany()
       } else {
         psychologistsRepository = new InMemoryPsychologistsRepository()
       }
@@ -54,7 +55,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test(`save - com atualização (${REPOSITORY_NAME})`, async () => {
@@ -77,7 +78,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test('deve inserir horários válidos', async () => {
@@ -159,7 +160,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test(`findFirst por crp (${REPOSITORY_NAME})`, async () => {
@@ -172,7 +173,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test(`findFirst por phone (${REPOSITORY_NAME})`, async () => {
@@ -185,7 +186,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test(`findFirst por email (${REPOSITORY_NAME})`, async () => {
@@ -198,7 +199,7 @@ describe.each(psychologistsRepositories)(
           .value as ActivatedStatusFilter,
       })
 
-      expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
+      expect(psychologistOnDatabase?.toPresentation()).toEqual(psychologist.toPresentation())
     })
 
     test(`isExists por id (${REPOSITORY_NAME})`, async () => {
