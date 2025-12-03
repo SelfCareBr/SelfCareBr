@@ -17,7 +17,7 @@ import {
   Jwt,
 } from '@backend/shared/value-objects'
 
-import { Psychologist } from '.'
+import { Psychologist, PsychologistAvailability } from '.'
 
 type PsychologistOverrides = {
   id?: string
@@ -30,6 +30,7 @@ type PsychologistOverrides = {
   bio?: string | null
   specialties?: string[]
   pricePerSession?: number
+  availabilities?: PsychologistAvailability[]
   refreshToken?: string | null
   createdAt?: Date
   updatedAt?: Date
@@ -64,6 +65,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   const bio = overrides?.bio ?? 'Psicóloga com experiência em TCC.'
   const specialties = overrides?.specialties ?? ['Terapia Cognitivo-Comportamental', 'Ansiedade']
   const pricePerSession = overrides?.pricePerSession ?? 1500
+  const availabilities = overrides?.availabilities ?? []
   const refreshToken = overrides?.refreshToken ?? null
   const createdAt = overrides?.createdAt ?? null
   const updatedAt = overrides?.updatedAt ?? null
@@ -99,6 +101,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   const crpProps = Crp.create(crp).value as Crp
   const specialtiesProps = specialties.map((s) => Specialty.create(s).value as Specialty)
   const priceProps = Currency.create(pricePerSession).value as Currency
+  const availabilitiesProps = availabilities
 
   const psychologist = Psychologist.create({
     props: {
@@ -111,6 +114,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
       bio: bioProps,
       specialties: specialtiesProps,
       pricePerSession: priceProps,
+      availabilities: availabilitiesProps,
       deletedAt: deletedAtProps,
       refreshToken: refreshTokenProps,
     },

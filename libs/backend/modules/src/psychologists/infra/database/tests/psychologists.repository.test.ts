@@ -11,7 +11,11 @@ import {
   PersonName,
 } from '@backend/shared/value-objects'
 
-import { createFakePsychologist, PsychologistsRepositoryInterface } from '../../../domain'
+import {
+  createFakePsychologist,
+  createFakePsychologistAvailability,
+  PsychologistsRepositoryInterface,
+} from '../../../domain'
 import { InMemoryPsychologistsRepository } from '../in-memory'
 import { PrismaPsychologistsRepository } from '../prisma/repositories'
 
@@ -31,6 +35,7 @@ describe.each(psychologistsRepositories)(
 
     afterEach(async () => {
       if (psychologistsRepository.constructor.name === 'PrismaPsychologistsRepository') {
+        await prisma.psychologistAvailabilityModel.deleteMany()
         await prisma.psychologistModel.deleteMany()
       } else {
         psychologistsRepository = new InMemoryPsychologistsRepository()
@@ -53,10 +58,15 @@ describe.each(psychologistsRepositories)(
     })
 
     test(`save - com atualização (${REPOSITORY_NAME})`, async () => {
-      const psychologist = createFakePsychologist({ name: 'Old Name' })
+      const psychologist = createFakePsychologist({
+        name: 'Old Name',
+      })
       await psychologistsRepository.save(psychologist)
 
       psychologist.updateName(PersonName.create('New Name').value as PersonName)
+      psychologist.updateAvailabilities([
+        createFakePsychologistAvailability({ weekDay: 'tuesday', timeSlots: ['11:00'] }),
+      ])
       await psychologistsRepository.save(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
@@ -70,8 +80,75 @@ describe.each(psychologistsRepositories)(
       expect(JSON.stringify(psychologistOnDatabase)).toEqual(JSON.stringify(psychologist))
     })
 
+    test('deve inserir horários válidos', async () => {
+      const psychologist = createFakePsychologist({
+        availabilities: [
+          createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00', '10:00'] }),
+        ],
+      })
+
+      await psychologistsRepository.save(psychologist)
+
+      const saved = await psychologistsRepository.findFirst({
+        filter: { id: psychologist.id },
+        activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
+          .value as ActivatedStatusFilter,
+      })
+
+      expect(saved?.availabilities[0].timeSlots).toEqual(['09:00', '10:00'])
+    })
+
+    test('deve atualizar horários válidos', async () => {
+      const psychologist = createFakePsychologist({
+        availabilities: [
+          createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
+        ],
+      })
+
+      await psychologistsRepository.save(psychologist)
+
+      psychologist.updateAvailabilities([
+        createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['11:00'] }),
+      ])
+
+      await psychologistsRepository.save(psychologist)
+
+      const saved = await psychologistsRepository.findFirst({
+        filter: { id: psychologist.id },
+        activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
+          .value as ActivatedStatusFilter,
+      })
+
+      expect(saved?.availabilities[0].timeSlots).toEqual(['11:00'])
+    })
+
+    test('deve deletar horários válidos', async () => {
+      const psychologist = createFakePsychologist({
+        availabilities: [
+          createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
+        ],
+      })
+
+      await psychologistsRepository.save(psychologist)
+
+      psychologist.updateAvailabilities([])
+      await psychologistsRepository.save(psychologist)
+
+      const saved = await psychologistsRepository.findFirst({
+        filter: { id: psychologist.id },
+        activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
+          .value as ActivatedStatusFilter,
+      })
+
+      expect(saved?.availabilities).toEqual([])
+    })
+
     test(`findFirst por id (${REPOSITORY_NAME})`, async () => {
-      const psychologist = createFakePsychologist()
+      const psychologist = createFakePsychologist({
+        availabilities: [
+          createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
+        ],
+      })
       await psychologistsRepository.save(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({

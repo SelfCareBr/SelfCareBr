@@ -121,6 +121,7 @@ export class SignupPsychologistUseCase {
         bio: input.bio,
         specialties: input.specialties,
         pricePerSession: input.pricePerSession,
+        availabilities: [],
         avatar: convertedFileNameOrNull,
         refreshToken: null,
         deletedAt: null,

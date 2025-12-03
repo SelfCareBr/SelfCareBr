@@ -13,7 +13,12 @@ import {
   Jwt,
 } from '@backend/shared/value-objects'
 
-import { Psychologist, PsychologistProps, createFakePsychologist } from '.'
+import {
+  Psychologist,
+  PsychologistProps,
+  createFakePsychologist,
+  createFakePsychologistAvailability,
+} from '.'
 
 const VALID_ID = Uuid.create('f9386f18-ebdd-4694-ad29-4247b3743b14').value as Uuid
 const VALID_CREATED_AT = CreatedAt.create(new Date()).value as CreatedAt
@@ -33,6 +38,7 @@ describe('Entity - Psychologist', () => {
     Specialty.create('Ansiedade').value as Specialty,
   ]
   const pricePerSession = Currency.create(1800).value as Currency
+  const availabilities = [createFakePsychologistAvailability()]
   const refreshToken = Jwt.create(
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE2NTI2NjI2MjIsImV4cCI6MTY1MjY2MzUyMiwic3ViIjoiZDFmNTk0MjUtMzA5Zi00YmJlLWFiNTItMGVhYWM2YzE3YWI1In0.fv5JLREzTZd5W8ufBDg3bojkhK6bPcY675KHKgU__yA'
   ).value as Jwt
@@ -48,6 +54,7 @@ describe('Entity - Psychologist', () => {
       bio: null,
       specialties,
       pricePerSession,
+      availabilities,
       deletedAt: null,
       refreshToken,
     }
@@ -73,6 +80,9 @@ describe('Entity - Psychologist', () => {
     expect(entity.bio).toEqual(props.bio?.value ?? null)
     expect(entity.specialties).toEqual(props.specialties.map((s) => s.value))
     expect(entity.pricePerSession).toEqual(props.pricePerSession.value)
+    expect(entity.availabilities).toEqual(
+      props.availabilities.map((availability) => availability.toPresentation())
+    )
     expect(entity.refreshToken).toEqual(props.refreshToken?.value ?? null)
   })
 
@@ -103,6 +113,7 @@ describe('Entity - Psychologist', () => {
       bio: entity.bio,
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
+      availabilities: entity.availabilities,
       refreshToken: entity.refreshToken,
       createdAt: entity.createdAt.value.toISOString(),
       updatedAt: entity.updatedAt.value.toISOString(),
@@ -183,6 +194,18 @@ describe('Entity - Psychologist', () => {
     psychologist.updatePassword(newPassword)
 
     expect(psychologist.password).toEqual(newPassword.value)
+  })
+
+  test('updateAvailabilities', () => {
+    const psychologist = createFakePsychologist()
+    const newAvailabilities = [
+      createFakePsychologistAvailability({ weekDay: 'friday', timeSlots: ['10:00'] }),
+    ]
+
+    psychologist.updateAvailabilities(newAvailabilities)
+
+    expect(psychologist.availabilities[0].weekDay).toEqual('friday')
+    expect(psychologist.availabilities[0].timeSlots[0]).toEqual('10:00')
   })
 
   test('delete', () => {
