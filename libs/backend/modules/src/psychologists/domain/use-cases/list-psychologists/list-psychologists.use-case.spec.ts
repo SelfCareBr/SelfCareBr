@@ -25,17 +25,17 @@ describe('UseCase - ListPsychologistsUseCase', () => {
       createFakePsychologist({
         name: faker.person.fullName(),
         crp: '984.397.870-65',
-        phone: '558335125555',
+        phone: '5583935125555',
       }),
       createFakePsychologist({
         name: faker.person.fullName(),
         crp: '057.713.960-60',
-        phone: '559136119548',
+        phone: '5591936119548',
       }),
       createFakePsychologist({
         name: faker.person.fullName(),
         crp: '567.078.190-20',
-        phone: '556221372278',
+        phone: '5562921372278',
       }),
     ]
     for (const psychologist of psychologists) {

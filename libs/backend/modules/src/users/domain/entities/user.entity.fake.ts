@@ -47,8 +47,9 @@ function generateValidCpf(): string {
 }
 
 function generateUniquePhone(): string {
-  const suffix = Math.floor(1000000 + Math.random() * 8999999)
-  return `55379${suffix}`
+  const ddd = 37
+  const suffix = Math.floor(10000000 + Math.random() * 89999999) // 8 digits
+  return `55${ddd}9${suffix}`
 }
 
 export function createFakeUser(overrides?: UserOverrides) {

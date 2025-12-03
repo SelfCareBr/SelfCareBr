@@ -146,8 +146,8 @@ describe('UseCase - UpdateUser', () => {
 
   test('Deve retornar AlreadyExistsError ao tentar atualizar telefone existente', async () => {
     const users = [
-      createFakeUser({ phone: '553531176312' }),
-      createFakeUser({ phone: '556920577355' }),
+      createFakeUser({ phone: '5535931176312' }),
+      createFakeUser({ phone: '5569920577355' }),
     ]
     for (const user of users) {
       await usersRepository.save(user)

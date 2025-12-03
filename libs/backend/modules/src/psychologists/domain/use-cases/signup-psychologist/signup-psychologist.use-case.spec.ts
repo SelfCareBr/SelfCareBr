@@ -53,7 +53,7 @@ describe('UseCase - SignupPsychologist', () => {
       avatar: 'valid-file.jpeg',
       email: 'valid@mail.com',
       crp: '97576558059',
-      phone: '37988888888',
+      phone: '5537988888888',
     })
 
     password = Password.create('validpassword1').value as Password

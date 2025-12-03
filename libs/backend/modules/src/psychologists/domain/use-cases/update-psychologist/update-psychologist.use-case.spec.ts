@@ -163,8 +163,8 @@ describe('UseCase - UpdatePsychologist', () => {
 
   test('Deve retornar AlreadyExistsError ao tentar atualizar telefone existente', async () => {
     const psychologists = [
-      createFakePsychologist({ phone: '553531176312' }),
-      createFakePsychologist({ phone: '556920577355' }),
+      createFakePsychologist({ phone: '5535931176312' }),
+      createFakePsychologist({ phone: '5569920577355' }),
     ]
     for (const psychologist of psychologists) {
       await psychologistsRepository.save(psychologist)
