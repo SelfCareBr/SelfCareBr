@@ -24,9 +24,9 @@ import { useStep } from 'usehooks-ts'
 import { useForgotPassword } from '@/modules/auth/hooks/use-forgot-password'
 import { useForgotPasswordConfirm } from '@/modules/auth/hooks/use-forgot-password-confirm'
 import { useForgotPasswordVerify } from '@/modules/auth/hooks/use-forgot-password-verify'
+import type { AccountModel } from '@/modules/auth/models/account.model'
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useToggleHidePassword } from '@/modules/auth/presentation/hooks/use-toggle-hide-password'
-import type { AccountModel } from '@/modules/auth/models/account.model'
 import { CodeConfirmationForm } from '@/modules/shared/presentation/components/confirmation-code-form'
 
 const forgotPasswordValidation = ValidationComposite.build(

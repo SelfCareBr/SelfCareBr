@@ -1,12 +1,12 @@
 import { RefreshTokenServiceInterface } from '@frontend/common/decorators'
 
-import type { AccountModel } from '@/modules/auth/models/account.model'
 import { getAccountKey } from '@/modules/auth/core/utils/get-account-gey'
+import type { AccountModel } from '@/modules/auth/models/account.model'
 
 import { ApiRefreshAccountTokenService } from '../../domain/services/api-refresh-account-token'
+import { makeLocalStorageAdapter } from '../cache/make-local-storage-adapter'
 import { makeApiUrl } from '../http/make-api-url'
 import { makeAxiosHttpClient } from '../http/make-axios-http-client'
-import { makeLocalStorageAdapter } from '../cache/make-local-storage-adapter'
 
 export const makeRefreshAccountTokenService = (): RefreshTokenServiceInterface => {
   const httpClient = makeAxiosHttpClient()

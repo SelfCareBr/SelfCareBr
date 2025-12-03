@@ -184,22 +184,26 @@ export function SignUpScreen() {
   }
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
       <SelfCareLogo aria-label="Logo Self Care" id="logo" />
 
-      <div className="mt-6 w-full max-w-5xl rounded-lg border border-text-light/20 bg-shape px-8 py-10">
+      <div className="mt-8 w-full max-w-6xl rounded-lg border border-text-light/20 bg-shape p-10 shadow-xl">
         <Tabs
           selectedIndex={accountType === 'user' ? 0 : 1}
           onChange={(index) => setAccountType(index === 0 ? 'user' : 'psychologist')}
         >
           <Tabs.List mode="rounded" className="justify-center">
             <Tabs.Tab>Paciente</Tabs.Tab>
+
             <Tabs.Tab>Psicólogo</Tabs.Tab>
           </Tabs.List>
 
-          <Tabs.Panels className="mt-6">
+          <Tabs.Panels className="mt-8">
             <Tabs.Panel>
-              <form onSubmit={handleSubmit(handlePatientSignUp)} className="space-y-4">
+              <form
+                onSubmit={handleSubmit(handlePatientSignUp)}
+                className="mx-auto max-w-4xl space-y-6"
+              >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <TextField error={errors.name?.message}>
                     <TextField.Label htmlFor="patient-name-field">Nome Completo</TextField.Label>
@@ -368,7 +372,7 @@ export function SignUpScreen() {
             <Tabs.Panel>
               <form
                 onSubmit={handlePsychologistSubmit(handlePsychologistSignUp)}
-                className="space-y-4"
+                className="mx-auto max-w-4xl space-y-6"
               >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <TextField error={psychologistErrors.name?.message}>
@@ -589,10 +593,10 @@ export function SignUpScreen() {
           </Tabs.Panels>
         </Tabs>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-primary">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-primary">
           <Link
             to={`/?tipo=${accountType === 'psychologist' ? 'psicologo' : 'paciente'}`}
-            className="hover:underline"
+            className="transition-colors duration-150 hover:underline"
           >
             Já possui conta? Entrar
           </Link>

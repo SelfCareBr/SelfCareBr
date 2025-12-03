@@ -1,6 +1,7 @@
 import { AvatarComponent, AvatarProps } from '@frontend/web/ui'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+
 import { useLoggedUser } from '../../hooks/use-logged-user'
 
 type LoggedUserAvatarInheritedProps = Omit<AvatarProps, 'name' | 'src'>

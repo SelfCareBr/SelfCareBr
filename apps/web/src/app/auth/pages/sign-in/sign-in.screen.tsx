@@ -20,13 +20,13 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 
 import { ConfirmPsychologistAuthenticateDialog } from '@/modules/auth/components/confirm-psychologist-authenticate-dialog/confirm-psychologist-authenticate-dialog'
 import { ConfirmUserAuthenticateDialog } from '@/modules/auth/components/confirm-user-authenticate-dialog/confirm-user-authenticate-dialog'
-import { useUserSignIn } from '@/modules/auth/hooks/use-user-sign-in'
 import { usePsychologistSignIn } from '@/modules/auth/hooks/use-psychologist-sign-in'
+import { useUserSignIn } from '@/modules/auth/hooks/use-user-sign-in'
+import type { AccountModel } from '@/modules/auth/models/account.model'
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useToggleHidePassword } from '@/modules/auth/presentation/hooks/use-toggle-hide-password'
-import type { AccountModel } from '@/modules/auth/models/account.model'
-import { ConfirmSignInUseCaseOutputSuccess } from '@/modules/auth/use-cases/confirm-signin/confirm-signin-use-case.interface'
 import { ConfirmPsychologistSignInUseCaseOutputSuccess } from '@/modules/auth/use-cases/confirm-psychologist-signin/confirm-psychologist-signin-use-case.interface'
+import { ConfirmSignInUseCaseOutputSuccess } from '@/modules/auth/use-cases/confirm-signin/confirm-signin-use-case.interface'
 
 const patientAuthValidation = ValidationComposite.build(
   ...ValidationBuilder.field('cpf').required().cpf().build(),
@@ -147,22 +147,23 @@ export function SignInScreen() {
   if (isUserLogged) return <Navigate to={'/administracao'} />
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
       <SelfCareLogo aria-label="Logo Self Care" id="logo" />
 
-      <div className="mt-6 w-full max-w-3xl rounded-lg border border-text-light/20 bg-shape px-6 py-8">
+      <div className="mt-8 rounded-xl border border-text-light/20 bg-shape p-8 shadow-xl">
         <Tabs
           selectedIndex={authType === 'user' ? 0 : 1}
           onChange={(index) => setAuthType(index === 0 ? 'user' : 'psychologist')}
         >
           <Tabs.List mode="rounded" className="justify-center">
             <Tabs.Tab>Paciente</Tabs.Tab>
+
             <Tabs.Tab>Psicólogo</Tabs.Tab>
           </Tabs.List>
 
-          <Tabs.Panels className="mt-6">
+          <Tabs.Panels className="mt-8">
             <Tabs.Panel>
-              <form onSubmit={handleSubmit(handlePatientLoginSubmit)} className="space-y-4">
+              <form onSubmit={handleSubmit(handlePatientLoginSubmit)} className="mx-auto space-y-6">
                 <Controller
                   name="cpf"
                   control={control}
@@ -225,22 +226,43 @@ export function SignInScreen() {
                   <TextField.Error />
                 </TextField>
 
-                <ButtonComponent
-                  isLoading={isLoading}
-                  isDisabled={isSubmitted && !isValid}
-                  className="w-full"
-                  fullWidth
-                  data-cy="sign-in-submit-button"
-                >
-                  Entrar como Paciente
-                </ButtonComponent>
+                <div className="flex justify-end text-sm font-medium text-primary">
+                  <Link
+                    to="/recuperar-senha"
+                    className="transition-colors duration-150 hover:underline"
+                  >
+                    Esqueci Minha Senha
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  <ButtonComponent
+                    isLoading={isLoading}
+                    isDisabled={isSubmitted && !isValid}
+                    className="w-full"
+                    fullWidth
+                    data-cy="sign-in-submit-button"
+                  >
+                    Entrar como paciente
+                  </ButtonComponent>
+
+                  <ButtonComponent
+                    mode="outlined"
+                    color="primary"
+                    className="w-full"
+                    fullWidth
+                    asChild
+                  >
+                    <Link to="/cadastro?tipo=paciente">Criar conta</Link>
+                  </ButtonComponent>
+                </div>
               </form>
             </Tabs.Panel>
 
             <Tabs.Panel>
               <form
                 onSubmit={handlePsychologistSubmit(handlePsychologistLoginSubmit)}
-                className="space-y-4"
+                className="mx-auto max-w-xl space-y-6"
               >
                 <Controller
                   name="crp"
@@ -300,31 +322,39 @@ export function SignInScreen() {
                   <TextField.Error />
                 </TextField>
 
-                <ButtonComponent
-                  isLoading={isLoadingPsychologist}
-                  isDisabled={isPsychologistSubmitted && !isPsychologistValid}
-                  className="w-full"
-                  fullWidth
-                >
-                  Entrar como Psicólogo
-                </ButtonComponent>
+                <div className="flex justify-end text-sm font-medium text-primary">
+                  <Link
+                    to="/recuperar-senha"
+                    className="transition-colors duration-150 hover:underline"
+                  >
+                    Esqueci Minha Senha
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  <ButtonComponent
+                    isLoading={isLoadingPsychologist}
+                    isDisabled={isPsychologistSubmitted && !isPsychologistValid}
+                    className="w-full"
+                    fullWidth
+                  >
+                    Entrar como psicólogo
+                  </ButtonComponent>
+
+                  <ButtonComponent
+                    mode="outlined"
+                    color="primary"
+                    className="w-full"
+                    fullWidth
+                    asChild
+                  >
+                    <Link to="/cadastro?tipo=psicologo">Criar conta</Link>
+                  </ButtonComponent>
+                </div>
               </form>
             </Tabs.Panel>
           </Tabs.Panels>
         </Tabs>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-primary">
-          <Link to="/recuperar-senha" className="hover:underline">
-            Esqueci Minha Senha
-          </Link>
-
-          <Link
-            to={`/cadastro?tipo=${authType === 'psychologist' ? 'psicologo' : 'paciente'}`}
-            className="hover:underline"
-          >
-            Criar Conta
-          </Link>
-        </div>
       </div>
 
       <ConfirmUserAuthenticateDialog
