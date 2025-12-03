@@ -25,7 +25,7 @@ export const makeRefreshAccountTokenService = (): RefreshTokenServiceInterface =
   return {
     execute: async (refreshToken: string) => {
       const accountKey = await getAccountKey()
-      const account = storage.get<AccountModel>(accountKey)
+      const account = storage.get(accountKey) as AccountModel | null
 
       const service =
         account?.type === 'psychologist' ? psychologistRefreshTokenService : userRefreshTokenService

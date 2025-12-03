@@ -3,7 +3,6 @@ import { PropsWithChildren } from 'react'
 import { InjectablesLocator } from '@frontend/common/helpers/injectables-locator'
 import { InjectablesContext, useInjectable } from '@frontend/common/presentation/context'
 
-import { makeAuthenticateUseCase } from '@/modules/auth/factories/make-authenticate-use-case'
 import { makeConfirmPsychologistSignInUseCase } from '@/modules/auth/use-cases/confirm-psychologist-signin/confirm-psychologist-signin-use-case.factory'
 import { makeConfirmSignInUseCase } from '@/modules/auth/use-cases/confirm-signin/confirm-signin-use-case.factory'
 import { makeForgotPasswordConfirmUseCase } from '@/modules/auth/use-cases/forgot-password-confirm/forgot-password-confirm-use-case.factory'
@@ -28,7 +27,6 @@ import { makeLocalStorageAdapter } from '../../factories/cache/make-local-storag
 const locator = new InjectablesLocator()
 
 const injectables = {
-  authenticateUseCase: makeAuthenticateUseCase,
   accountStorageAdapter: makeLocalStorageAdapter,
   signInUseCase: makeSignInUseCase,
   psychologistSignInUseCase: makePsychologistSignInUseCase,

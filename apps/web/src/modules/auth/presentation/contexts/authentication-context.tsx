@@ -30,14 +30,8 @@ export const AuthenticationProvider = ({ children }: PropsWithChildren) => {
     async (account: AccountModel) => {
       const accountKey = await getAccountKey()
 
-      const normalizedAccount: AccountModel = account.type
-        ? account
-        : 'psychologist' in account
-          ? ({ ...account, type: 'psychologist' } as AccountModel)
-          : ({ ...account, type: 'user' } as AccountModel)
-
-      accountStorageAdapter.set(accountKey, normalizedAccount)
-      setAccount(normalizedAccount)
+      accountStorageAdapter.set(accountKey, account)
+      setAccount(account)
     },
     [accountStorageAdapter]
   )
@@ -52,17 +46,9 @@ export const AuthenticationProvider = ({ children }: PropsWithChildren) => {
     // eslint-disable-next-line @typescript-eslint/no-extra-semi
     ;(async () => {
       const accountKey = await getAccountKey()
-      const storedAccount = accountStorageAdapter.get<AccountModel>(accountKey)
+      const storedAccount = accountStorageAdapter.get(accountKey) as AccountModel | null
 
-      const normalizedAccount = storedAccount?.type
-        ? storedAccount
-        : storedAccount?.psychologist
-          ? ({ ...storedAccount, type: 'psychologist' } as AccountModel)
-          : storedAccount?.user
-            ? ({ ...storedAccount, type: 'user' } as AccountModel)
-            : storedAccount
-
-      setAccount(normalizedAccount)
+      setAccount(storedAccount ?? null)
     })()
   }, [accountStorageAdapter])
 

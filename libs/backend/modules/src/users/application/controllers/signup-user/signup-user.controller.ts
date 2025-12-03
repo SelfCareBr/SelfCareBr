@@ -39,8 +39,6 @@ export class SignupUserController implements Controller {
     const phoneOrError = Phone.create(phone)
     const passwordOrError = Password.create(password)
 
-    console.log(phone)
-
     if (nameOrError.isLeft()) return unprocessableEntity(nameOrError.value)
     if (cpfOrError.isLeft()) return unprocessableEntity(cpfOrError.value)
     if (phoneOrError.isLeft()) return unprocessableEntity(phoneOrError.value)
