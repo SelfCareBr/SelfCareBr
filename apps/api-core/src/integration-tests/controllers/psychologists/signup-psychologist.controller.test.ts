@@ -36,17 +36,21 @@ describe('Controller - SignupPsychologist', () => {
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {
+    const unique = createFakePsychologist()
+    const uniqueEmail =
+      unique.email ?? `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
+
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)
       .set('Content-Type', 'multipart/form-data')
       .attach('avatarFile', `${appConfig.storage.folders.tmpFolder}/sample-image.jpeg`)
       .field({
         name: 'Name Valid',
-        crp: '01/010101',
-        phone: '5537991440678',
-        email: 'unique@mail.com',
+        crp: unique.crp,
+        phone: unique.phone,
+        email: uniqueEmail,
         password: 'validpassword1',
-        pricePerSession: 10000,
+        pricePerSession: unique.pricePerSession,
         specialtiesInput: [],
       })
 

@@ -8,6 +8,7 @@ import {
 } from '@backend/shared/value-objects'
 
 import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
+import { PsychologistAvailabilityPresentation } from '../../entities'
 
 type Input = {
   id: Uuid
@@ -22,6 +23,7 @@ type ShowPsychologist = {
   bio: string | null
   specialties: string[]
   pricePerSession: number
+  availabilities: PsychologistAvailabilityPresentation[]
   createdAt: string
 }
 
@@ -64,6 +66,7 @@ export class ShowPsychologistUseCase {
       bio: psychologist.bio,
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
+      availabilities: psychologist.availabilities,
       createdAt: psychologist.createdAt.value.toISOString(),
     }
 

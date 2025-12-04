@@ -30,6 +30,8 @@ export default class PrismaTestEnvironment extends NodeEnvironment {
   async setup() {
     process.env.DATABASE_URL = this.connectionString
     this.global.process.env.DATABASE_URL = this.connectionString
+    process.env.USE_REAL_PRISMA_CLIENT = 'true'
+    this.global.process.env.USE_REAL_PRISMA_CLIENT = 'true'
 
     await execSync(`${prismaBinary} db push`, {
       env: {

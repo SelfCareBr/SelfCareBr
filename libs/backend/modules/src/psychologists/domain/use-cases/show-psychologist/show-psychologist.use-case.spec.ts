@@ -44,6 +44,7 @@ describe('UseCase - ShowPsychologistUseCase', () => {
       bio: psychologist.bio,
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
+      availabilities: psychologist.availabilities,
       createdAt: psychologist.createdAt.value.toISOString(),
     })
   })
@@ -74,6 +75,7 @@ describe('UseCase - ShowPsychologistUseCase', () => {
       bio: psychologist.bio,
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
+      availabilities: psychologist.availabilities,
       createdAt: psychologist.createdAt.value.toISOString(),
     })
   })

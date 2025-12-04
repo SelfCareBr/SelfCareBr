@@ -12,6 +12,7 @@ import {
   makeUpdatePsychologistController,
   makeUpdatePsychologistProfileAvatarController,
   makeUpdatePsychologistProfilePasswordController,
+  makeUpdatePsychologistAvailabilitiesController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -45,6 +46,13 @@ psychologistsRoutes.put(
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
   uploadImagesMiddleware({ singleField: 'avatarFile' }),
   adaptExpressRoute(makeUpdatePsychologistController())
+)
+
+psychologistsRoutes.put(
+  '/:psychologistId/availabilities',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptExpressRoute(makeUpdatePsychologistAvailabilitiesController())
 )
 
 psychologistsRoutes.delete(

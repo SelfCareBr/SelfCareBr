@@ -11,7 +11,7 @@ describe('Mapper - Psychologist', () => {
   test('toModel', () => {
     const entity = createFakePsychologist({
       avatar: 'avatar.jpg',
-      bio: 'Bio',
+      bio: 'Biografia válida',
       specialties: ['TCC', 'Ansiedade'],
       pricePerSession: 2000,
       availabilities: [
@@ -53,7 +53,7 @@ describe('Mapper - Psychologist', () => {
   test('toDomain', () => {
     const entity = createFakePsychologist({
       avatar: 'avatar.jpg',
-      bio: 'Bio',
+      bio: 'Biografia válida',
       specialties: ['TCC', 'Ansiedade'],
       pricePerSession: 2200,
       availabilities: [
