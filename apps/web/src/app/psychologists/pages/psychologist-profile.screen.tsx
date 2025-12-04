@@ -1,17 +1,320 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { currencyMask, phoneMask } from '@frontend/common/utils'
+import {
+  AnimatedIcon,
+  AvatarComponent,
+  BadgeComponent,
+  Chip,
+  EmptyListComponent,
+  GoBackButton,
+  Spinner,
+} from '@frontend/web/ui'
+import {
+  addDays,
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  format,
+  isBefore,
+  isSameDay,
+  startOfToday,
+} from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { useParams } from 'react-router-dom'
 
+import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
+
+const priceFormatter = currencyMask()
+
 export function PsychologistProfileScreen() {
-  const { psychologistId } = useParams()
+  const { psychologistId = '' } = useParams()
+  const { psychologist, isLoading, isFetching } = useShowPsychologist(psychologistId)
+
+  const today = startOfToday()
+  const limitDate = endOfMonth(addMonths(today, 1))
+
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(today)
+  const [selectedSlot, setSelectedSlot] = useState<string | undefined>()
+
+  const calendarDays = useMemo(
+    () =>
+      eachDayOfInterval({
+        start: today,
+        end: limitDate,
+      }),
+    [limitDate, today]
+  )
+
+  const getSlotsForDate = useCallback(
+    (date: Date) => {
+      if (!psychologist) return { available: [] as string[], booked: [] as string[] }
+
+      const dayOfWeek = format(date, 'EEEE').toLowerCase()
+      const availability = psychologist.availabilities.find(
+        (item) => item.weekDay.toLowerCase() === dayOfWeek
+      )
+      if (!availability) return { available: [], booked: [] }
+
+      const bookedSlots = psychologist.consultations
+        .filter((consultation) => isSameDay(new Date(consultation.scheduledAt), date))
+        .map((consultation) => format(new Date(consultation.scheduledAt), 'HH:mm'))
+
+      const availableSlots = availability.timeSlots.filter((slot) => !bookedSlots.includes(slot))
+
+      return { available: availableSlots, booked: bookedSlots }
+    },
+    [psychologist]
+  )
+
+  const firstAvailableDate = useMemo(() => {
+    return calendarDays.find((date) => getSlotsForDate(date).available.length > 0)
+  }, [calendarDays, getSlotsForDate])
+
+  useEffect(() => {
+    if (firstAvailableDate && (!selectedDate || isBefore(selectedDate, today))) {
+      setSelectedDate(firstAvailableDate)
+    }
+  }, [firstAvailableDate, selectedDate, today])
+
+  useEffect(() => {
+    if (!selectedDate) return
+    const available = getSlotsForDate(selectedDate).available
+
+    if (available.length === 0) {
+      setSelectedSlot(undefined)
+      return
+    }
+
+    if (!selectedSlot || !available.includes(selectedSlot)) {
+      setSelectedSlot(available[0])
+    }
+  }, [getSlotsForDate, selectedDate, selectedSlot])
+
+  const visibleDays = useMemo(() => calendarDays, [calendarDays])
+
+  if (isLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Spinner aria-label="Carregando perfil" size="lg" />
+      </div>
+    )
+  }
+
+  if (!psychologist) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <EmptyListComponent
+          title="Não foi possível carregar"
+          message="Tente selecionar outro profissional ou volte mais tarde."
+        />
+      </div>
+    )
+  }
+
+  const phone = phoneMask.apply(
+    psychologist.phone.length === 13 ? psychologist.phone.slice(2) : psychologist.phone
+  )
+
+  const dayLabel = (date: Date) => {
+    if (isSameDay(date, today)) return 'Hoje'
+    if (isSameDay(date, addDays(today, 1))) return 'Amanhã'
+    return format(date, 'EEE', { locale: ptBR })
+  }
 
   return (
-    <main className="flex h-full flex-1 flex-col overflow-auto pb-6">
+    <main className="flex h-full flex-1 flex-col overflow-auto pb-8">
       <div className="px-6">
-        <section className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-stroke bg-white text-center text-text-light shadow-sm">
-          <p className="text-lg font-semibold text-title">Perfil do psicólogo</p>
-          <p className="mt-2 text-sm">
-            Em breve você verá detalhes, agenda e marcação de consulta.
-          </p>
-          <p className="mt-3 text-xs text-text">ID: {psychologistId}</p>
+        <div className="mt-4 flex items-center gap-2 text-sm text-text-light">
+          <GoBackButton className="text-primary underline-offset-4 hover:underline">
+            Voltar
+          </GoBackButton>
+
+          <span className="text-text-light">/</span>
+
+          <span className="text-text">{psychologist.name}</span>
+        </div>
+
+        <section className="mt-4 rounded-3xl border border-stroke bg-gradient-to-br from-white via-white to-primary/5 p-6 shadow-md">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-5">
+              <AvatarComponent
+                size="large"
+                name={psychologist.name}
+                src={psychologist.avatar ?? undefined}
+              />
+
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-3xl font-semibold text-title">{psychologist.name}</h1>
+
+                  <BadgeComponent className="bg-primary text-white">
+                    CRP {psychologist.crp}
+                  </BadgeComponent>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 text-sm text-text-light">
+                  <BadgeComponent className="bg-primary/10 text-primary">
+                    {priceFormatter.apply(psychologist.pricePerSession)} / sessão
+                  </BadgeComponent>
+                </div>
+              </div>
+            </div>
+
+            {isFetching && (
+              <div className="flex items-center gap-2 text-sm text-text-light">
+                <AnimatedIcon.Ellipses className="size-5 text-primary" />
+
+                <span className="text-xs uppercase tracking-wide">Atualizando perfil</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
+          <div className="flex flex-col gap-5 rounded-3xl border border-stroke bg-white p-6 shadow-sm">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold text-title">Sobre o profissional</h2>
+
+              <div className="flex flex-wrap gap-2">
+                {psychologist.specialties.length === 0 ? (
+                  <BadgeComponent className="bg-stroke text-text-light">
+                    Especialidades não informadas
+                  </BadgeComponent>
+                ) : (
+                  psychologist.specialties.map((specialty) => (
+                    <Chip key={specialty} className="bg-primary/10 text-primary">
+                      {specialty}
+                    </Chip>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-stroke bg-background px-4 py-3">
+              <h3 className="text-xs uppercase tracking-wide text-text-light">Biografia</h3>
+
+              <p className="mt-2 text-base leading-relaxed text-text-light">
+                {psychologist.bio ??
+                  'Este profissional ainda não adicionou uma biografia. Você pode enviar uma mensagem para conhecer mais sobre sua abordagem.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="rounded-2xl border border-stroke bg-white p-4">
+                <span className="text-xs uppercase tracking-wide text-text-light">Contato</span>
+
+                <div className="mt-1 flex flex-col gap-1 text-sm text-text">
+                  <span>{phone}</span>
+
+                  <span>{psychologist.email ?? 'E-mail não informado'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-3xl border border-stroke bg-white p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col">
+                <h2 className="text-lg font-semibold text-title">Agendar atendimento</h2>
+
+                <span className="text-xs uppercase tracking-wide text-text-light">
+                  Até {format(limitDate, 'dd MMM', { locale: ptBR })}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={!selectedDate || !selectedSlot}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  selectedDate && selectedSlot
+                    ? 'bg-primary text-white shadow-sm hover:bg-primary/90'
+                    : 'cursor-not-allowed bg-stroke text-text-light'
+                }`}
+              >
+                Confirmar agendamento
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-stroke bg-background p-4">
+              <div className="grid max-h-[520px] grid-cols-1 gap-3 overflow-y-auto pr-3 md:grid-cols-2 xl:grid-cols-1">
+                {visibleDays.map((day) => {
+                  const isSelected = selectedDate ? isSameDay(selectedDate, day) : false
+                  const availableSlots = getSlotsForDate(day).available
+
+                  return (
+                    <div
+                      key={day.toISOString()}
+                      className={`flex h-full flex-col gap-3 rounded-xl border px-4 py-3 transition ${
+                        isSelected
+                          ? 'border-primary bg-primary/5 shadow-sm'
+                          : 'border-stroke bg-white hover:border-primary/40'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDate(day)}
+                        className="flex items-center justify-between text-left"
+                      >
+                        <div className="flex flex-col">
+                          <span className="text-xs uppercase tracking-wide text-text-light">
+                            {dayLabel(day)}
+                          </span>
+
+                          <span className="text-base font-semibold text-title">
+                            {format(day, 'dd MMM', { locale: ptBR })}
+                          </span>
+                        </div>
+
+                        <BadgeComponent className="bg-primary/10 text-xs text-primary">
+                          {`${availableSlots.length} horário${
+                            availableSlots.length === 1 ? '' : 's'
+                          }`}
+                        </BadgeComponent>
+                      </button>
+
+                      {availableSlots.length === 0 ? (
+                        <span className="text-sm text-text-light">Sem horários disponíveis.</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          {availableSlots.map((slot) => {
+                            const isSelectedSlot = isSelected && selectedSlot === slot
+                            return (
+                              <button
+                                type="button"
+                                key={`${day.toISOString()}-${slot}`}
+                                onClick={() => {
+                                  setSelectedDate(day)
+                                  setSelectedSlot(slot)
+                                }}
+                                className={`rounded-lg border px-3 py-2 text-sm transition ${
+                                  isSelectedSlot
+                                    ? 'border-primary bg-primary text-white shadow-sm'
+                                    : 'border-primary/20 bg-primary/5 text-primary hover:border-primary hover:bg-primary/10'
+                                }`}
+                              >
+                                {slot}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+
+                {visibleDays.length < 4 &&
+                  Array.from({ length: 4 - visibleDays.length }).map((_, index) => (
+                    <div
+                      key={`placeholder-${index}`}
+                      className="rounded-xl border border-dashed border-stroke/70 bg-white p-4 text-sm text-text-light"
+                    >
+                      Sem mais datas disponíveis
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </main>

@@ -13,6 +13,7 @@ import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-
 import { makeSignUpPsychologistUseCase } from '@/modules/auth/use-cases/signup-psychologist/signup-psychologist-use-case.factory'
 import { makeSignUpUserUseCase } from '@/modules/auth/use-cases/signup-user/signup-user-use-case.factory'
 import { makeListPsychologistsUseCase } from '@/modules/psychologists/use-cases/list-psychologists/list-psychologists-use-case.factory'
+import { makeShowPsychologistUseCase } from '@/modules/psychologists/use-cases/show-psychologist/show-psychologist-use-case.factory'
 // removed unused domains: campaign, category, cities, establishments, plans, users
 import { makeCreateUserUseCase } from '@/modules/users/use-cases/create-user/create-user-use-case.factory'
 import { makeListUsersUseCase } from '@/modules/users/use-cases/list-users/list-users-use-case.factory'
@@ -39,6 +40,7 @@ const injectables = {
   forgotPasswordVerifyUseCase: makeForgotPasswordVerifyUseCase,
   forgotPasswordConfirmUseCase: makeForgotPasswordConfirmUseCase,
   listPsychologistsUseCase: makeListPsychologistsUseCase,
+  showPsychologistUseCase: makeShowPsychologistUseCase,
   createUserUseCase: makeCreateUserUseCase,
   updateUserUseCase: makeUpdateUserUseCase,
   removeUserUseCase: makeRemoveUserUseCase,

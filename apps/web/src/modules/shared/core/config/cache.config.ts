@@ -12,6 +12,7 @@ export const cacheConfig = {
     showCity: 'showCity',
     listUsers: 'listUsers',
     listPsychologists: 'listPsychologists',
+    showPsychologist: 'showPsychologist',
     showUser: 'showUser',
     listCategories: 'listCategories',
     showCategory: 'showCategory',
