@@ -145,8 +145,7 @@ export function SignInScreen() {
 
   const isUserLogged = account?.type === 'user' ? !!account.user?.id : !!account?.psychologist?.id
   if (isUserLogged) {
-    const defaultPath = account?.type === 'psychologist' ? '/administracao' : '/psicologos'
-    return <Navigate to={defaultPath} />
+    return <Navigate to="/psicologos" />
   }
 
   return (

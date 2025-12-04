@@ -17,10 +17,4 @@ export const sidebarMenusConfig: SideBarMenuConfig[] = [
     path: '/psicologos',
     isActive: (location: string) => location.includes('psicologos'),
   },
-  {
-    title: 'Usuários',
-    icon: <Coffee />,
-    path: '/administracao',
-    isActive: (location: string) => location.includes('administracao'),
-  },
 ]
