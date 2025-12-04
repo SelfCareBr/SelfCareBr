@@ -25,21 +25,28 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
 
   try {
     const hashProvider = makeHashProvider()
-    const hashedPassword = await hashProvider.generateHash('SelfCare2023')
+    const hashedPassword = await hashProvider.generateHash('validpassword1')
 
     const featuredPsychologists = [
       {
         name: 'Dra Helena Costa',
-        email: faker.internet.email({ firstName: 'Helena', lastName: 'Costa' }),
+        email: 'helena.costa@selfcare.test',
         crp: '12/123456',
         bio: 'Especialista em TCC com foco em ansiedade e performance.',
         specialties: ['Terapia Cognitivo-Comportamental', 'Ansiedade', 'Performance'],
         pricePerSession: 18000,
         availabilities: [
-          createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00', '15:00'] }),
+          createFakePsychologistAvailability({
+            weekDay: 'monday',
+            timeSlots: ['09:00', '11:00', '15:00', '19:00'],
+          }),
           createFakePsychologistAvailability({
             weekDay: 'wednesday',
-            timeSlots: ['10:00', '16:00'],
+            timeSlots: ['10:00', '14:00', '16:00'],
+          }),
+          createFakePsychologistAvailability({
+            weekDay: 'friday',
+            timeSlots: ['08:00', '12:00'],
           }),
         ],
       },
@@ -51,10 +58,17 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
         specialties: ['Terapia de Casal', 'Mediação de Conflitos', 'Comunicação Não Violenta'],
         pricePerSession: 22000,
         availabilities: [
-          createFakePsychologistAvailability({ weekDay: 'tuesday', timeSlots: ['08:00', '14:00'] }),
+          createFakePsychologistAvailability({
+            weekDay: 'tuesday',
+            timeSlots: ['08:00', '10:00', '14:00'],
+          }),
           createFakePsychologistAvailability({
             weekDay: 'thursday',
-            timeSlots: ['11:00', '19:00'],
+            timeSlots: ['11:00', '15:00', '19:00'],
+          }),
+          createFakePsychologistAvailability({
+            weekDay: 'saturday',
+            timeSlots: ['09:30', '11:30'],
           }),
         ],
       },
@@ -66,8 +80,15 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
         specialties: ['Luto', 'Depressão', 'Autoconhecimento'],
         pricePerSession: 20000,
         availabilities: [
-          createFakePsychologistAvailability({ weekDay: 'friday', timeSlots: ['09:00', '13:00'] }),
-          createFakePsychologistAvailability({ weekDay: 'saturday', timeSlots: ['10:00'] }),
+          createFakePsychologistAvailability({
+            weekDay: 'friday',
+            timeSlots: ['09:00', '11:00', '13:00'],
+          }),
+          createFakePsychologistAvailability({
+            weekDay: 'saturday',
+            timeSlots: ['09:00', '10:00'],
+          }),
+          createFakePsychologistAvailability({ weekDay: 'sunday', timeSlots: ['09:30'] }),
         ],
       },
     ]
@@ -84,10 +105,10 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
       psychologists.push(psychologist)
     }
 
-    for (let index = 0; index < 4; index++) {
+    for (let index = 0; index < 5; index++) {
       const weekDays = faker.helpers.arrayElements(
-        ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-        { min: 1, max: 3 }
+        ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'],
+        { min: 2, max: 4 }
       )
 
       const psychologist = createFakePsychologist({
@@ -101,6 +122,8 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
             'Terapia Familiar',
             'Terapia de Casal',
             'Mindfulness',
+            'Burnout',
+            'Autoestima',
           ])
           .slice(0, 3),
         pricePerSession: faker.number.int({ min: 12000, max: 28000 }),
@@ -109,8 +132,8 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
           createFakePsychologistAvailability({
             weekDay: day,
             timeSlots: faker.helpers.arrayElements(
-              ['08:00', '09:00', '10:00', '14:00', '15:00', '18:00'],
-              { min: 1, max: 2 }
+              ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '18:00', '19:00'],
+              { min: 2, max: 3 }
             ),
           })
         ),
