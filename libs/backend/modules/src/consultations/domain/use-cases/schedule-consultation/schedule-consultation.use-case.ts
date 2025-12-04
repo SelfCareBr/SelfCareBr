@@ -32,7 +32,14 @@ export namespace ScheduleConsultationUseCaseOutput {
     | NotFoundError
     | ConsultationSlotUnavailableError
     | ConsultationAlreadyBookedError
-  export type Success = { consultation: ReturnType<Consultation['toPresentation']> }
+  export type ConsultationData = {
+    id: string
+    userId: string
+    psychologistId: string
+    scheduledAt: string
+    status: ConsultationStatusTypes
+  }
+  export type Success = { consultation: ConsultationData }
 }
 
 export class ScheduleConsultationUseCase {
@@ -100,7 +107,15 @@ export class ScheduleConsultationUseCase {
 
     await this.consultationsRepository.save(consultation)
 
-    return right({ consultation: consultation.toPresentation() })
+    return right({
+      consultation: {
+        id: consultation.id.value,
+        userId: consultation.userId,
+        psychologistId: consultation.psychologistId,
+        scheduledAt: consultation.scheduledAt.toISOString(),
+        status: consultation.status,
+      },
+    })
   }
 
   private buildScheduledAt(date: Date, timeSlot: Time): Date {

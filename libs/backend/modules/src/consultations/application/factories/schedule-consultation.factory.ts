@@ -6,10 +6,10 @@ import {
   prisma,
 } from '@backend/shared/database'
 
-import { ScheduleConsultationUseCase } from '../../domain/use-cases/schedule-consultation'
-import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories/prisma-consultations.repository'
 import { PrismaPsychologistsRepository } from '../../../psychologists/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
+import { ScheduleConsultationUseCase } from '../../domain/use-cases/schedule-consultation'
+import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories/prisma-consultations.repository'
 import { ScheduleConsultationController } from '../controllers/schedule-consultation'
 
 export function makeScheduleConsultationController(): Controller {

@@ -5,6 +5,7 @@ export enum ListOfEntities {
   USER_CONFIRMATION_CODE = 'Código de Confirmação do Usuário',
   PSYCHOLOGIST = 'Psicólogo',
   PSYCHOLOGIST_CONFIRMATION_CODE = 'Código de Confirmação do Psicólogo',
+  CONSULTATION = 'Consulta',
 }
 
 export class NotFoundError extends AppError {

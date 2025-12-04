@@ -1,4 +1,5 @@
 import { PrismaClientManager, TransactionScope } from '@backend/shared/database'
+import { Uuid } from '@backend/shared/value-objects'
 
 import {
   Consultation,
@@ -28,7 +29,7 @@ export class PrismaConsultationsRepository implements ConsultationsRepositoryInt
     })
   }
 
-  async findById(id: any): Promise<Consultation | null> {
+  async findById(id: Uuid): Promise<Consultation | null> {
     const prisma = this.clientManager.getClient()
 
     const model = await prisma.consultationModel.findFirst({
@@ -66,5 +67,27 @@ export class PrismaConsultationsRepository implements ConsultationsRepositoryInt
     })
 
     return model ? ConsultationMapper.toDomain(model) : null
+  }
+
+  async findManyByUser(userId: Uuid): Promise<Consultation[]> {
+    const prisma = this.clientManager.getClient()
+
+    const models = await prisma.consultationModel.findMany({
+      where: { userId: userId.value, deletedAt: null },
+      orderBy: { scheduledAt: 'asc' },
+    })
+
+    return models.map((model) => ConsultationMapper.toDomain(model))
+  }
+
+  async findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]> {
+    const prisma = this.clientManager.getClient()
+
+    const models = await prisma.consultationModel.findMany({
+      where: { psychologistId: psychologistId.value, deletedAt: null },
+      orderBy: { scheduledAt: 'asc' },
+    })
+
+    return models.map((model) => ConsultationMapper.toDomain(model))
   }
 }

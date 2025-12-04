@@ -2,18 +2,16 @@ import { HttpRequest } from '@backend/shared/application'
 import { ConsultationSlotUnavailableError, NotFoundError } from '@backend/shared/errors'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
-import {
-  ConsultationsRepositoryInterface,
-  InMemoryConsultationsRepository,
-  InMemoryPsychologistsRepository,
-  InMemoryUsersRepository,
-  PsychologistsRepositoryInterface,
-  ScheduleConsultationUseCase,
-  UsersRepositoryInterface,
-  createFakePsychologist,
-  createFakePsychologistAvailability,
-  createFakeUser,
-} from '@backend/modules'
+import { PsychologistsRepositoryInterface } from '../../../../psychologists/domain/contracts/database/repositories'
+import { createFakePsychologist } from '../../../../psychologists/domain/entities'
+import { createFakePsychologistAvailability } from '../../../../psychologists/domain/entities/psychologist-availability.entity.fake'
+import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
+import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
+import { createFakeUser } from '../../../../users/domain/entities/user.entity.fake'
+import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { ConsultationsRepositoryInterface } from '../../../domain/contracts/database/repositories/consultations-repository.interface'
+import { ScheduleConsultationUseCase } from '../../../domain/use-cases/schedule-consultation'
+import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
 import { ScheduleConsultationController } from './schedule-consultation.controller'
 
 describe('Controller - ScheduleConsultation', () => {

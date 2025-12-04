@@ -3,7 +3,11 @@ import { NotFoundError } from '@backend/shared/errors'
 import { FakeStorageProvider, StorageProviderInterface } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
-import { createFakePsychologist, PsychologistsRepositoryInterface } from '../../../domain'
+import { ConsultationsRepositoryInterface } from '../../../../consultations/domain/contracts/database/repositories'
+import { InMemoryConsultationsRepository } from '../../../../consultations/infra/database/in-memory'
+import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
+import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { PsychologistsRepositoryInterface, createFakePsychologist } from '../../../domain'
 import { ShowPsychologistUseCase } from '../../../domain/use-cases/show-psychologist'
 import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
 import { ShowPsychologistController } from './show-psychologist.controller'
@@ -11,14 +15,20 @@ import { ShowPsychologistController } from './show-psychologist.controller'
 let storageProvider: StorageProviderInterface
 let showPsychologistController: ShowPsychologistController
 let psychologistsRepository: PsychologistsRepositoryInterface
+let consultationsRepository: ConsultationsRepositoryInterface
+let usersRepository: UsersRepositoryInterface
 
 describe('Controller - ShowPsychologist', () => {
   beforeEach(() => {
     storageProvider = new FakeStorageProvider()
     psychologistsRepository = new InMemoryPsychologistsRepository()
+    consultationsRepository = new InMemoryConsultationsRepository()
+    usersRepository = new InMemoryUsersRepository()
 
     const showPsychologistUseCase = new ShowPsychologistUseCase(
       psychologistsRepository,
+      consultationsRepository,
+      usersRepository,
       storageProvider
     )
 

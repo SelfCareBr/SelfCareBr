@@ -1,5 +1,5 @@
-import { WeekDayTypes } from './week-day.vo'
 import { isWeekDayValid } from './week-day.validator'
+import { WeekDayTypes } from './week-day.vo'
 
 describe('Validator - WeekDay', () => {
   it('deve aceitar um dia da semana válido', () => {

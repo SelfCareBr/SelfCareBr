@@ -1,4 +1,8 @@
-import { makeScheduleConsultationController } from '@backend/modules'
+import {
+  makeCancelConsultationController,
+  makeCompleteConsultationController,
+  makeScheduleConsultationController,
+} from '@backend/modules'
 import { adaptExpressRoute, adaptMiddleware } from '@backend/shared/application'
 import {
   makeAuthenticatedRateLimiterMiddleware,
@@ -14,4 +18,18 @@ consultationsRoutes.post(
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
   adaptExpressRoute(makeScheduleConsultationController())
+)
+
+consultationsRoutes.patch(
+  '/:consultationId/cancel',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER, UserType.PSYCHOLOGIST])),
+  adaptExpressRoute(makeCancelConsultationController())
+)
+
+consultationsRoutes.patch(
+  '/:consultationId/complete',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptExpressRoute(makeCompleteConsultationController())
 )
