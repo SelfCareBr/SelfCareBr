@@ -1,0 +1,146 @@
+import {
+  ConsultationAlreadyBookedError,
+  ConsultationSlotUnavailableError,
+  NotFoundError,
+} from '@backend/shared/errors'
+import { Time, Uuid } from '@backend/shared/value-objects'
+
+import {
+  createFakePsychologist,
+  createFakePsychologistAvailability,
+} from '../../../../psychologists/domain/entities'
+import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
+import { createFakeUser } from '../../../../users/domain/entities'
+import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
+import { createFakeConsultation } from '../../entities'
+import { ScheduleConsultationUseCase } from './schedule-consultation.use-case'
+
+describe('UseCase - ScheduleConsultationUseCase', () => {
+  let consultationsRepository: InMemoryConsultationsRepository
+  let psychologistsRepository: InMemoryPsychologistsRepository
+  let usersRepository: InMemoryUsersRepository
+  let scheduleConsultationUseCase: ScheduleConsultationUseCase
+
+  beforeEach(() => {
+    consultationsRepository = new InMemoryConsultationsRepository()
+    psychologistsRepository = new InMemoryPsychologistsRepository()
+    usersRepository = new InMemoryUsersRepository()
+    scheduleConsultationUseCase = new ScheduleConsultationUseCase(
+      consultationsRepository,
+      psychologistsRepository,
+      usersRepository
+    )
+  })
+
+  test('deve agendar consulta com sucesso', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      availabilities: [
+        createFakePsychologistAvailability({
+          weekDay: 'monday',
+          timeSlots: ['09:00'],
+        }),
+      ],
+    })
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+
+    const date = new Date('2025-02-03T00:00:00Z') // monday
+    const timeSlot = Time.create('09:00').value as Time
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date,
+      timeSlot,
+    })
+
+    expect(result.isRight()).toBeTruthy()
+    const success = result.value as { consultation: any }
+    expect(success.consultation.userId).toEqual(user.id.value)
+    expect(success.consultation.psychologistId).toEqual(psychologist.id.value)
+  })
+
+  test('deve retornar erro se usuário não existir', async () => {
+    const psychologist = createFakePsychologist()
+    await psychologistsRepository.save(psychologist)
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: Uuid.create('00000000-0000-0000-0000-000000000999').value as Uuid,
+      psychologistId: psychologist.id,
+      date: new Date('2025-02-03T00:00:00Z'),
+      timeSlot: Time.create('09:00').value as Time,
+    })
+
+    expect(result.isLeft()).toBeTruthy()
+    expect(result.value).toBeInstanceOf(NotFoundError)
+    expect(result.value).toBeInstanceOf(NotFoundError)
+  })
+
+  test('deve retornar erro se psicólogo não existir', async () => {
+    const user = createFakeUser()
+    await usersRepository.save(user)
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: Uuid.create('00000000-0000-0000-0000-000000000998').value as Uuid,
+      date: new Date('2025-02-03T00:00:00Z'),
+      timeSlot: Time.create('09:00').value as Time,
+    })
+
+    expect(result.isLeft()).toBeTruthy()
+    expect(result.value).toBeInstanceOf(NotFoundError)
+    expect(result.value).toBeInstanceOf(NotFoundError)
+  })
+
+  test('deve retornar erro se horário não estiver na disponibilidade', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      availabilities: [
+        createFakePsychologistAvailability({ weekDay: 'tuesday', timeSlots: ['10:00'] }),
+      ],
+    })
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date: new Date('2025-02-03T00:00:00Z'), // monday
+      timeSlot: Time.create('09:00').value as Time,
+    })
+
+    expect(result.isLeft()).toBeTruthy()
+    expect(result.value).toBeInstanceOf(ConsultationSlotUnavailableError)
+  })
+
+  test('deve retornar erro se horário já estiver agendado', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      availabilities: [
+        createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
+      ],
+    })
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+
+    const scheduledAt = new Date('2025-02-03T09:00:00Z')
+    const existingConsultation = createFakeConsultation({
+      userId: user.id.value,
+      psychologistId: psychologist.id.value,
+      scheduledAt,
+    })
+    await consultationsRepository.save(existingConsultation)
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date: new Date('2025-02-03T00:00:00Z'),
+      timeSlot: Time.create('09:00').value as Time,
+    })
+
+    expect(result.isLeft()).toBeTruthy()
+    expect(result.value).toBeInstanceOf(ConsultationAlreadyBookedError)
+  })
+})

@@ -3,6 +3,9 @@ import { NotFoundError } from '@backend/shared/errors'
 import { FakeStorageProvider, StorageProviderInterface } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
+import { ConsultationsRepositoryInterface } from '../../../../consultations/domain/contracts/database/repositories'
+import { InMemoryConsultationsRepository } from '../../../../consultations/infra/database/in-memory'
+import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
 import { createFakeUser } from '../../../domain'
 import { UsersRepositoryInterface } from '../../../domain/contracts'
 import { ShowUserUseCase } from '../../../domain/use-cases/show-user'
@@ -12,13 +15,22 @@ import { ShowUserController } from './show-user.controller'
 let storageProvider: StorageProviderInterface
 let showUserController: ShowUserController
 let usersRepository: UsersRepositoryInterface
+let consultationsRepository: ConsultationsRepositoryInterface
+let psychologistsRepository: InMemoryPsychologistsRepository
 
 describe('Controller - ShowUser', () => {
   beforeEach(() => {
     storageProvider = new FakeStorageProvider()
     usersRepository = new InMemoryUsersRepository()
+    consultationsRepository = new InMemoryConsultationsRepository()
+    psychologistsRepository = new InMemoryPsychologistsRepository()
 
-    const showUserUseCase = new ShowUserUseCase(usersRepository, storageProvider)
+    const showUserUseCase = new ShowUserUseCase(
+      usersRepository,
+      consultationsRepository,
+      psychologistsRepository,
+      storageProvider
+    )
 
     showUserController = new ShowUserController(showUserUseCase)
   })

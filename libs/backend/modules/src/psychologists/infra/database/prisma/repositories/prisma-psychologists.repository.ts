@@ -1,4 +1,5 @@
-import { prisma, PrismaClientManager, TransactionScope } from '@backend/shared/database'
+import { PrismaClientManager, TransactionScope } from '@backend/shared/database'
+import { checkDatabaseSync } from '@backend/shared/helpers'
 import { ActivatedStatusFilterTypes } from '@backend/shared/value-objects'
 import { Prisma } from '@prisma/client'
 
@@ -19,20 +20,82 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
   async save(psychologistEntity: Psychologist): Promise<void> {
     const psychologistModel = PsychologistMapper.toModel(psychologistEntity)
+    const availabilityData = psychologistEntity.props.availabilities.map((availability) => ({
+      psychologistId: psychologistModel.id,
+      weekDay: availability.weekDay,
+      timeSlots: availability.timeSlots,
+    }))
+    const availabilityDataForSync = availabilityData.map((item) => ({
+      ...item,
+      id: item.weekDay,
+    }))
 
     await this.transactionScope.run(async () => {
       const prisma = this.clientManager.getClient()
 
       await prisma.psychologistModel.upsert({
-        create: psychologistModel,
-        update: psychologistModel,
+        create: {
+          ...psychologistModel,
+          availabilities: undefined,
+        },
+        update: {
+          ...psychologistModel,
+          availabilities: undefined,
+        },
         where: { id: psychologistModel.id },
       })
+
+      const psychologistAvailabilitiesInDb = await prisma.psychologistAvailabilityModel.findMany({
+        where: { psychologistId: psychologistModel.id },
+      })
+
+      const {
+        toCreate: psychologistAvailabilitiesToCreate,
+        toUpdate: psychologistAvailabilitiesToUpdate,
+        toDelete: psychologistAvailabilitiesToDelete,
+      } = checkDatabaseSync({
+        newData: availabilityDataForSync,
+        databaseData: psychologistAvailabilitiesInDb.map((item) => ({ ...item, id: item.weekDay })),
+      })
+
+      const weekDaysToDelete = psychologistAvailabilitiesToDelete.map(
+        (category) => category.weekDay
+      )
+      if (weekDaysToDelete.length) {
+        await prisma.psychologistAvailabilityModel.deleteMany({
+          where: {
+            psychologistId: psychologistModel.id,
+            weekDay: { in: weekDaysToDelete },
+          },
+        })
+      }
+
+      await Promise.all([
+        prisma.psychologistAvailabilityModel.createMany({
+          data: psychologistAvailabilitiesToCreate.map(({ weekDay, timeSlots }) => ({
+            psychologistId: psychologistModel.id,
+            weekDay,
+            timeSlots,
+          })),
+        }),
+        ...psychologistAvailabilitiesToUpdate.map(({ weekDay, timeSlots }) =>
+          prisma.psychologistAvailabilityModel.update({
+            data: { timeSlots },
+            where: {
+              psychologistId_weekDay: {
+                psychologistId: psychologistModel.id,
+                weekDay,
+              },
+            },
+          })
+        ),
+      ])
     })
   }
 
   async findFirst(input: FindFirstInput): Promise<Psychologist | null> {
     const deletedAtFilter = this.buildActivatedStatusFilter(input.activatedStatusFilter.value)
+    const prisma = this.clientManager.getClient()
 
     const orConditions: Prisma.PsychologistModelWhereInput[] = []
 
@@ -59,6 +122,7 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
     const psychologist = await prisma.psychologistModel.findFirst({
       where: whereClause,
+      include: { availabilities: true },
     })
 
     if (!psychologist) return null
@@ -68,6 +132,7 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
   async isExists(input: FindUniqueInput): Promise<boolean> {
     const deletedAtFilter = this.buildActivatedStatusFilter(input.activatedStatusFilter.value)
+    const prisma = this.clientManager.getClient()
 
     const orConditions: Prisma.PsychologistModelWhereInput[] = []
 
@@ -104,6 +169,7 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
   async findMany(input: FindManyInput): Promise<Psychologist[]> {
     const deletedAtFilter = this.buildActivatedStatusFilter(input.activatedStatusFilter.value)
+    const prisma = this.clientManager.getClient()
 
     const psychologistsModel = await prisma.psychologistModel.findMany({
       orderBy: { name: 'asc' },
@@ -114,6 +180,7 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
         deletedAt: deletedAtFilter,
       },
+      include: { availabilities: true },
     })
 
     const psychologistEntities = psychologistsModel.map((item) => PsychologistMapper.toDomain(item))

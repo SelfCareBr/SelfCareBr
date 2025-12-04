@@ -14,14 +14,17 @@ const pool = new pg.Pool({
 })
 
 const isJest = Boolean(process.env.JEST_WORKER_ID)
+const useRealPrismaClient = process.env.USE_REAL_PRISMA_CLIENT === 'true'
 
 // In tests we stub PrismaClient because @prisma/client isn't generated in CI unit runs
-const prisma =
-  appConfig.node.env === appConfigTypes.node.TEST || isJest
-    ? ({} as unknown as PrismaClient)
-    : new PrismaClient({ adapter: new PrismaPg(pool) })
+const shouldUseStub =
+  !useRealPrismaClient && (appConfig.node.env === appConfigTypes.node.TEST || isJest)
 
-if (appConfig.node.env !== appConfigTypes.node.TEST && !isJest) {
+const prisma = shouldUseStub
+  ? ({} as unknown as PrismaClient)
+  : new PrismaClient({ adapter: new PrismaPg(pool) })
+
+if (!shouldUseStub && appConfig.node.env !== appConfigTypes.node.TEST && !isJest) {
   prisma.$queryRaw`SELECT 1`
     .then(() => {
       console.log('[PRISMA] Connected')

@@ -15,6 +15,11 @@ import {
   Jwt,
 } from '@backend/shared/value-objects'
 
+import {
+  PsychologistAvailability,
+  PsychologistAvailabilityPresentation,
+} from './psychologist-availability.entity'
+
 export type PsychologistProps = {
   name: PersonName
   email: Email | null
@@ -25,6 +30,7 @@ export type PsychologistProps = {
   bio: Description | null
   specialties: Specialty[]
   pricePerSession: Currency
+  availabilities: PsychologistAvailability[]
   deletedAt: DeletedAt | null
   refreshToken: Jwt | null
 }
@@ -40,6 +46,7 @@ export type PsychologistPresentation = {
   bio: string | null
   specialties: string[]
   pricePerSession: number
+  availabilities: PsychologistAvailabilityPresentation[]
   createdAt: string
   updatedAt: string
   deletedAt: string | null
@@ -91,6 +98,10 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     return this.props.pricePerSession.value
   }
 
+  get availabilities() {
+    return this.props.availabilities.map((availability) => availability.toPresentation())
+  }
+
   get deletedAt() {
     return this.props.deletedAt
   }
@@ -111,6 +122,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
       bio: this.bio,
       specialties: this.specialties,
       pricePerSession: this.pricePerSession,
+      availabilities: this.availabilities,
       refreshToken: this.refreshToken,
       createdAt: this.createdAt.value.toISOString(),
       updatedAt: this.updatedAt.value.toISOString(),
@@ -158,6 +170,11 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     this.updated()
   }
 
+  updateAvailabilities(newAvailabilities: PsychologistAvailability[]): void {
+    this.props.availabilities = newAvailabilities
+    this.updated()
+  }
+
   updatePassword(newPassword: Password) {
     this.props.password = newPassword
     this.updated()
@@ -190,6 +207,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
         bio: props.bio,
         specialties: props.specialties,
         pricePerSession: props.pricePerSession,
+        availabilities: props.availabilities,
         deletedAt: props.deletedAt,
         refreshToken: props.refreshToken,
       },

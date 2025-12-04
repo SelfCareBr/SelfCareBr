@@ -14,12 +14,24 @@ import {
   Currency,
   Jwt,
 } from '@backend/shared/value-objects'
-import { PsychologistModel } from '@prisma/client'
+import { PsychologistAvailabilityModel, PsychologistModel } from '@prisma/client'
 
 import { Psychologist as PsychologistEntity } from '../../../../domain/entities'
+import { PsychologistAvailabilityMapper } from './psychologist-availability.mapper'
+
+export type PsychologistWithAvailabilitiesModel = PsychologistModel & {
+  availabilities: PsychologistAvailabilityModel[]
+}
 
 export class PsychologistMapper {
-  static toModel(entity: PsychologistEntity): PsychologistModel {
+  static toModel(entity: PsychologistEntity): PsychologistWithAvailabilitiesModel {
+    const availabilities = entity.props.availabilities.map((availability) =>
+      PsychologistAvailabilityMapper.toModel({
+        psychologistAvailabilityEntity: availability,
+        psychologistId: entity.id,
+      })
+    )
+
     return {
       id: entity.id.value,
       name: entity.name,
@@ -35,10 +47,11 @@ export class PsychologistMapper {
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
       deletedAt: entity.deletedAt?.value ?? null,
+      availabilities,
     }
   }
 
-  static toDomain(model: PsychologistModel): PsychologistEntity {
+  static toDomain(model: PsychologistWithAvailabilitiesModel): PsychologistEntity {
     const {
       id,
       name,
@@ -54,6 +67,7 @@ export class PsychologistMapper {
       updatedAt,
       deletedAt,
       refreshToken,
+      availabilities,
     } = model
 
     const idProps = Uuid.create(id).value as Uuid
@@ -81,6 +95,10 @@ export class PsychologistMapper {
     let refreshTokenProps = null
     if (refreshToken) refreshTokenProps = Jwt.create(refreshToken).value as Jwt
 
+    const availabilitiesProps = availabilities.map((availability) =>
+      PsychologistAvailabilityMapper.toDomain(availability)
+    )
+
     return PsychologistEntity.create({
       props: {
         name: nameProps,
@@ -92,6 +110,7 @@ export class PsychologistMapper {
         bio: bioProps,
         specialties: specialtiesProps,
         pricePerSession: priceProps,
+        availabilities: availabilitiesProps,
         deletedAt: deletedAtProps,
         refreshToken: refreshTokenProps,
       },

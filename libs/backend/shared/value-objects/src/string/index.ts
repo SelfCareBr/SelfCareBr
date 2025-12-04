@@ -30,3 +30,6 @@ export * from './link'
 // removed unused value-objects: stripe*, google*, apple*
 export * from './crp'
 export * from './specialty'
+export * from './week-day'
+export * from './time'
+export * from './consultation-status'

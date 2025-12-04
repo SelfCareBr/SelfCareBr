@@ -7,6 +7,8 @@ import {
   Uuid,
 } from '@backend/shared/value-objects'
 
+import { ConsultationsRepositoryInterface } from '../../../../consultations/domain/contracts/database/repositories'
+import { PsychologistsRepositoryInterface } from '../../../../psychologists/domain/contracts/database/repositories'
 import { UsersRepositoryInterface } from '../../contracts/database/repositories'
 import { User } from '../../entities'
 
@@ -24,6 +26,16 @@ type ShowUser = {
     id: string
     name: string
   } | null
+  consultations: {
+    id: string
+    psychologist: {
+      id: string
+      name: string
+      avatar: string | null
+    }
+    scheduledAt: string
+    status: string
+  }[]
 }
 
 export namespace ShowUserUseCaseOutput {
@@ -34,6 +46,8 @@ export namespace ShowUserUseCaseOutput {
 export class ShowUserUseCase {
   constructor(
     private usersRepository: UsersRepositoryInterface,
+    private consultationsRepository: ConsultationsRepositoryInterface,
+    private psychologistsRepository: PsychologistsRepositoryInterface,
     private storageProvider: StorageProviderInterface
   ) {}
 
@@ -70,6 +84,8 @@ export class ShowUserUseCase {
       updatedAt: user.updatedAt,
     })
 
+    const consultations = await this.consultationsRepository.findManyByUser(input.id)
+
     let avatarSignedUrl = null
     if (userWithActivatedSubEntities.props.avatar) {
       const avatarFolder = userWithActivatedSubEntities.avatarFolder
@@ -86,6 +102,34 @@ export class ShowUserUseCase {
       phone: userWithActivatedSubEntities.phone,
       createdAt: userWithActivatedSubEntities.createdAt.value.toISOString(),
       createdByUser,
+      consultations: await Promise.all(
+        consultations.map(async (consultation) => {
+          const psychologist = await this.psychologistsRepository.findFirst({
+            filter: { id: Uuid.create(consultation.psychologistId).value as Uuid },
+            activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
+              .value as ActivatedStatusFilter,
+          })
+
+          let psychologistAvatar: string | null = null
+          if (psychologist?.props.avatar) {
+            psychologistAvatar = await this.storageProvider.read(
+              psychologist.props.avatar,
+              psychologist.avatarFolder
+            )
+          }
+
+          return {
+            id: consultation.id.value,
+            psychologist: {
+              id: consultation.psychologistId,
+              name: psychologist?.name ?? '',
+              avatar: psychologistAvatar,
+            },
+            scheduledAt: consultation.scheduledAt.toISOString(),
+            status: consultation.status,
+          }
+        })
+      ),
     }
 
     return right(showUser)
