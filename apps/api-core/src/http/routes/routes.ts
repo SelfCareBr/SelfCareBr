@@ -2,6 +2,7 @@ import { appConfig } from '@backend/shared/config'
 import { Express, Router } from 'express'
 
 import { psychologistsRoutes } from './psychologists.routes'
+import { consultationsRoutes } from './consultations.routes'
 import { usersRoutes } from './users.routes'
 
 export default (app: Express): void => {
@@ -10,4 +11,5 @@ export default (app: Express): void => {
 
   router.use('/users', usersRoutes)
   router.use('/psychologists', psychologistsRoutes)
+  router.use('/consultations', consultationsRoutes)
 }
