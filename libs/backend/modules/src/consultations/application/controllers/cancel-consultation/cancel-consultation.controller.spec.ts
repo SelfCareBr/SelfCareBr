@@ -1,8 +1,8 @@
 import { ConsultationActionNotAllowedError, NotFoundError } from '@backend/shared/errors'
 import { Uuid, ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
-import { ConsultationsRepositoryInterface } from '../../../domain/contracts/database/repositories/consultations-repository.interface'
-import { createFakeConsultation } from '../../../domain/entities/consultation.entity.fake'
+import { ConsultationsRepositoryInterface } from '../../../domain/contracts/database/repositories'
+import { createFakeConsultation } from '../../../domain/entities'
 import { CancelConsultationUseCase } from '../../../domain/use-cases/cancel-consultation'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
 import { CancelConsultationController } from './cancel-consultation.controller'

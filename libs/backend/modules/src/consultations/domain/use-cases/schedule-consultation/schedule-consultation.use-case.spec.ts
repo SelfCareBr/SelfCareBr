@@ -10,7 +10,7 @@ import {
   createFakePsychologistAvailability,
 } from '../../../../psychologists/domain/entities'
 import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
-import { createFakeUser } from '../../../../users/domain/entities/user.entity.fake'
+import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
 import { createFakeConsultation } from '../../entities'

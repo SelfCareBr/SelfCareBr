@@ -4,8 +4,8 @@ import {
   ConsultationsRepositoryInterface,
   FindBySlotInput,
   FindByUserSlotInput,
-} from '../../../domain/contracts/database/repositories/consultations-repository.interface'
-import { Consultation } from '../../../domain/entities/consultation.entity'
+} from '../../../domain/contracts/database/repositories'
+import { Consultation } from '../../../domain/entities'
 
 export class InMemoryConsultationsRepository implements ConsultationsRepositoryInterface {
   private items: Consultation[] = []

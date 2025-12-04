@@ -7,7 +7,7 @@ import {
 } from '@backend/shared/database'
 
 import { CompleteConsultationUseCase } from '../../domain/use-cases/complete-consultation'
-import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories/prisma-consultations.repository'
+import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories'
 import { CompleteConsultationController } from '../controllers/complete-consultation'
 
 export function makeCompleteConsultationController(): Controller {

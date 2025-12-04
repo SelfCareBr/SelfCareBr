@@ -9,7 +9,7 @@ import {
 import { PrismaPsychologistsRepository } from '../../../psychologists/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
 import { ScheduleConsultationUseCase } from '../../domain/use-cases/schedule-consultation'
-import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories/prisma-consultations.repository'
+import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories'
 import { ScheduleConsultationController } from '../controllers/schedule-consultation'
 
 export function makeScheduleConsultationController(): Controller {

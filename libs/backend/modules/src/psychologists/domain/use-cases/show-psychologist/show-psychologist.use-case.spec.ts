@@ -2,10 +2,10 @@ import { FakeStorageProvider, StorageProviderInterface } from '@backend/shared/p
 import { ImageName } from '@backend/shared/value-objects'
 
 import { ConsultationsRepositoryInterface } from '../../../../consultations/domain/contracts/database/repositories'
-import { createFakeConsultation } from '../../../../consultations/domain/entities/consultation.entity.fake'
+import { createFakeConsultation } from '../../../../consultations/domain/entities'
 import { InMemoryConsultationsRepository } from '../../../../consultations/infra/database/in-memory'
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
-import { createFakeUser } from '../../../../users/domain/entities/user.entity.fake'
+import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
 import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
 import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'

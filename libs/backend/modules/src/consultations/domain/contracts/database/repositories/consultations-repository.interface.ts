@@ -1,6 +1,6 @@
 import { Uuid } from '@backend/shared/value-objects'
 
-import { Consultation } from '../../../entities/consultation.entity'
+import { Consultation } from '../../../entities'
 
 export type FindBySlotInput = {
   psychologistId: Uuid

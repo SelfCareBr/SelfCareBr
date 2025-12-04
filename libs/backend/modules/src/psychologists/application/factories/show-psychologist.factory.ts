@@ -7,7 +7,7 @@ import {
 } from '@backend/shared/database'
 import { makeStorageProvider } from '@backend/shared/providers'
 
-import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories/prisma-consultations.repository'
+import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
 import { ShowPsychologistUseCase } from '../../domain'
 import { PrismaPsychologistsRepository } from '../../infra/database/prisma/repositories'

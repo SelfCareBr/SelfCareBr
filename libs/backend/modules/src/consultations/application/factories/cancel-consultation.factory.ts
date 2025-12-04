@@ -7,7 +7,7 @@ import {
 } from '@backend/shared/database'
 
 import { CancelConsultationUseCase } from '../../domain/use-cases/cancel-consultation'
-import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories/prisma-consultations.repository'
+import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories'
 import { CancelConsultationController } from '../controllers/cancel-consultation'
 
 export function makeCancelConsultationController(): Controller {
