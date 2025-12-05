@@ -1,6 +1,7 @@
 import {
   Currency,
   CreatedAt,
+  Description,
   UpdatedAt,
   Uuid,
   WalletTransactionStatus,
@@ -36,6 +37,10 @@ export class WalletTransactionMapper {
     const destinationWalletId = model.destinationWalletId
       ? (Uuid.create(model.destinationWalletId).value as Uuid)
       : null
+    const referenceId = model.referenceId ? (Uuid.create(model.referenceId).value as Uuid) : null
+    const errorMessage = model.errorMessage
+      ? (Description.create(model.errorMessage).value as Description)
+      : null
     const createdAt = CreatedAt.create(model.createdAt).value as CreatedAt
     const updatedAt = UpdatedAt.create(model.updatedAt).value as UpdatedAt
     const id = Uuid.create(model.id).value as Uuid
@@ -47,8 +52,8 @@ export class WalletTransactionMapper {
         amount,
         sourceWalletId,
         destinationWalletId,
-        referenceId: model.referenceId,
-        errorMessage: model.errorMessage,
+        referenceId,
+        errorMessage,
       },
       id,
       createdAt,

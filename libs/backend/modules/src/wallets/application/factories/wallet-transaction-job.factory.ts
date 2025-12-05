@@ -7,6 +7,7 @@ import {
 
 import { PrismaWalletTransactionsRepository, PrismaWalletsRepository } from '../../infra/database'
 import { WalletTransactionJob } from '../jobs/wallet-transaction.job'
+import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 
 export function makeWalletTransactionJob() {
   const contextProvider = makeContextProvider()
@@ -18,10 +19,12 @@ export function makeWalletTransactionJob() {
     transactionScope
   )
   const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
+  const consultationsRepository = new PrismaConsultationsRepository(clientManager, transactionScope)
 
   return WalletTransactionJob.create({
     walletTransactionsRepository,
     walletsRepository,
     transactionScope,
+    consultationsRepository,
   })
 }

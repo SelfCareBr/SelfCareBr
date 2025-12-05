@@ -25,6 +25,7 @@ describe('WalletTransaction Entity', () => {
     const amount = Currency.create(1500).value as Currency
     const sourceWalletId = Uuid.create('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb').value as Uuid
     const destinationWalletId = Uuid.create('cccccccc-cccc-cccc-cccc-cccccccccccc').value as Uuid
+    const referenceId = Uuid.create('11111111-1111-1111-1111-111111111111').value as Uuid
 
     const walletTransaction = WalletTransaction.create({
       props: {
@@ -33,7 +34,7 @@ describe('WalletTransaction Entity', () => {
         amount,
         sourceWalletId,
         destinationWalletId,
-        referenceId: 'ref-1',
+        referenceId,
         errorMessage: null,
       },
       id: null,
@@ -49,7 +50,7 @@ describe('WalletTransaction Entity', () => {
     expect(walletTransaction.status).toEqual(status.value)
     expect(walletTransaction.sourceWalletId).toEqual(sourceWalletId.value)
     expect(walletTransaction.destinationWalletId).toEqual(destinationWalletId.value)
-    expect(walletTransaction.referenceId).toEqual('ref-1')
+    expect(walletTransaction.referenceId).toEqual(referenceId.value)
   })
 
   test('should hydrate wallet transaction with provided ids and dates', () => {
@@ -110,7 +111,7 @@ describe('WalletTransaction Entity', () => {
 
   test('should transform to presentation', () => {
     const transaction = createFakeWalletTransaction({
-      referenceId: 'consultation-1',
+      referenceId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       sourceWalletId: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
       destinationWalletId: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
       amount: 500,
@@ -127,7 +128,7 @@ describe('WalletTransaction Entity', () => {
       amount: 500,
       sourceWalletId: transaction.sourceWalletId,
       destinationWalletId: transaction.destinationWalletId,
-      referenceId: 'consultation-1',
+      referenceId: transaction.referenceId,
       errorMessage: null,
     })
   })

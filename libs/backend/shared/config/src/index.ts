@@ -11,6 +11,7 @@ import { rateLimiterConfig } from './rate-limiter.config'
 import { smsConfig, SmsTypes } from './sms.config'
 import { storageConfig, StorageTypes } from './storage.config'
 import { templateConfig } from './template.config'
+import { walletConfig } from './wallet.config'
 
 export const appConfig = {
   node: nodeConfig,
@@ -24,6 +25,7 @@ export const appConfig = {
   mail: mailConfig,
   sms: smsConfig,
   template: templateConfig,
+  wallet: walletConfig,
 }
 
 export const appConfigTypes = {

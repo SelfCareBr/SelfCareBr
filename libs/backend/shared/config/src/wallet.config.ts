@@ -1,0 +1,5 @@
+const DEFAULT_SELF_CARE_WALLET_ID = '11111111-1111-1111-1111-111111111111'
+
+export const walletConfig = {
+  selfCareWalletId: process.env.SELF_CARE_WALLET_ID ?? DEFAULT_SELF_CARE_WALLET_ID,
+}

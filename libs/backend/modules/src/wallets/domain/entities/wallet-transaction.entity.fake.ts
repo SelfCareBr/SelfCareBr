@@ -1,6 +1,7 @@
 import {
   Currency,
   CreatedAt,
+  Description,
   Uuid,
   UpdatedAt,
   WalletTransactionStatus,
@@ -59,8 +60,8 @@ export function createFakeWalletTransaction(
       amount: amountProps,
       sourceWalletId: sourceWalletIdProps,
       destinationWalletId: destinationWalletIdProps,
-      referenceId,
-      errorMessage,
+      referenceId: referenceId ? (Uuid.create(referenceId).value as Uuid) : null,
+      errorMessage: errorMessage ? (Description.create(errorMessage).value as Description) : null,
     },
     id: idProps,
     createdAt: createdAtProps,

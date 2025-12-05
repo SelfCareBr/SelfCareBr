@@ -5,6 +5,8 @@ import {
   createAuthenticatedFakeUser,
   createFakePsychologistAvailability,
   PrismaWalletsRepository,
+  PrismaConsultationsRepository,
+  createFakeWallet,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -15,6 +17,7 @@ import {
   makeContextProvider,
   prisma,
 } from '@backend/shared/database'
+import { ConsultationStatus, ConsultationStatusTypes, Uuid } from '@backend/shared/value-objects'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
@@ -29,6 +32,7 @@ describe('Controller - CompleteConsultation', () => {
   let transactionScope: TransactionScope
   let usersRepository: PrismaUsersRepository
   let psychologistsRepository: PrismaPsychologistsRepository
+  let consultationsRepository: PrismaConsultationsRepository
   let walletsRepository: PrismaWalletsRepository
   let userAccessToken: string
   let psychologistAccessToken: string
@@ -41,7 +45,9 @@ describe('Controller - CompleteConsultation', () => {
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    consultationsRepository = new PrismaConsultationsRepository(clientManager, transactionScope)
     walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
+    await walletsRepository.save(createFakeWallet({ id: appConfig.wallet.selfCareWalletId }))
 
     const { user, accessToken: userToken } = createAuthenticatedFakeUser()
     await saveUserWithWallet({
@@ -76,6 +82,7 @@ describe('Controller - CompleteConsultation', () => {
       })
 
     const consultationId = scheduleResponse.body.success.consultation.id
+    await markConsultationAsScheduled(consultationId)
 
     const response = await request(app)
       .patch(`${appConfig.api.baseUrl}/consultations/${consultationId}/complete`)
@@ -97,6 +104,7 @@ describe('Controller - CompleteConsultation', () => {
       })
 
     const consultationId = scheduleResponse.body.success.consultation.id
+    await markConsultationAsScheduled(consultationId)
 
     const { accessToken: otherUserToken } = createAuthenticatedFakeUser()
 
@@ -108,4 +116,15 @@ describe('Controller - CompleteConsultation', () => {
     expect(response.statusCode).toBe(400)
     expect(response.body.error.name).toBe('ConsultationActionNotAllowedError')
   })
+
+  async function markConsultationAsScheduled(consultationId: string) {
+    const consultation = await consultationsRepository.findById(
+      Uuid.create(consultationId).value as Uuid
+    )
+    if (!consultation) return
+    consultation.updateStatus(
+      ConsultationStatus.create(ConsultationStatusTypes.SCHEDULED).value as ConsultationStatus
+    )
+    await consultationsRepository.save(consultation)
+  }
 })

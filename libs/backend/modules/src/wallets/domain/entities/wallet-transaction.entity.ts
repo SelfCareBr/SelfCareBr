@@ -1,6 +1,7 @@
 import { AggregateRoot, EntityConstructor } from '@backend/shared/entity'
 import {
   Currency,
+  Description,
   Uuid,
   WalletTransactionStatus,
   WalletTransactionStatusTypes,
@@ -14,8 +15,8 @@ export type WalletTransactionProps = {
   amount: Currency
   sourceWalletId: Uuid | null
   destinationWalletId: Uuid | null
-  referenceId: string | null
-  errorMessage: string | null
+  referenceId: Uuid | null
+  errorMessage: Description | null
 }
 
 export type WalletTransactionPresentation = {
@@ -62,11 +63,11 @@ export class WalletTransaction extends AggregateRoot<WalletTransactionProps> {
   }
 
   get referenceId() {
-    return this.props.referenceId
+    return this.props.referenceId?.value ?? null
   }
 
   get errorMessage() {
-    return this.props.errorMessage
+    return this.props.errorMessage?.value ?? null
   }
 
   markCompleted() {
@@ -78,7 +79,7 @@ export class WalletTransaction extends AggregateRoot<WalletTransactionProps> {
   markFailed(reason: string) {
     this.props.status = WalletTransactionStatus.create(WalletTransactionStatusTypes.FAILED)
       .value as WalletTransactionStatus
-    this.props.errorMessage = reason
+    this.props.errorMessage = Description.create(reason).value as Description
     this.updated()
   }
 

@@ -12,23 +12,35 @@ import { InMemoryUsersRepository } from '../../../../users/infra/database/in-mem
 import { ConsultationsRepositoryInterface } from '../../../domain/contracts/database/repositories'
 import { ScheduleConsultationUseCase } from '../../../domain/use-cases/schedule-consultation'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
+import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
+import { FakeQueueProvider } from '@backend/shared/providers'
 import { ScheduleConsultationController } from './schedule-consultation.controller'
 
 describe('Controller - ScheduleConsultation', () => {
   let consultationsRepository: ConsultationsRepositoryInterface
   let psychologistsRepository: PsychologistsRepositoryInterface
   let usersRepository: UsersRepositoryInterface
+  let walletTransactionsRepository: InMemoryWalletTransactionsRepository
+  let walletsRepository: InMemoryWalletsRepository
+  let queueProvider: FakeQueueProvider
   let controller: ScheduleConsultationController
 
-  beforeEach(() => {
+  beforeEach(async () => {
     consultationsRepository = new InMemoryConsultationsRepository()
     psychologistsRepository = new InMemoryPsychologistsRepository()
     usersRepository = new InMemoryUsersRepository()
+    walletTransactionsRepository = new InMemoryWalletTransactionsRepository()
+    walletsRepository = new InMemoryWalletsRepository()
+    queueProvider = new FakeQueueProvider()
 
     const useCase = new ScheduleConsultationUseCase(
       consultationsRepository,
       psychologistsRepository,
-      usersRepository
+      usersRepository,
+      walletTransactionsRepository,
+      walletsRepository,
+      queueProvider
     )
 
     controller = new ScheduleConsultationController(useCase)

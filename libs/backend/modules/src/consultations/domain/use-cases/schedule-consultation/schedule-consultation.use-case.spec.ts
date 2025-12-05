@@ -3,7 +3,8 @@ import {
   ConsultationSlotUnavailableError,
   NotFoundError,
 } from '@backend/shared/errors'
-import { Time, Uuid } from '@backend/shared/value-objects'
+import { FakeQueueProvider } from '@backend/shared/providers'
+import { ConsultationStatusTypes, Time, Uuid } from '@backend/shared/value-objects'
 
 import {
   createFakePsychologist,
@@ -12,6 +13,8 @@ import {
 import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
 import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
+import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
 import { createFakeConsultation } from '../../entities'
 import { ScheduleConsultationUseCase } from './schedule-consultation.use-case'
@@ -20,16 +23,25 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
   let consultationsRepository: InMemoryConsultationsRepository
   let psychologistsRepository: InMemoryPsychologistsRepository
   let usersRepository: InMemoryUsersRepository
+  let walletTransactionsRepository: InMemoryWalletTransactionsRepository
+  let walletsRepository: InMemoryWalletsRepository
+  let queueProvider: FakeQueueProvider
   let scheduleConsultationUseCase: ScheduleConsultationUseCase
 
-  beforeEach(() => {
+  beforeEach(async () => {
     consultationsRepository = new InMemoryConsultationsRepository()
     psychologistsRepository = new InMemoryPsychologistsRepository()
     usersRepository = new InMemoryUsersRepository()
+    walletTransactionsRepository = new InMemoryWalletTransactionsRepository()
+    walletsRepository = new InMemoryWalletsRepository()
+    queueProvider = new FakeQueueProvider()
     scheduleConsultationUseCase = new ScheduleConsultationUseCase(
       consultationsRepository,
       psychologistsRepository,
-      usersRepository
+      usersRepository,
+      walletTransactionsRepository,
+      walletsRepository,
+      queueProvider
     )
   })
 
@@ -60,6 +72,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
     const success = result.value as { consultation: any }
     expect(success.consultation.userId).toEqual(user.id.value)
     expect(success.consultation.psychologistId).toEqual(psychologist.id.value)
+    expect(success.consultation.status).toEqual(ConsultationStatusTypes.AWAITING_PAYMENT)
   })
 
   test('deve retornar erro se usuário não existir', async () => {

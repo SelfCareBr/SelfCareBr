@@ -5,8 +5,15 @@ import {
   ListOfEntities,
   NotFoundError,
 } from '@backend/shared/errors'
-import { Currency, Uuid, WalletTransactionTypeTypes } from '@backend/shared/value-objects'
+import {
+  ConsultationStatus,
+  ConsultationStatusTypes,
+  Currency,
+  Uuid,
+  WalletTransactionTypeTypes,
+} from '@backend/shared/value-objects'
 
+import { ConsultationsRepositoryInterface } from '../../../consultations/domain/contracts/database/repositories'
 import {
   WalletTransactionsRepositoryInterface,
   WalletsRepositoryInterface,
@@ -17,18 +24,21 @@ export type WalletTransactionJobInput = {
   walletTransactionsRepository: WalletTransactionsRepositoryInterface
   walletsRepository: WalletsRepositoryInterface
   transactionScope: TransactionScope
+  consultationsRepository: ConsultationsRepositoryInterface
 }
 
 export class WalletTransactionJob extends Job {
   private walletTransactionsRepository: WalletTransactionsRepositoryInterface
   private walletsRepository: WalletsRepositoryInterface
   private transactionScope: TransactionScope
+  private consultationsRepository: ConsultationsRepositoryInterface
 
   private constructor(input: WalletTransactionJobInput) {
     super(JobQueue.WalletTransaction)
     this.walletTransactionsRepository = input.walletTransactionsRepository
     this.walletsRepository = input.walletsRepository
     this.transactionScope = input.transactionScope
+    this.consultationsRepository = input.consultationsRepository
   }
 
   static create(input: WalletTransactionJobInput) {
@@ -72,6 +82,7 @@ export class WalletTransactionJob extends Job {
     destinationWallet.updateBalance(this.buildNewBalance(destinationWallet, transaction.amount))
 
     await this.walletsRepository.save(destinationWallet)
+    await this.markConsultationAsScheduled(transaction)
   }
 
   private async handleWithdraw(transaction: WalletTransaction) {
@@ -110,5 +121,18 @@ export class WalletTransactionJob extends Job {
 
   private buildNewBalance(wallet: Wallet, delta: number) {
     return Currency.create(wallet.balance + delta).value as Currency
+  }
+
+  private async markConsultationAsScheduled(transaction: WalletTransaction) {
+    if (!transaction.referenceId) return
+
+    const consultationId = Uuid.create(transaction.referenceId).value as Uuid
+    const consultation = await this.consultationsRepository.findById(consultationId)
+    if (!consultation) return
+
+    consultation.updateStatus(
+      ConsultationStatus.create(ConsultationStatusTypes.SCHEDULED).value as ConsultationStatus
+    )
+    await this.consultationsRepository.save(consultation)
   }
 }

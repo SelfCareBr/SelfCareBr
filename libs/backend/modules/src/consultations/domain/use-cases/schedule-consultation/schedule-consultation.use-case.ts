@@ -1,4 +1,5 @@
-import { Either, left, right } from '@backend/shared/contracts'
+import { appConfig } from '@backend/shared/config'
+import { Either, JobQueue, QueueProviderInterface, left, right } from '@backend/shared/contracts'
 import {
   ConsultationAlreadyBookedError,
   ConsultationSlotUnavailableError,
@@ -10,13 +11,23 @@ import {
   ActivatedStatusFilterTypes,
   ConsultationStatus,
   ConsultationStatusTypes,
+  Currency,
   ScheduledAt,
   Time,
   Uuid,
+  WalletTransactionStatus,
+  WalletTransactionStatusTypes,
+  WalletTransactionType,
+  WalletTransactionTypeTypes,
 } from '@backend/shared/value-objects'
 
 import { PsychologistsRepositoryInterface } from '../../../../psychologists/domain/contracts/database/repositories'
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
+import {
+  WalletTransactionsRepositoryInterface,
+  WalletsRepositoryInterface,
+} from '../../../../wallets/domain/contracts/database/repositories'
+import { Wallet, WalletTransaction } from '../../../../wallets/domain/entities'
 import { ConsultationsRepositoryInterface } from '../../contracts/database/repositories'
 import { Consultation } from '../../entities'
 
@@ -46,8 +57,15 @@ export class ScheduleConsultationUseCase {
   constructor(
     private consultationsRepository: ConsultationsRepositoryInterface,
     private psychologistsRepository: PsychologistsRepositoryInterface,
-    private usersRepository: UsersRepositoryInterface
-  ) {}
+    private usersRepository: UsersRepositoryInterface,
+    private walletTransactionsRepository: WalletTransactionsRepositoryInterface,
+    private walletsRepository: WalletsRepositoryInterface,
+    private queueProvider: QueueProviderInterface
+  ) {
+    this.selfCareWalletId = Uuid.create(appConfig.wallet.selfCareWalletId).value as Uuid
+  }
+
+  private selfCareWalletId: Uuid
 
   async execute(
     input: Input
@@ -96,7 +114,7 @@ export class ScheduleConsultationUseCase {
         userId: input.userId,
         psychologistId: input.psychologistId,
         scheduledAt: ScheduledAt.create(scheduledAt).value as ScheduledAt,
-        status: ConsultationStatus.create(ConsultationStatusTypes.SCHEDULED)
+        status: ConsultationStatus.create(ConsultationStatusTypes.AWAITING_PAYMENT)
           .value as ConsultationStatus,
         deletedAt: null,
       },
@@ -106,6 +124,34 @@ export class ScheduleConsultationUseCase {
     })
 
     await this.consultationsRepository.save(consultation)
+
+    await this.ensureSelfCareWalletExists()
+
+    const transaction = WalletTransaction.create({
+      props: {
+        type: WalletTransactionType.create(WalletTransactionTypeTypes.DEPOSIT)
+          .value as WalletTransactionType,
+        status: WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING)
+          .value as WalletTransactionStatus,
+        amount: psychologist.props.pricePerSession,
+        sourceWalletId: null,
+        destinationWalletId: this.selfCareWalletId,
+        referenceId: consultation.id,
+        errorMessage: null,
+      },
+      id: null,
+      createdAt: null,
+      updatedAt: null,
+    })
+
+    await this.walletTransactionsRepository.save(transaction)
+    await this.queueProvider.addJob({
+      queue: JobQueue.WalletTransaction,
+      data: {
+        transactionId: transaction.id.value,
+      },
+      priority: 1,
+    })
 
     return right({
       consultation: {
@@ -133,5 +179,20 @@ export class ScheduleConsultationUseCase {
     const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
     return weekDays[date.getUTCDay()]
+  }
+
+  private async ensureSelfCareWalletExists() {
+    const wallet = await this.walletsRepository.findById(this.selfCareWalletId)
+    if (wallet) return wallet
+
+    const newWallet = Wallet.create({
+      props: { balance: Currency.create(0).value as Currency },
+      id: this.selfCareWalletId,
+      createdAt: null,
+      updatedAt: null,
+    })
+
+    await this.walletsRepository.save(newWallet)
+    return newWallet
   }
 }
