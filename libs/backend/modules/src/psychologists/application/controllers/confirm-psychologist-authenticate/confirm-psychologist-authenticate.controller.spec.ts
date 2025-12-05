@@ -8,6 +8,8 @@ import {
 } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import {
   PsychologistConfirmationCodesRepositoryInterface,
   PsychologistsRepositoryInterface,
@@ -30,10 +32,12 @@ describe('Controller - ConfirmPsychologistAuthenticate', () => {
   let jwtProvider: JwtProviderInterface
   let storageProvider: StorageProviderInterface
   let confirmPsychologistAuthenticateController: ConfirmPsychologistAuthenticateController
+  let walletsRepository: InMemoryWalletsRepository
 
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     psychologistConfirmationCodesRepository = new InMemoryPsychologistConfirmationCodesRepository()
+    walletsRepository = new InMemoryWalletsRepository()
     jwtProvider = new JsonWebTokenJwtProvider()
     storageProvider = new FakeStorageProvider()
 
@@ -45,6 +49,7 @@ describe('Controller - ConfirmPsychologistAuthenticate', () => {
       psychologistsRepository,
       psychologistConfirmationCodesRepository,
       storageProvider,
+      walletsRepository,
       authenticationTokensPsychologistService
     )
 
@@ -55,6 +60,8 @@ describe('Controller - ConfirmPsychologistAuthenticate', () => {
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const psychologist = createFakePsychologist({ avatar: 'image.jpg' })
+    const wallet = createFakeWallet({ id: psychologist.walletId })
+    await walletsRepository.save(wallet)
     await psychologistsRepository.save(psychologist)
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({

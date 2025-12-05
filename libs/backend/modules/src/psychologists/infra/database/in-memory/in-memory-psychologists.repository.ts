@@ -28,7 +28,8 @@ export class InMemoryPsychologistsRepository implements PsychologistsRepositoryI
         (input.filter?.id && p.id.value === input.filter.id.value) ||
         (input.filter?.email && p.email === input.filter.email.value) ||
         (input.filter?.phone && p.phone === input.filter.phone.value) ||
-        (input.filter?.crp && p.crp === input.filter.crp.value)
+        (input.filter?.crp && p.crp === input.filter.crp.value) ||
+        (input.filter?.walletId && p.walletId === input.filter.walletId.value)
     )
     return found ?? null
   }
@@ -40,7 +41,8 @@ export class InMemoryPsychologistsRepository implements PsychologistsRepositoryI
         (input.filter?.id && p.id.value === input.filter.id.value) ||
         (input.filter?.email && p.email === input.filter.email.value) ||
         (input.filter?.phone && p.phone === input.filter.phone.value) ||
-        (input.filter?.crp && p.crp === input.filter.crp.value)
+        (input.filter?.crp && p.crp === input.filter.crp.value) ||
+        (input.filter?.walletId && p.walletId === input.filter.walletId.value)
     )
     return Boolean(found)
   }

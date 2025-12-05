@@ -3,6 +3,7 @@ import {
   createFakePsychologist,
   PrismaPsychologistsRepository,
   PrismaPsychologistConfirmationCodes,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -22,6 +23,7 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - RefreshPsychologistToken', () => {
   let psychologist: Psychologist
@@ -32,6 +34,7 @@ describe('Controller - RefreshPsychologistToken', () => {
   let psychologistConfirmationCodesRepository: PrismaPsychologistConfirmationCodes
   let jwtProvider: JwtProviderInterface
   let hashProvider: HashProviderInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -41,12 +44,17 @@ describe('Controller - RefreshPsychologistToken', () => {
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
     psychologistConfirmationCodesRepository = new PrismaPsychologistConfirmationCodes()
     jwtProvider = new JsonWebTokenJwtProvider()
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     psychologist = createFakePsychologist({
       password: await hashProvider.generateHash('validpassword1'),
     })
 
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {

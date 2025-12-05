@@ -8,6 +8,7 @@ export type FindFirstInput = {
     email?: Email
     phone?: Phone
     crp?: Crp
+    walletId?: Uuid
   }
   activatedStatusFilter: ActivatedStatusFilter
 }
@@ -18,6 +19,7 @@ export type FindUniqueInput = {
     email?: Email
     phone?: Phone
     crp?: Crp
+    walletId?: Uuid
   }
   activatedStatusFilter: ActivatedStatusFilter
 }

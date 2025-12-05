@@ -3,6 +3,7 @@ import {
   PrismaUsersRepository,
   createAuthenticatedFakeUser,
   createFakeUser,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -17,6 +18,7 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { saveUserWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - DeleteUser', () => {
   let contextProvider: ContextProviderInterface
@@ -24,6 +26,7 @@ describe('Controller - DeleteUser', () => {
   let transactionScope: TransactionScope
   let validAccessToken: string
   let usersRepository: UsersRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -31,9 +34,14 @@ describe('Controller - DeleteUser', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { user, accessToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
   })
@@ -44,7 +52,11 @@ describe('Controller - DeleteUser', () => {
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const userToDelete = createFakeUser()
-    await usersRepository.save(userToDelete)
+    await saveUserWithWallet({
+      user: userToDelete,
+      usersRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .delete(`${appConfig.api.baseUrl}/users/${userToDelete.id.value}`)
@@ -66,7 +78,11 @@ describe('Controller - DeleteUser', () => {
 
   test('Deve obter erro se não estiver autenticado', async () => {
     const userToDelete = createFakeUser()
-    await usersRepository.save(userToDelete)
+    await saveUserWithWallet({
+      user: userToDelete,
+      usersRepository,
+      walletsRepository,
+    })
 
     const response = await request(app).delete(
       `${appConfig.api.baseUrl}/users/${userToDelete.id.value}`

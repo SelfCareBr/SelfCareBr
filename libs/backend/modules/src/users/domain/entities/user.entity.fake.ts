@@ -1,5 +1,6 @@
 import { appConfig } from '@backend/shared/config'
 import { JsonWebTokenJwtProvider } from '@backend/shared/providers'
+import { randomUUID } from 'node:crypto'
 import {
   Cpf,
   CreatedAt,
@@ -26,6 +27,7 @@ type UserOverrides = {
   avatar?: string | null
   refreshToken?: string | null
   createdByUserId?: string | null
+  walletId?: string
   createdAt?: Date
   updatedAt?: Date
   deletedAt?: Date
@@ -62,6 +64,7 @@ export function createFakeUser(overrides?: UserOverrides) {
   const avatar = overrides?.avatar ?? null
   const refreshToken = overrides?.refreshToken ?? null
   const createdByUserId = overrides?.createdByUserId ?? null
+  const walletId = overrides?.walletId ?? randomUUID()
   const createdAt = overrides?.createdAt ?? null
   const updatedAt = overrides?.updatedAt ?? null
   const deletedAt = overrides?.deletedAt ?? null
@@ -86,6 +89,8 @@ export function createFakeUser(overrides?: UserOverrides) {
   let createdByUserIdProps = null
   if (createdByUserId) createdByUserIdProps = Uuid.create(createdByUserId).value as Uuid
 
+  const walletIdProps = Uuid.create(walletId).value as Uuid
+
   let createdAtProps = null
   if (createdAt) createdAtProps = CreatedAt.create(createdAt).value as CreatedAt
 
@@ -104,6 +109,7 @@ export function createFakeUser(overrides?: UserOverrides) {
       avatar: avatarProps,
       refreshToken: refreshTokenProps,
       createdByUserId: createdByUserIdProps,
+      walletId: walletIdProps,
       email: emailProps,
       deletedAt: deletedAtProps,
     },

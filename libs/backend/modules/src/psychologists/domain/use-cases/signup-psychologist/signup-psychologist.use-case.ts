@@ -24,8 +24,10 @@ import {
   PersonName,
   Phone,
   Specialty,
+  Currency as CurrencyVo,
 } from '@backend/shared/value-objects'
 
+import { WalletsRepositoryInterface, Wallet } from '../../../../wallets/domain'
 import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
 import { Psychologist } from '../../entities'
 
@@ -50,6 +52,7 @@ export namespace SignupPsychologistUseCaseOutput {
 export class SignupPsychologistUseCase {
   constructor(
     private psychologistsRepository: PsychologistsRepositoryInterface,
+    private walletsRepository: WalletsRepositoryInterface,
     private hashProvider: HashProviderInterface,
     private storageProvider: StorageProviderInterface,
     private imageManipulationProvider: ImageManipulationProviderInterface
@@ -111,6 +114,16 @@ export class SignupPsychologistUseCase {
     const hashedPassword = await this.hashProvider.generateHash(input.password.value)
     const passwordProps = Password.create(hashedPassword).value as Password
 
+    const wallet = Wallet.create({
+      props: {
+        balance: CurrencyVo.create(0).value as CurrencyVo,
+      },
+      id: null,
+      createdAt: null,
+      updatedAt: null,
+    })
+    await this.walletsRepository.save(wallet)
+
     const psychologist = Psychologist.create({
       props: {
         name: input.name,
@@ -125,6 +138,7 @@ export class SignupPsychologistUseCase {
         avatar: convertedFileNameOrNull,
         refreshToken: null,
         deletedAt: null,
+        walletId: wallet.id,
       },
       id: null,
       createdAt: null,

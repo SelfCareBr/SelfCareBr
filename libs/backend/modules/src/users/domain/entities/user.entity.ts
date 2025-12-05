@@ -22,6 +22,7 @@ export type UserProps = {
   avatar: ImageName | null
   refreshToken: Jwt | null
   createdByUserId: Uuid | null
+  walletId: Uuid
   deletedAt: DeletedAt | null
 }
 
@@ -35,6 +36,7 @@ export type UserPresentation = {
   avatar: string | null
   refreshToken: string | null
   createdByUserId: string | null
+  walletId: string
   createdAt: string
   updatedAt: string
   deletedAt: string | null
@@ -73,6 +75,10 @@ export class User extends AggregateRoot<UserProps> {
     return this.props.createdByUserId?.value ?? null
   }
 
+  get walletId() {
+    return this.props.walletId.value
+  }
+
   get phone() {
     return this.props.phone.value
   }
@@ -101,6 +107,7 @@ export class User extends AggregateRoot<UserProps> {
       avatar: this.avatar,
       refreshToken: this.refreshToken,
       createdByUserId: this.createdByUserId,
+      walletId: this.walletId,
       createdAt: this.createdAt.value.toISOString(),
       updatedAt: this.updatedAt.value.toISOString(),
       deletedAt: this.deletedAt?.value.toISOString() ?? null,
@@ -142,6 +149,11 @@ export class User extends AggregateRoot<UserProps> {
     this.updated()
   }
 
+  linkWallet(walletId: Uuid) {
+    this.props.walletId = walletId
+    this.updated()
+  }
+
   public static create({ props, id, createdAt, updatedAt }: EntityConstructor<UserProps>): User {
     const user = new User({
       props: {
@@ -153,6 +165,7 @@ export class User extends AggregateRoot<UserProps> {
         avatar: props.avatar,
         refreshToken: props.refreshToken,
         createdByUserId: props.createdByUserId,
+        walletId: props.walletId,
         deletedAt: props.deletedAt,
       },
       id,

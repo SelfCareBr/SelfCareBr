@@ -9,6 +9,8 @@ import {
 } from '@backend/shared/providers'
 import { ActivatedStatusFilter, ActivatedStatusFilterTypes } from '@backend/shared/value-objects'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import {
   InMemoryPsychologistConfirmationCodesRepository,
   InMemoryPsychologistsRepository,
@@ -26,11 +28,21 @@ let psychologistConfirmationCodesRepository: PsychologistConfirmationCodesReposi
 let jwtProvider: JwtProviderInterface
 let storageProvider: StorageProviderInterface
 let confirmPsychologistAuthenticate: ConfirmPsychologistAuthenticateUseCase
+let walletsRepository: InMemoryWalletsRepository
 
 describe('UseCase - ConfirmPsychologistAuthenticate', () => {
+  async function preparePsychologist() {
+    const psychologist = createFakePsychologist()
+    const wallet = createFakeWallet({ id: psychologist.walletId })
+    await walletsRepository.save(wallet)
+    await psychologistsRepository.save(psychologist)
+    return psychologist
+  }
+
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     psychologistConfirmationCodesRepository = new InMemoryPsychologistConfirmationCodesRepository()
+    walletsRepository = new InMemoryWalletsRepository()
     jwtProvider = new JsonWebTokenJwtProvider()
     storageProvider = new FakeStorageProvider()
 
@@ -42,12 +54,15 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
       psychologistsRepository,
       psychologistConfirmationCodesRepository,
       storageProvider,
+      walletsRepository,
       authenticationTokensPsychologistService
     )
   })
 
   test('Deve ser possível confirmar o motorista no Signup enviando crp válido', async () => {
     const psychologist = createFakePsychologist()
+    const wallet = createFakeWallet({ id: psychologist.walletId })
+    await walletsRepository.save(wallet)
     await psychologistsRepository.save(psychologist)
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
@@ -74,14 +89,17 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
           phone: psychologist.phone,
           email: psychologist.email,
           createdAt: psychologist.createdAt.value.toISOString(),
+          wallet: {
+            id: expect.any(String),
+            balance: 0,
+          },
         },
       })
     )
   })
 
   test('Deve remover os códigos de confirmação do bd em caso de sucesso', async () => {
-    const psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    const psychologist = await preparePsychologist()
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,
@@ -104,8 +122,7 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
   })
 
   test('Deve retornar um access token válido', async () => {
-    const psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    const psychologist = await preparePsychologist()
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,
@@ -129,8 +146,7 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
   })
 
   test('Deve retornar um refresh token válido', async () => {
-    const psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    const psychologist = await preparePsychologist()
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,
@@ -153,8 +169,7 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
   })
 
   test('Deve salvar o refresh token no banco de dados', async () => {
-    const psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    const psychologist = await preparePsychologist()
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,
@@ -181,8 +196,7 @@ describe('UseCase - ConfirmPsychologistAuthenticate', () => {
   })
 
   test('Não deve confirmar a confirmação de autenticação caso o código não exista no banco de dados', async () => {
-    const psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    const psychologist = await preparePsychologist()
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,

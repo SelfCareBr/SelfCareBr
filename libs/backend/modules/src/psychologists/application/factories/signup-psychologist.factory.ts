@@ -11,6 +11,7 @@ import {
   makeStorageProvider,
 } from '@backend/shared/providers'
 
+import { PrismaWalletsRepository } from '../../../wallets/infra/database/prisma/repositories'
 import { SignupPsychologistUseCase } from '../../domain/use-cases/signup-psychologist'
 import { PrismaPsychologistsRepository } from '../../infra/database/prisma/repositories'
 import { SignupPsychologistController } from '../controllers/signup-psychologist'
@@ -21,6 +22,7 @@ export function makeSignupPsychologistController(): Controller {
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
   const psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+  const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
   const hashProvider = makeHashProvider()
   const storageProvider = makeStorageProvider()
@@ -28,6 +30,7 @@ export function makeSignupPsychologistController(): Controller {
 
   const signupPsychologistUseCase = new SignupPsychologistUseCase(
     psychologistsRepository,
+    walletsRepository,
     hashProvider,
     storageProvider,
     imageManipulationProvider

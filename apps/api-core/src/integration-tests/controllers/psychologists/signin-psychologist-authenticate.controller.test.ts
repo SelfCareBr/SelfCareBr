@@ -2,6 +2,7 @@ import {
   Psychologist,
   PrismaPsychologistsRepository,
   createFakePsychologist,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -15,12 +16,14 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - SigninPsychologistAuthenticate', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope
   let psychologistsRepository: PrismaPsychologistsRepository
+  let walletsRepository: PrismaWalletsRepository
   let psychologist: Psychologist
 
   beforeAll(async () => {
@@ -29,9 +32,14 @@ describe('Controller - SigninPsychologistAuthenticate', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {

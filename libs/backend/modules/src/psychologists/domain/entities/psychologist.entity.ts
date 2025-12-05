@@ -13,6 +13,7 @@ import {
   Specialty,
   FilePath,
   Jwt,
+  Uuid,
 } from '@backend/shared/value-objects'
 
 import {
@@ -33,6 +34,7 @@ export type PsychologistProps = {
   availabilities: PsychologistAvailability[]
   deletedAt: DeletedAt | null
   refreshToken: Jwt | null
+  walletId: Uuid
 }
 
 export type PsychologistPresentation = {
@@ -51,6 +53,7 @@ export type PsychologistPresentation = {
   updatedAt: string
   deletedAt: string | null
   refreshToken: string | null
+  walletId: string
 }
 
 export class Psychologist extends AggregateRoot<PsychologistProps> {
@@ -110,6 +113,10 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     return this.props.refreshToken?.value ?? null
   }
 
+  get walletId() {
+    return this.props.walletId.value
+  }
+
   toPresentation(): PsychologistPresentation {
     return {
       id: this.id.value,
@@ -124,6 +131,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
       pricePerSession: this.pricePerSession,
       availabilities: this.availabilities,
       refreshToken: this.refreshToken,
+      walletId: this.walletId,
       createdAt: this.createdAt.value.toISOString(),
       updatedAt: this.updatedAt.value.toISOString(),
       deletedAt: this.deletedAt?.value.toISOString() ?? null,
@@ -190,6 +198,11 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
     this.updated()
   }
 
+  linkWallet(walletId: Uuid) {
+    this.props.walletId = walletId
+    this.updated()
+  }
+
   public static create({
     props,
     id,
@@ -210,6 +223,7 @@ export class Psychologist extends AggregateRoot<PsychologistProps> {
         availabilities: props.availabilities,
         deletedAt: props.deletedAt,
         refreshToken: props.refreshToken,
+        walletId: props.walletId,
       },
       id,
       createdAt,

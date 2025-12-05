@@ -6,6 +6,7 @@ import {
   createAuthenticatedFakeUser,
   createFakePsychologist,
   createFakePsychologistAvailability,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -19,6 +20,10 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import {
+  savePsychologistWithWallet,
+  saveUserWithWallet,
+} from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - ScheduleConsultation', () => {
   let contextProvider: ContextProviderInterface
@@ -26,6 +31,7 @@ describe('Controller - ScheduleConsultation', () => {
   let transactionScope: TransactionScope
   let usersRepository: UsersRepositoryInterface
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
   let validAccessToken: string
   let userId: string
 
@@ -36,9 +42,14 @@ describe('Controller - ScheduleConsultation', () => {
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { user, accessToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
     userId = user.id.value
@@ -51,7 +62,11 @@ describe('Controller - ScheduleConsultation', () => {
       ],
     })
 
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .post(`${appConfig.api.baseUrl}/consultations`)
@@ -89,7 +104,11 @@ describe('Controller - ScheduleConsultation', () => {
       ],
     })
 
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .post(`${appConfig.api.baseUrl}/consultations`)
@@ -111,7 +130,11 @@ describe('Controller - ScheduleConsultation', () => {
       ],
     })
 
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const payload = {
       psychologistId: psychologist.id.value,

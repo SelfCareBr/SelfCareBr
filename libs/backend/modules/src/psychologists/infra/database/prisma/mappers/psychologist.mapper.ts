@@ -44,6 +44,7 @@ export class PsychologistMapper {
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
       refreshToken: entity.refreshToken,
+      walletId: entity.walletId,
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
       deletedAt: entity.deletedAt?.value ?? null,
@@ -67,6 +68,7 @@ export class PsychologistMapper {
       updatedAt,
       deletedAt,
       refreshToken,
+      walletId,
       availabilities,
     } = model
 
@@ -99,6 +101,8 @@ export class PsychologistMapper {
       PsychologistAvailabilityMapper.toDomain(availability)
     )
 
+    const walletIdProps = Uuid.create(walletId).value as Uuid
+
     return PsychologistEntity.create({
       props: {
         name: nameProps,
@@ -113,6 +117,7 @@ export class PsychologistMapper {
         availabilities: availabilitiesProps,
         deletedAt: deletedAtProps,
         refreshToken: refreshTokenProps,
+        walletId: walletIdProps,
       },
       id: idProps,
       createdAt: createdAtProps,

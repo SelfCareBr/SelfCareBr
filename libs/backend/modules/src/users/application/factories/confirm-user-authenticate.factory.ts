@@ -7,6 +7,7 @@ import {
 } from '@backend/shared/database'
 import { makeStorageProvider, makeJwtProvider } from '@backend/shared/providers'
 
+import { PrismaWalletsRepository } from '../../../wallets/infra/database/prisma/repositories'
 import { AuthenticationTokensUserService } from '../../domain/services/authentication-tokens-user'
 import { ConfirmUserAuthenticateUseCase } from '../../domain/use-cases/confirm-user-authenticate'
 import {
@@ -24,6 +25,7 @@ export function makeConfirmUserAuthenticateController(): Controller {
 
   const usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
   const userConfirmationCodesRepository = new PrismaUserConfirmationCodes()
+  const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
   const authenticationTokensUserService = new AuthenticationTokensUserService(jwtProvider)
 
@@ -31,6 +33,7 @@ export function makeConfirmUserAuthenticateController(): Controller {
     usersRepository,
     userConfirmationCodesRepository,
     storageProvider,
+    walletsRepository,
     authenticationTokensUserService
   )
 

@@ -5,6 +5,7 @@ import {
   createFakePsychologist,
   createFakePsychologistConfirmationCode,
   PsychologistConfirmationCodesRepositoryInterface,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -18,6 +19,7 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - AuthenticatePsychologist', () => {
   let contextProvider: ContextProviderInterface
@@ -25,6 +27,7 @@ describe('Controller - AuthenticatePsychologist', () => {
   let transactionScope: TransactionScope
   let psychologistsRepository: PrismaPsychologistsRepository
   let confirmationCodesRepository: PsychologistConfirmationCodesRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
   let psychologist: Psychologist
   let confirmationCode: string
 
@@ -35,9 +38,14 @@ describe('Controller - AuthenticatePsychologist', () => {
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
     confirmationCodesRepository = new PrismaPsychologistConfirmationCodes()
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     psychologist = createFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const psychologistConfirmationCode = createFakePsychologistConfirmationCode({
       phone: psychologist.phone,

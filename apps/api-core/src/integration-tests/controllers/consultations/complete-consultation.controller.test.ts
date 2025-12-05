@@ -4,6 +4,7 @@ import {
   createAuthenticatedFakePsychologist,
   createAuthenticatedFakeUser,
   createFakePsychologistAvailability,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -17,6 +18,10 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import {
+  savePsychologistWithWallet,
+  saveUserWithWallet,
+} from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - CompleteConsultation', () => {
   let contextProvider: ContextProviderInterface
@@ -24,6 +29,7 @@ describe('Controller - CompleteConsultation', () => {
   let transactionScope: TransactionScope
   let usersRepository: PrismaUsersRepository
   let psychologistsRepository: PrismaPsychologistsRepository
+  let walletsRepository: PrismaWalletsRepository
   let userAccessToken: string
   let psychologistAccessToken: string
   let psychologistId: string
@@ -35,9 +41,14 @@ describe('Controller - CompleteConsultation', () => {
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { user, accessToken: userToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
     userAccessToken = userToken
 
     const { psychologist, accessToken: psychToken } = createAuthenticatedFakePsychologist({
@@ -45,7 +56,11 @@ describe('Controller - CompleteConsultation', () => {
         createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['10:00'] }),
       ],
     })
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
     psychologistAccessToken = psychToken
     psychologistId = psychologist.id.value
   })

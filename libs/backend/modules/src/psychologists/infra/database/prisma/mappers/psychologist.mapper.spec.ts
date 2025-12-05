@@ -14,6 +14,7 @@ describe('Mapper - Psychologist', () => {
       bio: 'Biografia válida',
       specialties: ['TCC', 'Ansiedade'],
       pricePerSession: 2000,
+      walletId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
       availabilities: [
         createFakePsychologistAvailability({
           weekDay: WeekDayTypes.MONDAY,
@@ -43,6 +44,7 @@ describe('Mapper - Psychologist', () => {
       specialties: entity.specialties,
       pricePerSession: entity.pricePerSession,
       refreshToken: entity.refreshToken,
+      walletId: entity.walletId,
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
       deletedAt: entity.deletedAt?.value ?? null,
@@ -56,6 +58,7 @@ describe('Mapper - Psychologist', () => {
       bio: 'Biografia válida',
       specialties: ['TCC', 'Ansiedade'],
       pricePerSession: 2200,
+      walletId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
       availabilities: [
         createFakePsychologistAvailability({
           weekDay: WeekDayTypes.MONDAY,

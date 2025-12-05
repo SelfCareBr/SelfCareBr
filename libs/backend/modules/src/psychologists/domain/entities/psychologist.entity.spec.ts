@@ -42,6 +42,7 @@ describe('Entity - Psychologist', () => {
   const refreshToken = Jwt.create(
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE2NTI2NjI2MjIsImV4cCI6MTY1MjY2MzUyMiwic3ViIjoiZDFmNTk0MjUtMzA5Zi00YmJlLWFiNTItMGVhYWM2YzE3YWI1In0.fv5JLREzTZd5W8ufBDg3bojkhK6bPcY675KHKgU__yA'
   ).value as Jwt
+  const walletId = Uuid.create('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa').value as Uuid
 
   beforeEach(() => {
     props = {
@@ -57,6 +58,7 @@ describe('Entity - Psychologist', () => {
       availabilities,
       deletedAt: null,
       refreshToken,
+      walletId,
     }
   })
 
@@ -84,6 +86,7 @@ describe('Entity - Psychologist', () => {
       props.availabilities.map((availability) => availability.toPresentation())
     )
     expect(entity.refreshToken).toEqual(props.refreshToken?.value ?? null)
+    expect(entity.walletId).toEqual(props.walletId.value)
   })
 
   test('Constructor com dados para a abstract entity', () => {
@@ -115,6 +118,7 @@ describe('Entity - Psychologist', () => {
       pricePerSession: entity.pricePerSession,
       availabilities: entity.availabilities,
       refreshToken: entity.refreshToken,
+      walletId: entity.walletId,
       createdAt: entity.createdAt.value.toISOString(),
       updatedAt: entity.updatedAt.value.toISOString(),
       deletedAt: entity.deletedAt?.value ?? null,

@@ -115,6 +115,10 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
       orConditions.push({ email: input.filter?.email.value })
     }
 
+    if (input.filter?.walletId?.value) {
+      orConditions.push({ walletId: input.filter?.walletId.value })
+    }
+
     const whereClause: Prisma.PsychologistModelWhereInput = {
       AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       deletedAt: deletedAtFilter,
@@ -150,6 +154,10 @@ export class PrismaPsychologistsRepository implements PsychologistsRepositoryInt
 
     if (input?.filter?.email?.value) {
       orConditions.push({ email: input?.filter?.email.value })
+    }
+
+    if (input?.filter?.walletId?.value) {
+      orConditions.push({ walletId: input?.filter?.walletId.value })
     }
 
     const whereClause: Prisma.PsychologistModelWhereInput = {

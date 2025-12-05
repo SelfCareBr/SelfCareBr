@@ -19,6 +19,7 @@ import {
   Password,
 } from '@backend/shared/value-objects'
 
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import { InMemoryUsersRepository } from '../../../infra/database/in-memory'
 import { UsersRepositoryInterface } from '../../contracts/database/repositories'
 import { User, createFakeUser } from '../../entities'
@@ -29,6 +30,7 @@ let storageProvider: StorageProviderInterface
 let imageManipulationProvider: ImageManipulationProviderInterface
 let signupUserUseCase: SignupUserUseCase
 let usersRepository: UsersRepositoryInterface
+let walletsRepository: InMemoryWalletsRepository
 let user: User
 let password: Password
 
@@ -38,9 +40,11 @@ describe('UseCase - SignupUser', () => {
     storageProvider = new FakeStorageProvider()
     imageManipulationProvider = new FakeImageManipulationProvider()
     usersRepository = new InMemoryUsersRepository()
+    walletsRepository = new InMemoryWalletsRepository()
 
     signupUserUseCase = new SignupUserUseCase(
       usersRepository,
+      walletsRepository,
       hashProvider,
       storageProvider,
       imageManipulationProvider
@@ -98,6 +102,9 @@ describe('UseCase - SignupUser', () => {
     expect(result?.password).toEqual(`hashed-${password.value}`)
     expect(result?.createdAt.value).toBeInstanceOf(Date)
     expect(result?.updatedAt.value).toBeInstanceOf(Date)
+    expect(result?.walletId).toBeDefined()
+    const wallet = await walletsRepository.findById(result!.props.walletId!)
+    expect(wallet?.balance).toBe(0)
   })
 
   test('Deve converter o avatar em formato jpeg', async () => {
