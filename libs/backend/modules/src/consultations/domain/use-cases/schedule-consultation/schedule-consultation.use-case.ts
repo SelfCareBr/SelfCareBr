@@ -126,32 +126,68 @@ export class ScheduleConsultationUseCase {
     await this.consultationsRepository.save(consultation)
 
     await this.ensureSelfCareWalletExists()
+    const userWallet = await this.walletsRepository.findById(user.props.walletId)
+    if (!userWallet) return left(new NotFoundError(ListOfEntities.WALLET))
 
-    const transaction = WalletTransaction.create({
-      props: {
-        type: WalletTransactionType.create(WalletTransactionTypeTypes.DEPOSIT)
-          .value as WalletTransactionType,
-        status: WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING)
-          .value as WalletTransactionStatus,
-        amount: psychologist.props.pricePerSession,
-        sourceWalletId: null,
-        destinationWalletId: this.selfCareWalletId,
-        referenceId: consultation.id,
-        errorMessage: null,
-      },
-      id: null,
-      createdAt: null,
-      updatedAt: null,
-    })
+    const consultationPrice = Currency.create(psychologist.pricePerSession).value as Currency
+    const availableBalance = userWallet.balance
+    const transferAmount = Math.min(availableBalance, consultationPrice.value)
+    const remainingAmount = consultationPrice.value - transferAmount
 
-    await this.walletTransactionsRepository.save(transaction)
-    await this.queueProvider.addJob({
-      queue: JobQueue.WalletTransaction,
-      data: {
-        transactionId: transaction.id.value,
-      },
-      priority: 1,
-    })
+    const transactions: WalletTransaction[] = []
+
+    if (transferAmount > 0) {
+      const transferCurrency = Currency.create(transferAmount).value as Currency
+      const transfer = WalletTransaction.create({
+        props: {
+          type: WalletTransactionType.create(WalletTransactionTypeTypes.TRANSFER)
+            .value as WalletTransactionType,
+          status: WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING)
+            .value as WalletTransactionStatus,
+          amount: transferCurrency,
+          sourceWalletId: user.props.walletId,
+          destinationWalletId: this.selfCareWalletId,
+          referenceId: consultation.id,
+          errorMessage: null,
+        },
+        id: null,
+        createdAt: null,
+        updatedAt: null,
+      })
+      transactions.push(transfer)
+    }
+
+    if (remainingAmount > 0) {
+      const depositCurrency = Currency.create(remainingAmount).value as Currency
+      const deposit = WalletTransaction.create({
+        props: {
+          type: WalletTransactionType.create(WalletTransactionTypeTypes.DEPOSIT)
+            .value as WalletTransactionType,
+          status: WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING)
+            .value as WalletTransactionStatus,
+          amount: depositCurrency,
+          sourceWalletId: null,
+          destinationWalletId: this.selfCareWalletId,
+          referenceId: consultation.id,
+          errorMessage: null,
+        },
+        id: null,
+        createdAt: null,
+        updatedAt: null,
+      })
+      transactions.push(deposit)
+    }
+
+    for (const transaction of transactions) {
+      await this.walletTransactionsRepository.save(transaction)
+      await this.queueProvider.addJob({
+        queue: JobQueue.WalletTransaction,
+        data: {
+          transactionId: transaction.id.value,
+        },
+        priority: 1,
+      })
+    }
 
     return right({
       consultation: {

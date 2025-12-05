@@ -1,5 +1,6 @@
 import { HttpRequest } from '@backend/shared/application'
 import { ConsultationSlotUnavailableError, NotFoundError } from '@backend/shared/errors'
+import { FakeQueueProvider } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
 import { PsychologistsRepositoryInterface } from '../../../../psychologists/domain/contracts/database/repositories'
@@ -9,12 +10,12 @@ import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
 import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { createFakeWallet } from '../../../../wallets/domain/entities'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
+import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
 import { ConsultationsRepositoryInterface } from '../../../domain/contracts/database/repositories'
 import { ScheduleConsultationUseCase } from '../../../domain/use-cases/schedule-consultation'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
-import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
-import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
-import { FakeQueueProvider } from '@backend/shared/providers'
 import { ScheduleConsultationController } from './schedule-consultation.controller'
 
 describe('Controller - ScheduleConsultation', () => {
@@ -56,6 +57,7 @@ describe('Controller - ScheduleConsultation', () => {
 
     await usersRepository.save(user)
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const request: HttpRequest = {
       user: { id: user.id },
@@ -137,6 +139,7 @@ describe('Controller - ScheduleConsultation', () => {
 
     await usersRepository.save(user)
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const request: HttpRequest = {
       user: { id: user.id },

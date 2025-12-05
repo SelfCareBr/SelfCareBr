@@ -13,6 +13,7 @@ import {
 import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
 import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
+import { createFakeWallet } from '../../../../wallets/domain/entities'
 import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
@@ -57,6 +58,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
     })
     await usersRepository.save(user)
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const date = new Date('2025-02-03T00:00:00Z') // monday
     const timeSlot = Time.create('09:00').value as Time
@@ -78,6 +80,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
   test('deve retornar erro se usuário não existir', async () => {
     const psychologist = createFakePsychologist()
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: psychologist.walletId }))
 
     const result = await scheduleConsultationUseCase.execute({
       userId: Uuid.create('00000000-0000-0000-0000-000000000999').value as Uuid,
@@ -94,6 +97,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
   test('deve retornar erro se psicólogo não existir', async () => {
     const user = createFakeUser()
     await usersRepository.save(user)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const result = await scheduleConsultationUseCase.execute({
       userId: user.id,
@@ -116,6 +120,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
     })
     await usersRepository.save(user)
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const result = await scheduleConsultationUseCase.execute({
       userId: user.id,
@@ -137,6 +142,7 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
     })
     await usersRepository.save(user)
     await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
 
     const scheduledAt = new Date('2025-02-03T09:00:00Z')
     const existingConsultation = createFakeConsultation({
@@ -155,5 +161,71 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
 
     expect(result.isLeft()).toBeTruthy()
     expect(result.value).toBeInstanceOf(ConsultationAlreadyBookedError)
+  })
+
+  test('deve criar apenas transação de transferência quando saldo do usuário cobre o valor', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      pricePerSession: 500,
+      availabilities: [
+        createFakePsychologistAvailability({
+          weekDay: 'monday',
+          timeSlots: ['09:00'],
+        }),
+      ],
+    })
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId, balance: 800 }))
+
+    const date = new Date('2025-02-03T00:00:00Z') // monday
+    const timeSlot = Time.create('09:00').value as Time
+
+    await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date,
+      timeSlot,
+    })
+
+    expect(walletTransactionsRepository.items).toHaveLength(1)
+    expect(walletTransactionsRepository.items[0].type).toBe('transfer')
+    expect(walletTransactionsRepository.items[0].amount).toBe(500)
+    expect(walletTransactionsRepository.items[0].sourceWalletId).toBe(user.walletId)
+    expect(walletTransactionsRepository.items[0].destinationWalletId).toBeDefined()
+  })
+
+  test('deve criar transferência e depósito quando saldo do usuário é parcial', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      pricePerSession: 1000,
+      availabilities: [
+        createFakePsychologistAvailability({
+          weekDay: 'monday',
+          timeSlots: ['09:00'],
+        }),
+      ],
+    })
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId, balance: 400 }))
+
+    const date = new Date('2025-02-03T00:00:00Z') // monday
+    const timeSlot = Time.create('09:00').value as Time
+
+    await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date,
+      timeSlot,
+    })
+
+    expect(walletTransactionsRepository.items).toHaveLength(2)
+    const transfer = walletTransactionsRepository.items.find((t) => t.type === 'transfer')
+    const deposit = walletTransactionsRepository.items.find((t) => t.type === 'deposit')
+
+    expect(transfer?.amount).toBe(400)
+    expect(deposit?.amount).toBe(600)
+    expect(transfer?.sourceWalletId).toBe(user.walletId)
   })
 })
