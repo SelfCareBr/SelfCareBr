@@ -36,12 +36,14 @@ async function shutdown() {
 const queueProvider = makeQueueProvider()
 const worker = startMessageWorker(queueProvider)
 
-worker.on('completed', (job: any) => {
+worker.on('completed', (job) => {
+  if (!job) return
   // eslint-disable-next-line no-console
   console.log(`${job.id + ' ' + job.name} has completed!`)
 })
 
-worker.on('failed', (job: any, err: any) => {
+worker.on('failed', (job, err) => {
+  if (!job) return
   // eslint-disable-next-line no-console
   console.log(`${job.id + ' ' + job.name} has failed with ${err.message}. ${err.stack}`)
 })

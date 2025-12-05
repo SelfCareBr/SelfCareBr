@@ -55,7 +55,7 @@ export function AvatarProfileForm({
                     <div className="flex w-72 flex-col">
                       <ImagePicker uri={avatarUri ?? undefined} {...field} />
 
-                      <FieldSet.Error className="text-primary-dark mt-2 self-center text-sm" />
+                      <FieldSet.Error className="mt-2 self-center text-sm text-primary" />
                     </div>
                   </SlideOverField.Content>
                 </SlideOverField.Container>

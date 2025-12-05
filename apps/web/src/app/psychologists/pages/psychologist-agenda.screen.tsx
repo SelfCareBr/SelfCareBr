@@ -12,7 +12,7 @@ export function PsychologistAgendaScreen() {
   const psychologistId = account?.type === 'psychologist' ? account.psychologist.id : ''
   const { psychologist, isLoading, isFetching } = useShowPsychologist(psychologistId)
 
-  const consultations = psychologist?.consultations ?? []
+  const consultations = useMemo(() => psychologist?.consultations ?? [], [psychologist])
 
   const sortedConsultations = useMemo(
     () =>
@@ -91,8 +91,8 @@ export function PsychologistAgendaScreen() {
                 consultation.status === 'scheduled'
                   ? 'bg-primary/10 text-primary'
                   : consultation.status === 'completed'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-red-100 text-red-700'
+                    ? 'bg-primary/5 text-title'
+                    : 'bg-alert/10 text-alert'
               }
             >
               {consultation.status === 'scheduled'

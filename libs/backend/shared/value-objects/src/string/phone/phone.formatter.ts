@@ -3,5 +3,7 @@ export function phoneFormatter(phone: string) {
 
   if (!digits) return ''
 
-  return digits
+  if (digits.startsWith('55')) return digits
+
+  return `55${digits}`
 }

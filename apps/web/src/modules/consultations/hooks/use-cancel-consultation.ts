@@ -14,10 +14,10 @@ export function useCancelConsultation() {
   const queryClient = useQueryClient()
   const cancelConsultationUseCase = useInjectableProvider('cancelConsultationUseCase')
 
-  const mutationFn = throwLeft(cancelConsultationUseCase.execute)
+  const execute = throwLeft(cancelConsultationUseCase.execute)
 
   const { mutateAsync, isLoading } = useMutation({
-    mutationFn,
+    mutationFn: ({ consultationId }: CancelInput) => execute({ consultationId }),
     onSuccess(_, { userId }) {
       toast.success('Consulta cancelada com sucesso')
       if (userId) {

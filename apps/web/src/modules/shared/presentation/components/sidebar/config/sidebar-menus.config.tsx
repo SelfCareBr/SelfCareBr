@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Coffee, Users } from '@frontend/web/ui'
+import { Users } from '@frontend/web/ui'
 
 export type SideBarMenuConfig = {
   title: string

@@ -12,6 +12,7 @@ import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks
 import { UpdateAvatarProfileSlideOver } from '@/modules/users/components/update-avatar-profile-slide-over/update-avatar-profile-slide-over'
 import { UpdatePasswordSlideOver } from '@/modules/users/components/update-password-slide-over/update-password-slide-over'
 import { useLoggedUser } from '@/modules/users/hooks/use-logged-user'
+import { UserModel } from '@/modules/users/models/user'
 
 export function ProfileScreen() {
   const { user } = useLoggedUser()
@@ -68,7 +69,7 @@ export function ProfileScreen() {
                         <ButtonComponent
                           color="primary"
                           mode="transparent"
-                          className="hover:text-primary-dark cursor-pointer"
+                          className="cursor-pointer hover:text-primary"
                           onClick={() => dispatchScreenAction({ status: 'updating-avatar' })}
                         >
                           Atualizar
@@ -90,7 +91,7 @@ export function ProfileScreen() {
                           <ButtonComponent
                             color="primary"
                             mode="transparent"
-                            className="hover:text-primary-dark cursor-pointer"
+                            className="cursor-pointer hover:text-primary"
                             onClick={() => dispatchScreenAction({ status: 'updating' })}
                           >
                             Atualizar
@@ -163,7 +164,7 @@ export function ProfileScreen() {
                                 type="button"
                                 mode="outlined"
                                 color="primary"
-                                disabled={isCanceling}
+                                isDisabled={isCanceling}
                                 className="text-xs"
                                 onClick={() => setCancelTargetId(consultation.id)}
                               >
@@ -216,7 +217,7 @@ type CancelDialogProps = {
   isLoading: boolean
   onClose: () => void
   onConfirm: () => Promise<void>
-  consultation: (typeof consultations)[number] | null
+  consultation: NonNullable<UserModel['consultations']>[number] | null
 }
 
 function CancelConsultationDialog({

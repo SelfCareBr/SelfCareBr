@@ -8,6 +8,11 @@ const VALID_DDD = [
 ]
 
 export function isPhoneValid(phone: string) {
+  const trimmedPhone = phone.trim()
+  if (trimmedPhone.startsWith('+') && !trimmedPhone.startsWith('+55')) {
+    return false
+  }
+
   const formattedPhone = phoneFormatter(phone)
 
   return phone === ANONYMIZED_PHONE || isValid(formattedPhone)

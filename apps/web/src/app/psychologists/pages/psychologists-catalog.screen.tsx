@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { compareStrings } from '@frontend/common/utils'
-import { AnimatedIcon, BadgeComponent, EmptyListComponent } from '@frontend/web/ui'
+import { AnimatedIcon, BadgeComponent, ButtonComponent, EmptyListComponent } from '@frontend/web/ui'
 import { Navigate, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
@@ -11,16 +11,21 @@ import { useListPsychologists } from '@/modules/psychologists/hooks/use-list-psy
 import { PsychologistModel } from '@/modules/psychologists/models/psychologist.model'
 import { useSearchBar } from '@/modules/shared/presentation/contexts/search-bar.context'
 
-const catalogSortOptions = [
+type SortValue = 'relevance' | 'price-asc' | 'price-desc' | 'recent'
+
+type SortOption = {
+  value: SortValue
+  label: string
+}
+
+const catalogSortOptions: SortOption[] = [
   { value: 'relevance', label: 'Mais relevantes' },
   { value: 'price-asc', label: 'Menor preço' },
   { value: 'price-desc', label: 'Maior preço' },
   { value: 'recent', label: 'Mais recentes' },
-] as const
+]
 
-type SortOption = (typeof catalogSortOptions)[number]['value']
-
-const sortPsychologists = (list: PsychologistModel[] = [], sortBy: SortOption) => {
+const sortPsychologists = (list: PsychologistModel[] = [], sortBy: SortValue) => {
   const sortedList = [...list]
 
   return sortedList.sort((first, second) => {
@@ -39,7 +44,7 @@ export function PsychologistsCatalogScreen() {
   const { psychologists, isLoading, isFetching } = useListPsychologists()
   const { search, clear } = useSearchBar()
 
-  const [sortBy, setSortBy] = useState<SortOption>('relevance')
+  const [sortBy, setSortBy] = useState<SortValue>('relevance')
   const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([])
 
   const availableSpecialties = useMemo(() => {
@@ -141,7 +146,7 @@ export function PsychologistsCatalogScreen() {
             onClearFilters={clearFilters}
             sortBy={sortBy}
             sortOptions={catalogSortOptions}
-            onSortChange={(value) => setSortBy(value as SortOption)}
+            onSortChange={(value) => setSortBy(value as SortValue)}
           />
 
           {isLoading ? (
