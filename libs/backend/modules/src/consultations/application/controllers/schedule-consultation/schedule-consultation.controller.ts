@@ -30,10 +30,8 @@ export class ScheduleConsultationController implements Controller {
     const psychologistIdOrError = Uuid.create(psychologistId)
     if (psychologistIdOrError.isLeft()) return unprocessableEntity(psychologistIdOrError.value)
 
-    const parsedDate = new Date(date)
-    if (!date || Number.isNaN(parsedDate.valueOf())) {
-      return unprocessableEntity(new ValueObjectValueInvalidError(date, 'Date'))
-    }
+    const parsedDate = this.parseDate(date)
+    if (!parsedDate) return unprocessableEntity(new ValueObjectValueInvalidError(date, 'Date'))
 
     const timeSlotOrError = Time.create(timeSlot)
     if (timeSlotOrError.isLeft()) return unprocessableEntity(timeSlotOrError.value)
@@ -48,5 +46,16 @@ export class ScheduleConsultationController implements Controller {
     if (result.isLeft()) return badRequest(result.value)
 
     return ok(result.value)
+  }
+
+  private parseDate(date?: string): Date | null {
+    if (!date || typeof date !== 'string') return null
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+    if (!match) return null
+
+    const [, year, month, day] = match.map(Number)
+    // month in JS Date is 0-based
+    const parsed = new Date(year, month - 1, day, 0, 0, 0, 0)
+    return Number.isNaN(parsed.valueOf()) ? null : parsed
   }
 }

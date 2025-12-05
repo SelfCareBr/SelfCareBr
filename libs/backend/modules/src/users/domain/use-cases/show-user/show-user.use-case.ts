@@ -84,7 +84,9 @@ export class ShowUserUseCase {
       updatedAt: user.updatedAt,
     })
 
-    const consultations = await this.consultationsRepository.findManyByUser(input.id)
+    const consultations = await this.consultationsRepository.findManyByUserIncludingCanceled(
+      input.id
+    )
 
     let avatarSignedUrl = null
     if (userWithActivatedSubEntities.props.avatar) {
@@ -93,6 +95,24 @@ export class ShowUserUseCase {
 
       avatarSignedUrl = await this.storageProvider.read(avatarFileName, avatarFolder)
     }
+
+    const psychologistIds = Array.from(
+      new Set(consultations.map((consultation) => consultation.psychologistId))
+    )
+      .map((id) => Uuid.create(id).value as Uuid)
+      .filter(Boolean)
+
+    const psychologists = await this.psychologistsRepository.findMany({
+      filter: { ids: psychologistIds },
+      activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
+        .value as ActivatedStatusFilter,
+    })
+
+    const psychologistMap = new Map(
+      psychologists.map((psychologist) => [psychologist.id.value, psychologist])
+    )
+
+    const psychologistAvatarCache: Record<string, string | null> = {}
 
     const showUser = {
       id: userWithActivatedSubEntities.id.value,
@@ -104,18 +124,19 @@ export class ShowUserUseCase {
       createdByUser,
       consultations: await Promise.all(
         consultations.map(async (consultation) => {
-          const psychologist = await this.psychologistsRepository.findFirst({
-            filter: { id: Uuid.create(consultation.psychologistId).value as Uuid },
-            activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
-              .value as ActivatedStatusFilter,
-          })
+          const psychologist = psychologistMap.get(consultation.psychologistId)
 
           let psychologistAvatar: string | null = null
           if (psychologist?.props.avatar) {
-            psychologistAvatar = await this.storageProvider.read(
-              psychologist.props.avatar,
-              psychologist.avatarFolder
-            )
+            if (psychologistAvatarCache[psychologist.id.value] !== undefined) {
+              psychologistAvatar = psychologistAvatarCache[psychologist.id.value]
+            } else {
+              psychologistAvatar = await this.storageProvider.read(
+                psychologist.props.avatar,
+                psychologist.avatarFolder
+              )
+              psychologistAvatarCache[psychologist.id.value] = psychologistAvatar
+            }
           }
 
           return {

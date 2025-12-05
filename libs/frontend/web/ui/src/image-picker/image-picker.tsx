@@ -19,7 +19,7 @@ export type ImagePickerProps = Omit<ComponentPropsWithRef<'input'>, 'onChange' |
 
 export const ImagePicker = forwardRef<HTMLInputElement, ImagePickerProps>(
   ({ error, uri, onChange, value: _value, ...rest }, forwardedRef) => {
-    const localRef = useRef<HTMLInputElement | null>()
+    const localRef = useRef<HTMLInputElement | null>(null)
 
     const hasError = !!error
 

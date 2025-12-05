@@ -144,7 +144,11 @@ export function SignInScreen() {
   }
 
   const isUserLogged = account?.type === 'user' ? !!account.user?.id : !!account?.psychologist?.id
-  if (isUserLogged) return <Navigate to={'/administracao'} />
+  if (isUserLogged) {
+    const redirectPath =
+      account?.type === 'psychologist' ? '/psicologos/minhas-consultas' : '/psicologos'
+    return <Navigate to={redirectPath} />
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background">

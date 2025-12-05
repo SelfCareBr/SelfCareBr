@@ -8,9 +8,10 @@ const VALID_DDD = [
 ]
 
 export function isPhoneValid(phone: string) {
-  const digits = phone.replace(/\D/g, '')
-
-  if (digits.length < 12) return false
+  const trimmedPhone = phone.trim()
+  if (trimmedPhone.startsWith('+') && !trimmedPhone.startsWith('+55')) {
+    return false
+  }
 
   const formattedPhone = phoneFormatter(phone)
 
@@ -41,7 +42,6 @@ function isBrazilianNumber(formattedPhone: string) {
 }
 
 function isMobileNumber(formattedPhone: string) {
-  // In Brazil, mobile numbers have the ninth digit
   const ninthDigit = formattedPhone.at(4)
   return ninthDigit === '9'
 }

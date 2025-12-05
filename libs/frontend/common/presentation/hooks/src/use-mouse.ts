@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useRef, useState } from 'react'
+import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 export function useMouse<T extends HTMLElement>(
   options: { resetOnExit?: boolean } = { resetOnExit: false }
@@ -7,7 +7,7 @@ export function useMouse<T extends HTMLElement>(
 
   const ref = useRef<T>(null)
 
-  const setMousePosition = (event: MouseEvent<HTMLElement>) => {
+  const setMousePosition = useCallback((event: MouseEvent<HTMLElement>) => {
     if (ref.current) {
       const rect = event.currentTarget.getBoundingClientRect()
 
@@ -25,20 +25,22 @@ export function useMouse<T extends HTMLElement>(
     } else {
       setPosition({ x: event.clientX, y: event.clientY })
     }
-  }
+  }, [])
 
   const resetMousePosition = () => setPosition({ x: 0, y: 0 })
 
   useEffect(() => {
     const element = ref?.current ? ref.current : document
-    element.addEventListener('mousemove', setMousePosition as any)
-    if (options.resetOnExit) element.addEventListener('mouseleave', resetMousePosition as any)
+    const mouseMoveListener = (evt: Event) =>
+      setMousePosition(evt as unknown as MouseEvent<HTMLElement>)
+    element.addEventListener('mousemove', mouseMoveListener)
+    if (options.resetOnExit) element.addEventListener('mouseleave', resetMousePosition)
 
     return () => {
-      element.removeEventListener('mousemove', setMousePosition as any)
-      if (options.resetOnExit) element.removeEventListener('mouseleave', resetMousePosition as any)
+      element.removeEventListener('mousemove', mouseMoveListener)
+      if (options.resetOnExit) element.removeEventListener('mouseleave', resetMousePosition)
     }
-  }, [ref.current])
+  }, [ref, options.resetOnExit, setMousePosition])
 
   return { ref, ...position }
 }

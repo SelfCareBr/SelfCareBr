@@ -52,6 +52,10 @@ export class InMemoryConsultationsRepository implements ConsultationsRepositoryI
     return this.items.filter((c) => c.userId === userId.value && !c.deletedAt)
   }
 
+  async findManyByUserIncludingCanceled(userId: Uuid): Promise<Consultation[]> {
+    return this.items.filter((c) => c.userId === userId.value)
+  }
+
   async findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]> {
     return this.items.filter((c) => c.psychologistId === psychologistId.value && !c.deletedAt)
   }

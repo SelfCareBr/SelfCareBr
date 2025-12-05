@@ -80,7 +80,7 @@ describe('Controller - UpdatePsychologistAvailabilities', () => {
       })
 
     expect(response.statusCode).toBe(400)
-    expect(response.body.error.name).toEqual('InvalidArrayError')
+    expect(response.body.error.name).toEqual('DuplicatedAvailabilityTimeError')
   })
 
   test('Deve obter erro se não estiver autenticado', async () => {

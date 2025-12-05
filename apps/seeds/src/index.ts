@@ -2,11 +2,15 @@
 
 import { prisma } from '@backend/shared/database'
 
+import { consultationsSeed } from './consultations.seed'
+import { psychologistsSeed } from './psychologists.seed'
 import { usersSeed } from './users.seed'
 
 async function runSeeds() {
   try {
-    await usersSeed()
+    const users = await usersSeed()
+    const psychologists = await psychologistsSeed()
+    await consultationsSeed(users, psychologists)
     console.log('🟢 Seeds executadas com sucesso!')
   } catch (err) {
     console.log('🔴 Erro ao executar seeds!')

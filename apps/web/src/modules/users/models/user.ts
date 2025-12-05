@@ -19,6 +19,16 @@ export type UserModel = {
     id: string
     name: string
   }
+  consultations?: Array<{
+    id: string
+    scheduledAt: string
+    status: string
+    psychologist: {
+      id: string
+      name: string
+      avatar: string | null
+    }
+  }>
 }
 
 export const makeFakeUserModel = (props?: Partial<UserModel>): UserModel => {

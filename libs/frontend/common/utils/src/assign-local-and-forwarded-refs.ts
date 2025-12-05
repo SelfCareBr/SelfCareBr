@@ -1,19 +1,19 @@
 import { ForwardedRef, MutableRefObject } from 'react'
 
-export function assignLocalAndForwardedRefs(
-  localRef: MutableRefObject<unknown>,
-  forwardedRef: ForwardedRef<any>
+export function assignLocalAndForwardedRefs<T = unknown>(
+  localRef: MutableRefObject<T | null>,
+  forwardedRef: ForwardedRef<T>
 ) {
-  return (ref: unknown) => {
+  return (ref: T | null) => {
     localRef.current = ref
 
     if (typeof forwardedRef === 'function') {
-      forwardedRef(ref)
+      forwardedRef(ref as T | null)
       return
     }
 
-    if (forwardedRef !== null) {
-      forwardedRef.current = ref
+    if (forwardedRef) {
+      forwardedRef.current = ref as T | null
     }
   }
 }

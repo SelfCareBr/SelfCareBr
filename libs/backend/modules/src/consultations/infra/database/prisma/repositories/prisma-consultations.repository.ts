@@ -80,6 +80,17 @@ export class PrismaConsultationsRepository implements ConsultationsRepositoryInt
     return models.map((model) => ConsultationMapper.toDomain(model))
   }
 
+  async findManyByUserIncludingCanceled(userId: Uuid): Promise<Consultation[]> {
+    const prisma = this.clientManager.getClient()
+
+    const models = await prisma.consultationModel.findMany({
+      where: { userId: userId.value },
+      orderBy: { scheduledAt: 'asc' },
+    })
+
+    return models.map((model) => ConsultationMapper.toDomain(model))
+  }
+
   async findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]> {
     const prisma = this.clientManager.getClient()
 

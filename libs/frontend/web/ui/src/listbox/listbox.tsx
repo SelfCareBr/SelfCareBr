@@ -4,7 +4,6 @@ import {
   forwardRef,
   Fragment,
   ReactNode,
-  Ref,
   useContext,
   useRef,
 } from 'react'
@@ -36,39 +35,38 @@ export const ListboxRoot = ({ children, ...props }: ComponentProps<typeof Headle
   )
 }
 
-export const ListboxOptions = forwardRef<
-  Ref<typeof HeadlessListbox.Options>,
-  ComponentProps<typeof HeadlessListbox.Options>
->(({ children, ...props }, ref) => {
-  const localRef = useRef<HTMLDivElement | null>(null)
+export const ListboxOptions = forwardRef<HTMLUListElement, ComponentProps<'ul'>>(
+  ({ children, ...props }, ref) => {
+    const localRef = useRef<HTMLUListElement | null>(null)
 
-  const afterEnter = () =>
-    localRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'end',
-    })
+    const afterEnter = () =>
+      localRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'end',
+      })
 
-  return (
-    <Transition
-      as={Fragment}
-      leave="transition ease-in duration-100"
-      leaveFrom="opacity-100"
-      leaveTo="opacity-0"
-      afterEnter={afterEnter}
-    >
-      <HeadlessListbox.Options
-        className="absolute z-10 mt-1 w-full  pb-2"
-        ref={assignLocalAndForwardedRefs(localRef, ref)}
-        {...props}
+    return (
+      <Transition
+        as={Fragment}
+        leave="transition ease-in duration-100"
+        leaveFrom="opacity-100"
+        leaveTo="opacity-0"
+        afterEnter={afterEnter}
       >
-        <div className="max-h-60 overflow-auto rounded-md bg-shape shadow-lg">
-          {children as ReactNode}
-        </div>
-      </HeadlessListbox.Options>
-    </Transition>
-  )
-})
+        <HeadlessListbox.Options
+          className="absolute z-10 mt-1 w-full  pb-2"
+          ref={assignLocalAndForwardedRefs(localRef, ref)}
+          {...props}
+        >
+          <div className="max-h-60 overflow-auto rounded-md bg-shape shadow-lg">
+            {children as ReactNode}
+          </div>
+        </HeadlessListbox.Options>
+      </Transition>
+    )
+  }
+)
 
 export const ListboxOption = (props: ComponentProps<typeof HeadlessListbox.Option>) => {
   return (

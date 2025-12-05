@@ -18,5 +18,6 @@ export interface ConsultationsRepositoryInterface {
   findByPsychologistAndDate(input: FindBySlotInput): Promise<Consultation | null>
   findByUserAndDate(input: FindByUserSlotInput): Promise<Consultation | null>
   findManyByUser(userId: Uuid): Promise<Consultation[]>
+  findManyByUserIncludingCanceled(userId: Uuid): Promise<Consultation[]>
   findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]>
 }

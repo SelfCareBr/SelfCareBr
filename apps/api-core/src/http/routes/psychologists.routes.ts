@@ -29,7 +29,7 @@ const psychologistsRoutes = Router()
 psychologistsRoutes.get(
   '/',
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
-  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST, UserType.USER])),
   adaptExpressRoute(makeListPsychologistsController())
 )
 
@@ -98,7 +98,7 @@ psychologistsRoutes.patch(
 psychologistsRoutes.get(
   '/:psychologistId',
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
-  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST, UserType.USER])),
   adaptExpressRoute(makeShowPsychologistController())
 )
 

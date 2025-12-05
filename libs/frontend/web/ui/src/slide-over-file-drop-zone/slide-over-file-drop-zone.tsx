@@ -21,7 +21,7 @@ export type SlideOverFileDropzoneProps = SlideOverFileDropzoneOwnProps &
 
 export const SlideOverFileDropzone = forwardRef<HTMLInputElement, SlideOverFileDropzoneProps>(
   ({ onChange, value, ...props }, forwardedRef) => {
-    const localRef = useRef<HTMLInputElement | null>()
+    const localRef = useRef<HTMLInputElement | null>(null)
 
     const currentUri = value ? URL.createObjectURL(value) : undefined
 
