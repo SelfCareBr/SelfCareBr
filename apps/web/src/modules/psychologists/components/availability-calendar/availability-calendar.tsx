@@ -1,6 +1,5 @@
-import { addDays, format, getDay, isSameDay, parseISO, startOfToday } from 'date-fns'
-
 import { BadgeComponent, Chip, EmptyListComponent } from '@frontend/web/ui'
+import { addDays, format, getDay, isSameDay, parseISO, startOfToday } from 'date-fns'
 
 import {
   PsychologistAvailabilityModel,

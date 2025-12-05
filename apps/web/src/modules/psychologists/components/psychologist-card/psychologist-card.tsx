@@ -72,6 +72,7 @@ export function PsychologistCard({
 
             <div className="flex items-center gap-2 text-xs text-text-light">
               <Rating priceLevel={priceLevel} />
+
               <span>Faixa de preço</span>
             </div>
           </div>

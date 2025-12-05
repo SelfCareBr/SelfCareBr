@@ -145,7 +145,9 @@ export function SignInScreen() {
 
   const isUserLogged = account?.type === 'user' ? !!account.user?.id : !!account?.psychologist?.id
   if (isUserLogged) {
-    return <Navigate to="/psicologos" />
+    const redirectPath =
+      account?.type === 'psychologist' ? '/psicologos/minhas-consultas' : '/psicologos'
+    return <Navigate to={redirectPath} />
   }
 
   return (

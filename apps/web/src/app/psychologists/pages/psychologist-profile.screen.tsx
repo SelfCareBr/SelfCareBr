@@ -21,12 +21,12 @@ import {
   startOfToday,
 } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 
-import { toast } from '@/modules/shared/core/utils/toast.util'
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
-import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
 import { useScheduleConsultation } from '@/modules/consultations/hooks/use-schedule-consultation'
+import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
+import { toast } from '@/modules/shared/core/utils/toast.util'
 
 const priceFormatter = currencyMask()
 
@@ -114,6 +114,10 @@ export function PsychologistProfileScreen() {
         <Spinner aria-label="Carregando perfil" size="lg" />
       </div>
     )
+  }
+
+  if (account?.type === 'psychologist') {
+    return <Navigate to="/psicologos/minhas-consultas" replace />
   }
 
   if (!psychologist) {
@@ -352,6 +356,7 @@ export function PsychologistProfileScreen() {
             </div>
           </div>
         </section>
+
         {isConfirmOpen && psychologist && selectedDateTime && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
             <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
@@ -360,8 +365,10 @@ export function PsychologistProfileScreen() {
                   <span className="text-xs uppercase tracking-wide text-text-light">
                     Confirmar agendamento
                   </span>
+
                   <h3 className="text-xl font-semibold text-title">{psychologist.name}</h3>
                 </div>
+
                 <button
                   type="button"
                   className="text-sm text-text-light hover:text-title"
@@ -375,6 +382,7 @@ export function PsychologistProfileScreen() {
               <div className="mt-4 space-y-3 text-sm text-text">
                 <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
                   <span className="text-text-light">Data</span>
+
                   <span className="font-semibold text-title">
                     {format(selectedDateTime, "dd 'de' MMMM, 'às' HH:mm", { locale: ptBR })}
                   </span>
@@ -382,6 +390,7 @@ export function PsychologistProfileScreen() {
 
                 <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
                   <span className="text-text-light">Valor da sessão</span>
+
                   <span className="font-semibold text-title">
                     {priceFormatter.apply(psychologist.pricePerSession)}
                   </span>
@@ -389,6 +398,7 @@ export function PsychologistProfileScreen() {
 
                 <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
                   <span className="text-text-light">Profissional</span>
+
                   <span className="font-semibold text-title">{psychologist.name}</span>
                 </div>
               </div>
@@ -402,6 +412,7 @@ export function PsychologistProfileScreen() {
                 >
                   Voltar
                 </button>
+
                 <button
                   type="button"
                   onClick={handleConfirmSchedule}

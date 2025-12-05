@@ -3,22 +3,35 @@ import { IconContext } from 'react-icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { tv } from 'tailwind-variants'
 
+import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+
 import { SidebarMenu } from './components/sidebar-menu'
 import { sidebarMenusConfig } from './config/sidebar-menus.config'
 
 export function SideBarComponent() {
   const navigate = useNavigate()
+  const { account } = useAuth()
 
   const { pathname } = useLocation()
 
   const { subMenu } = sidebarStyles()
+
+  const menus =
+    account?.type === 'psychologist'
+      ? [
+          {
+            title: 'Minhas consultas',
+            path: '/psicologos/minhas-consultas',
+          },
+        ]
+      : sidebarMenusConfig
 
   return (
     <aside className="h-fit min-h-full w-56 border-r-[0.5px] border-stroke pl-6 pr-2">
       <IconContext.Provider value={{ className: 'h-6 w-6' }}>
         <SelfCareLogo className="mx-auto mt-6" />
 
-        {sidebarMenusConfig.map(({ submenus, ...props }) => (
+        {menus.map(({ submenus, ...props }) => (
           <SidebarMenu
             key={props.path}
             {...props}

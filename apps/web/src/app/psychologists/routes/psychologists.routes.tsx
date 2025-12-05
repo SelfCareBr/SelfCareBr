@@ -1,11 +1,22 @@
 import { RouteObject } from 'react-router-dom'
 
-import { PsychologistsCatalogScreen } from '../pages/psychologists-catalog.screen'
+import { PsychologistAgendaScreen } from '../pages/psychologist-agenda.screen'
 import { PsychologistProfileScreen } from '../pages/psychologist-profile.screen'
+import { PsychologistsCatalogScreen } from '../pages/psychologists-catalog.screen'
 
 export const psychologistsRoutes: RouteObject = {
   path: 'psicologos',
   children: [
+    {
+      path: 'minhas-consultas',
+      Component: PsychologistAgendaScreen,
+      handle: {
+        searchBarConfig: {
+          title: 'Minhas consultas',
+          hidden: true,
+        },
+      },
+    },
     {
       index: true,
       Component: PsychologistsCatalogScreen,

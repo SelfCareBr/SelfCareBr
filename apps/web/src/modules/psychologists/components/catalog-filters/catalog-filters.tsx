@@ -38,6 +38,7 @@ export function CatalogFilters({
 
           <div className="flex flex-col">
             <span className="text-sm text-text-light">Filtros rápidos</span>
+
             <strong className="text-base text-title">Especialidades e ordenação</strong>
           </div>
         </div>
@@ -46,6 +47,7 @@ export function CatalogFilters({
           <Listbox value={sortBy} onChange={onSortChange}>
             <Listbox.Button className="flex min-w-52 items-center gap-2 rounded-xl border border-stroke bg-background px-3 py-2 text-sm text-text shadow-sm">
               <Listbox.ValueOrPlaceholder placeholder="Ordenar por" format={formatSortValue} />
+
               <Listbox.Chevron />
             </Listbox.Button>
 

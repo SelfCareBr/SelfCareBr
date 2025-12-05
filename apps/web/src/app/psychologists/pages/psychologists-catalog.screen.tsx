@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 
 import { compareStrings } from '@frontend/common/utils'
 import { AnimatedIcon, BadgeComponent, EmptyListComponent } from '@frontend/web/ui'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 
+import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { CatalogFilters } from '@/modules/psychologists/components/catalog-filters/catalog-filters'
 import { PsychologistCard } from '@/modules/psychologists/components/psychologist-card/psychologist-card'
 import { useListPsychologists } from '@/modules/psychologists/hooks/use-list-psychologists'
@@ -34,6 +35,7 @@ const sortPsychologists = (list: PsychologistModel[] = [], sortBy: SortOption) =
 
 export function PsychologistsCatalogScreen() {
   const navigate = useNavigate()
+  const { account } = useAuth()
   const { psychologists, isLoading, isFetching } = useListPsychologists()
   const { search, clear } = useSearchBar()
 
@@ -104,6 +106,10 @@ export function PsychologistsCatalogScreen() {
   const handleOpenPsychologist = (psychologist: PsychologistModel) =>
     navigate(`/psicologos/${psychologist.id}`)
 
+  if (account?.type === 'psychologist') {
+    return <Navigate to="/psicologos/minhas-consultas" replace />
+  }
+
   return (
     <main className="flex h-full flex-1 flex-col overflow-auto pb-6">
       <div className="px-6">
@@ -111,14 +117,16 @@ export function PsychologistsCatalogScreen() {
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3">
               <h1 className="font-serif text-4xl text-title">Psicólogos</h1>
+
               <BadgeComponent className="bg-primary/10 text-primary">
                 {psychologists.length} ativos
               </BadgeComponent>
             </div>
 
             {isFetching && (
-              <div className="flex items-center gap-2 text-text-light text-sm">
+              <div className="flex items-center gap-2 text-sm text-text-light">
                 <AnimatedIcon.Ellipses className="size-5 text-primary" />
+
                 <span className="text-xs uppercase tracking-wide">Atualizando lista</span>
               </div>
             )}
@@ -139,6 +147,7 @@ export function PsychologistsCatalogScreen() {
           {isLoading ? (
             <div className="flex h-96 flex-col items-center justify-center gap-4">
               <AnimatedIcon.Ellipses className="size-24 text-primary" />
+
               <span className="text-text-light">Carregando catálogo de psicólogos</span>
             </div>
           ) : filteredPsychologists.length === 0 ? (
