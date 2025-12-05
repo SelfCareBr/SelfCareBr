@@ -1,6 +1,5 @@
 import { appConfig } from '@backend/shared/config'
 import { JsonWebTokenJwtProvider } from '@backend/shared/providers'
-import { randomUUID } from 'node:crypto'
 import {
   CreatedAt,
   DeletedAt,
@@ -17,6 +16,7 @@ import {
   UpdatedAt,
   Jwt,
 } from '@backend/shared/value-objects'
+import { randomUUID } from 'node:crypto'
 
 import { Psychologist, PsychologistAvailability } from '.'
 

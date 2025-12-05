@@ -1,5 +1,6 @@
 export enum JobQueue {
   Message = 'Message',
+  WalletTransaction = 'WalletTransaction',
 }
 
 export abstract class Job {

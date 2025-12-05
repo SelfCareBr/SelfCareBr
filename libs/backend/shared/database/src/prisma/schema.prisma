@@ -117,6 +117,28 @@ model WalletModel {
 
   user         UserModel?         @relation("UserWallet")
   psychologist PsychologistModel? @relation("PsychologistWallet")
+  outgoingTransactions WalletTransactionModel[] @relation("SourceWallet")
+  incomingTransactions WalletTransactionModel[] @relation("DestinationWallet")
 
   @@map("wallets")
+}
+
+model WalletTransactionModel {
+  id                 String   @id
+  type               String
+  status             String
+  amount             Int
+  sourceWalletId     String?
+  destinationWalletId String?
+  referenceId        String?
+  errorMessage       String?
+  createdAt          DateTime
+  updatedAt          DateTime
+
+  sourceWallet      WalletModel? @relation("SourceWallet", fields: [sourceWalletId], references: [id])
+  destinationWallet WalletModel? @relation("DestinationWallet", fields: [destinationWalletId], references: [id])
+
+  @@index([sourceWalletId])
+  @@index([destinationWalletId])
+  @@map("wallet_transactions")
 }
