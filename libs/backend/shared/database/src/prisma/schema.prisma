@@ -104,3 +104,12 @@ model ConsultationModel {
   @@unique([psychologistId, scheduledAt])
   @@map("consultations")
 }
+
+model WalletModel {
+  id        String   @id
+  balance   Int
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@map("wallets")
+}
