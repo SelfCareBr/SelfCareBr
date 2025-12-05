@@ -15,7 +15,7 @@ describe('Mapper - Consultation', () => {
       status: entity.status,
       createdAt: entity.createdAt.value,
       updatedAt: entity.updatedAt.value,
-      deletedAt: entity.deletedAt?.value ?? null,
+      deletedAt: entity.deletedAt ?? null,
     })
   })
 

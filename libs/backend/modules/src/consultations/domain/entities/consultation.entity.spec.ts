@@ -62,6 +62,6 @@ describe('Entity - Consultation', () => {
     consultation.cancel(deletedAt)
 
     expect(consultation.status).toEqual(ConsultationStatusTypes.COMPLETED)
-    expect(consultation.deletedAt?.value).toEqual(deletedAt.value)
+    expect(consultation.deletedAt).toEqual(deletedAt.value)
   })
 })

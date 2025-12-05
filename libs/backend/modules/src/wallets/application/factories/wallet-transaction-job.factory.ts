@@ -5,9 +5,9 @@ import {
   PrismaTransactionScope,
 } from '@backend/shared/database'
 
+import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 import { PrismaWalletTransactionsRepository, PrismaWalletsRepository } from '../../infra/database'
 import { WalletTransactionJob } from '../jobs/wallet-transaction.job'
-import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 
 export function makeWalletTransactionJob() {
   const contextProvider = makeContextProvider()

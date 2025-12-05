@@ -2,9 +2,10 @@ import { WalletTransactionType, WalletTransactionTypeTypes } from './wallet-tran
 
 describe('WalletTransactionType', () => {
   test('should create valid value object', () => {
-    const vo = WalletTransactionType.create(WalletTransactionTypeTypes.DEPOSIT).value
+    const vo = WalletTransactionType.create(WalletTransactionTypeTypes.DEPOSIT)
+      .value as WalletTransactionType
 
-    expect(vo?.value).toBe(WalletTransactionTypeTypes.DEPOSIT)
+    expect(vo.value).toBe(WalletTransactionTypeTypes.DEPOSIT)
   })
 
   test('should reject invalid value', () => {

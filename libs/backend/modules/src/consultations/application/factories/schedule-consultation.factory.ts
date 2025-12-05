@@ -1,21 +1,21 @@
 import { Controller } from '@backend/shared/application'
+import { QueueProviderInterface } from '@backend/shared/contracts'
 import {
   PrismaClientManager,
   PrismaTransactionScope,
   makeContextProvider,
   prisma,
 } from '@backend/shared/database'
-import { QueueProviderInterface } from '@backend/shared/contracts'
 import { makeQueueProvider } from '@backend/shared/providers'
 
 import { PrismaPsychologistsRepository } from '../../../psychologists/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
-import { ScheduleConsultationUseCase } from '../../domain/use-cases/schedule-consultation'
-import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories'
 import {
   PrismaWalletTransactionsRepository,
   PrismaWalletsRepository,
 } from '../../../wallets/infra/database'
+import { ScheduleConsultationUseCase } from '../../domain/use-cases/schedule-consultation'
+import { PrismaConsultationsRepository } from '../../infra/database/prisma/repositories'
 import { ScheduleConsultationController } from '../controllers/schedule-consultation'
 
 export function makeScheduleConsultationController(): Controller {

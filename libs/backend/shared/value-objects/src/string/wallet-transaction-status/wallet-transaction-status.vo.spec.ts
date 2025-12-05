@@ -5,9 +5,10 @@ import {
 
 describe('WalletTransactionStatus', () => {
   test('should create valid value object', () => {
-    const vo = WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING).value
+    const vo = WalletTransactionStatus.create(WalletTransactionStatusTypes.PENDING)
+      .value as WalletTransactionStatus
 
-    expect(vo?.value).toBe(WalletTransactionStatusTypes.PENDING)
+    expect(vo.value).toBe(WalletTransactionStatusTypes.PENDING)
   })
 
   test('should reject invalid value', () => {
