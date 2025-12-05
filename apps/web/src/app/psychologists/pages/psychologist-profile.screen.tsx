@@ -23,12 +23,16 @@ import {
 import { ptBR } from 'date-fns/locale'
 import { useParams } from 'react-router-dom'
 
+import { toast } from '@/modules/shared/core/utils/toast.util'
+import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
+import { useScheduleConsultation } from '@/modules/consultations/hooks/use-schedule-consultation'
 
 const priceFormatter = currencyMask()
 
 export function PsychologistProfileScreen() {
   const { psychologistId = '' } = useParams()
+  const { account } = useAuth()
   const { psychologist, isLoading, isFetching } = useShowPsychologist(psychologistId)
 
   const today = startOfToday()
@@ -36,6 +40,9 @@ export function PsychologistProfileScreen() {
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(today)
   const [selectedSlot, setSelectedSlot] = useState<string | undefined>()
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+
+  const { scheduleConsultation, isLoading: isScheduling } = useScheduleConsultation()
 
   const calendarDays = useMemo(
     () =>
@@ -91,6 +98,14 @@ export function PsychologistProfileScreen() {
     }
   }, [getSlotsForDate, selectedDate, selectedSlot])
 
+  const selectedDateTime = useMemo(() => {
+    if (!selectedDate || !selectedSlot) return null
+    const [hour, minute] = selectedSlot.split(':').map(Number)
+    const dateTime = new Date(selectedDate)
+    dateTime.setHours(hour, minute, 0, 0)
+    return dateTime
+  }, [selectedDate, selectedSlot])
+
   const visibleDays = useMemo(() => calendarDays, [calendarDays])
 
   if (isLoading) {
@@ -120,6 +135,23 @@ export function PsychologistProfileScreen() {
     if (isSameDay(date, today)) return 'Hoje'
     if (isSameDay(date, addDays(today, 1))) return 'Amanhã'
     return format(date, 'EEE', { locale: ptBR })
+  }
+
+  const handleConfirmSchedule = async () => {
+    if (!psychologist || !selectedDate || !selectedSlot) return
+    if (!selectedDateTime || Number.isNaN(selectedDateTime.getTime())) {
+      toast.error('Não foi possível ler a data selecionada. Escolha novamente o horário.')
+      return
+    }
+
+    await scheduleConsultation({
+      psychologistId: psychologist.id,
+      date: format(selectedDate, 'yyyy-MM-dd'),
+      timeSlot: selectedSlot,
+      userId: account?.type === 'user' ? account.user.id : undefined,
+    })
+
+    setIsConfirmOpen(false)
   }
 
   return (
@@ -225,14 +257,15 @@ export function PsychologistProfileScreen() {
 
               <button
                 type="button"
-                disabled={!selectedDate || !selectedSlot}
+                disabled={!selectedDate || !selectedSlot || isScheduling}
+                onClick={() => setIsConfirmOpen(true)}
                 className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                  selectedDate && selectedSlot
+                  selectedDate && selectedSlot && !isScheduling
                     ? 'bg-primary text-white shadow-sm hover:bg-primary/90'
                     : 'cursor-not-allowed bg-stroke text-text-light'
                 }`}
               >
-                Confirmar agendamento
+                {isScheduling ? 'Agendando...' : 'Confirmar agendamento'}
               </button>
             </div>
 
@@ -277,26 +310,29 @@ export function PsychologistProfileScreen() {
                         <span className="text-sm text-text-light">Sem horários disponíveis.</span>
                       ) : (
                         <div className="flex flex-wrap gap-2">
-                          {availableSlots.map((slot) => {
-                            const isSelectedSlot = isSelected && selectedSlot === slot
-                            return (
-                              <button
-                                type="button"
-                                key={`${day.toISOString()}-${slot}`}
-                                onClick={() => {
-                                  setSelectedDate(day)
-                                  setSelectedSlot(slot)
-                                }}
-                                className={`rounded-lg border px-3 py-2 text-sm transition ${
-                                  isSelectedSlot
-                                    ? 'border-primary bg-primary text-white shadow-sm'
-                                    : 'border-primary/20 bg-primary/5 text-primary hover:border-primary hover:bg-primary/10'
-                                }`}
-                              >
-                                {slot}
-                              </button>
-                            )
-                          })}
+                          {availableSlots
+                            .slice()
+                            .sort()
+                            .map((slot) => {
+                              const isSelectedSlot = isSelected && selectedSlot === slot
+                              return (
+                                <button
+                                  type="button"
+                                  key={`${day.toISOString()}-${slot}`}
+                                  onClick={() => {
+                                    setSelectedDate(day)
+                                    setSelectedSlot(slot)
+                                  }}
+                                  className={`rounded-lg border px-3 py-2 text-sm transition ${
+                                    isSelectedSlot
+                                      ? 'border-primary bg-primary text-white shadow-sm'
+                                      : 'border-primary/20 bg-primary/5 text-primary hover:border-primary hover:bg-primary/10'
+                                  }`}
+                                >
+                                  {slot}
+                                </button>
+                              )
+                            })}
                         </div>
                       )}
                     </div>
@@ -316,6 +352,72 @@ export function PsychologistProfileScreen() {
             </div>
           </div>
         </section>
+        {isConfirmOpen && psychologist && selectedDateTime && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col">
+                  <span className="text-xs uppercase tracking-wide text-text-light">
+                    Confirmar agendamento
+                  </span>
+                  <h3 className="text-xl font-semibold text-title">{psychologist.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  className="text-sm text-text-light hover:text-title"
+                  onClick={() => setIsConfirmOpen(false)}
+                  disabled={isScheduling}
+                >
+                  Fechar
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3 text-sm text-text">
+                <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
+                  <span className="text-text-light">Data</span>
+                  <span className="font-semibold text-title">
+                    {format(selectedDateTime, "dd 'de' MMMM, 'às' HH:mm", { locale: ptBR })}
+                  </span>
+                </div>
+
+                <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
+                  <span className="text-text-light">Valor da sessão</span>
+                  <span className="font-semibold text-title">
+                    {priceFormatter.apply(psychologist.pricePerSession)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between rounded-xl border border-stroke px-3 py-2">
+                  <span className="text-text-light">Profissional</span>
+                  <span className="font-semibold text-title">{psychologist.name}</span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  className="rounded-xl border border-stroke px-4 py-2 text-sm font-semibold text-text hover:border-primary"
+                  onClick={() => setIsConfirmOpen(false)}
+                  disabled={isScheduling}
+                >
+                  Voltar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmSchedule}
+                  disabled={isScheduling}
+                  className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                    isScheduling
+                      ? 'cursor-not-allowed bg-stroke text-text-light'
+                      : 'bg-primary text-white shadow-sm hover:bg-primary/90'
+                  }`}
+                >
+                  {isScheduling ? 'Agendando...' : 'Confirmar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   )

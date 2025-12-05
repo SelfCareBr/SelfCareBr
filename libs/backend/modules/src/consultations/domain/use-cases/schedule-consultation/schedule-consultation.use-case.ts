@@ -123,7 +123,13 @@ export class ScheduleConsultationUseCase {
     const minutes = Number(timeSlot.value.split(':')[1])
 
     const scheduledAt = new Date(
-      Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, 0, 0)
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      hours,
+      minutes,
+      0,
+      0
     )
 
     return scheduledAt
@@ -132,6 +138,6 @@ export class ScheduleConsultationUseCase {
   private getWeekDayString(date: Date) {
     const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-    return weekDays[date.getUTCDay()]
+    return weekDays[date.getDay()]
   }
 }
