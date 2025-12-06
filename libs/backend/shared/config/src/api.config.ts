@@ -17,6 +17,12 @@ if (process.env.NODE_ENV !== NodeEnvTypes.TEST) {
 
 export const apiConfig = {
   url: process.env.API_URL ?? 'localhost',
+  host: (() => {
+    const raw = (process.env.API_HOST ?? '0.0.0.0').toLowerCase()
+    if (raw === 'local') return '127.0.0.1'
+    if (raw === 'public' || raw === 'accessible') return '0.0.0.0'
+    return process.env.API_HOST ?? '0.0.0.0'
+  })(),
   port: process.env.API_PORT ? Number(process.env.API_PORT) : 8080,
   baseUrl: '/api/v1',
   env: process.env.API_ENV ?? ApiEnvTypes.DEVELOPMENT,
