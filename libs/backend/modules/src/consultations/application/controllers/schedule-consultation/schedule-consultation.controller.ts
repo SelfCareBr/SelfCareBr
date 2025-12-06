@@ -24,7 +24,7 @@ export class ScheduleConsultationController implements Controller {
   constructor(private scheduleConsultationUseCase: ScheduleConsultationUseCase) {}
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse<ScheduleConsultationModel>> {
-    const { psychologistId, date, timeSlot } = httpRequest.body ?? {}
+    const { psychologistId, date, timeSlot, timezoneOffsetMinutes } = httpRequest.body ?? {}
     const userId = httpRequest.user?.id as Uuid
 
     const psychologistIdOrError = Uuid.create(psychologistId)
@@ -36,11 +36,19 @@ export class ScheduleConsultationController implements Controller {
     const timeSlotOrError = Time.create(timeSlot)
     if (timeSlotOrError.isLeft()) return unprocessableEntity(timeSlotOrError.value)
 
+    const parsedTimezoneOffset = this.parseTimezoneOffset(timezoneOffsetMinutes)
+    if (parsedTimezoneOffset === null) {
+      return unprocessableEntity(
+        new ValueObjectValueInvalidError(timezoneOffsetMinutes, 'TimezoneOffsetMinutes')
+      )
+    }
+
     const result = await this.scheduleConsultationUseCase.execute({
       userId,
       psychologistId: psychologistIdOrError.value,
       date: parsedDate,
       timeSlot: timeSlotOrError.value,
+      timezoneOffsetMinutes: parsedTimezoneOffset ?? 0,
     })
 
     if (result.isLeft()) return badRequest(result.value)
@@ -57,5 +65,13 @@ export class ScheduleConsultationController implements Controller {
     // month in JS Date is 0-based
     const parsed = new Date(year, month - 1, day, 0, 0, 0, 0)
     return Number.isNaN(parsed.valueOf()) ? null : parsed
+  }
+
+  private parseTimezoneOffset(offset: unknown): number | null {
+    if (offset === undefined || offset === null) return 0
+    const parsed = Number(offset)
+    if (!Number.isFinite(parsed)) return null
+
+    return parsed
   }
 }

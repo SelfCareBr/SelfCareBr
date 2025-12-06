@@ -1,6 +1,12 @@
 /* eslint-disable no-console */
 
-import { PrismaUsersRepository, createFakeUser, User } from '@backend/modules'
+import {
+  PrismaUsersRepository,
+  PrismaWalletsRepository,
+  createFakeUser,
+  createFakeWallet,
+  User,
+} from '@backend/modules'
 import {
   PrismaClientManager,
   PrismaTransactionScope,
@@ -14,6 +20,7 @@ const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prisma, contextProvider)
 const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 const usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 const hashProvider = makeHashProvider()
 
 export async function usersSeed(): Promise<User[]> {
@@ -27,6 +34,7 @@ export async function usersSeed(): Promise<User[]> {
       email: faker.internet.email({ firstName: 'Thiago', lastName: 'Simoes' }),
       password: hashedPassword,
     })
+    await walletsRepository.save(createFakeWallet({ id: creator.walletId, balance: 50000 }))
     await usersRepository.save(creator)
 
     const users: User[] = [creator]
@@ -96,6 +104,7 @@ export async function usersSeed(): Promise<User[]> {
     )
 
     for (const e of users) {
+      await walletsRepository.save(createFakeWallet({ id: e.walletId, balance: 50000 }))
       await usersRepository.save(e)
     }
 

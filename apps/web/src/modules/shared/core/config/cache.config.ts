@@ -17,5 +17,6 @@ export const cacheConfig = {
     listCategories: 'listCategories',
     showCategory: 'showCategory',
     showEstablishmentsCoupon: 'ShowEstablishmentsCoupon',
+    wallet: 'wallet',
   },
 }

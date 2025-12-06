@@ -15,10 +15,11 @@ const pool = new pg.Pool({
 
 const isJest = Boolean(process.env.JEST_WORKER_ID)
 const useRealPrismaClient = process.env.USE_REAL_PRISMA_CLIENT === 'true'
+const isTestRuntime = isJest || appConfig.node.env === appConfigTypes.node.TEST
 
-// In tests we stub PrismaClient because @prisma/client isn't generated in CI unit runs
 const shouldUseStub =
-  !useRealPrismaClient && (appConfig.node.env === appConfigTypes.node.TEST || isJest)
+  !useRealPrismaClient &&
+  (isTestRuntime || typeof PrismaClient !== 'function' || PrismaClient === (undefined as any))
 
 const prisma = shouldUseStub
   ? ({} as unknown as PrismaClient)

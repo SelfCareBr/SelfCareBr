@@ -7,9 +7,16 @@ import { ConsultationsRepositoryInterface } from '../../../../consultations/doma
 import { InMemoryConsultationsRepository } from '../../../../consultations/infra/database/in-memory'
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
-import { PsychologistsRepositoryInterface, createFakePsychologist } from '../../../domain'
+import {
+  PsychologistsRepositoryInterface,
+  PsychologistReviewsRepositoryInterface,
+  createFakePsychologist,
+} from '../../../domain'
 import { ShowPsychologistUseCase } from '../../../domain/use-cases/show-psychologist'
-import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
+import {
+  InMemoryPsychologistReviewsRepository,
+  InMemoryPsychologistsRepository,
+} from '../../../infra/database/in-memory'
 import { ShowPsychologistController } from './show-psychologist.controller'
 
 let storageProvider: StorageProviderInterface
@@ -17,6 +24,7 @@ let showPsychologistController: ShowPsychologistController
 let psychologistsRepository: PsychologistsRepositoryInterface
 let consultationsRepository: ConsultationsRepositoryInterface
 let usersRepository: UsersRepositoryInterface
+let reviewsRepository: PsychologistReviewsRepositoryInterface
 
 describe('Controller - ShowPsychologist', () => {
   beforeEach(() => {
@@ -24,11 +32,13 @@ describe('Controller - ShowPsychologist', () => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     consultationsRepository = new InMemoryConsultationsRepository()
     usersRepository = new InMemoryUsersRepository()
+    reviewsRepository = new InMemoryPsychologistReviewsRepository()
 
     const showPsychologistUseCase = new ShowPsychologistUseCase(
       psychologistsRepository,
       consultationsRepository,
       usersRepository,
+      reviewsRepository,
       storageProvider
     )
 

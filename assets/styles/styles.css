@@ -42,7 +42,8 @@
 
 html {
   background: rgb(var(--color-background));
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 @layer base {

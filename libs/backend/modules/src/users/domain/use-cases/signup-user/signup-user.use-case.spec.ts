@@ -103,7 +103,8 @@ describe('UseCase - SignupUser', () => {
     expect(result?.createdAt.value).toBeInstanceOf(Date)
     expect(result?.updatedAt.value).toBeInstanceOf(Date)
     expect(result?.walletId).toBeDefined()
-    const wallet = await walletsRepository.findById(result!.props.walletId!)
+    const walletId = result?.props.walletId
+    const wallet = walletId ? await walletsRepository.findById(walletId) : null
     expect(wallet?.balance).toBe(0)
   })
 

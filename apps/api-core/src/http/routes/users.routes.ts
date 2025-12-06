@@ -13,6 +13,7 @@ import {
   makeUpdateUserProfileAvatarController,
   makeUpdateUserProfilePasswordController,
   makeRequestWithdrawController,
+  makeGetWalletController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -86,6 +87,13 @@ usersRoutes.patch(
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
   adaptExpressRoute(makeUpdateUserProfilePasswordController())
+)
+
+usersRoutes.get(
+  '/wallet',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeGetWalletController('user'))
 )
 
 usersRoutes.get(

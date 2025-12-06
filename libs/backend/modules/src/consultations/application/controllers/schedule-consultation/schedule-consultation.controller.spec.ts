@@ -75,6 +75,26 @@ describe('Controller - ScheduleConsultation', () => {
     expect(data.consultation?.psychologistId).toBe(psychologist.id.value)
   })
 
+  test('Deve retornar erro ao receber timezoneOffsetMinutes inválido', async () => {
+    const user = createFakeUser()
+    await usersRepository.save(user)
+
+    const request: HttpRequest = {
+      user: { id: user.id },
+      body: {
+        psychologistId: createFakePsychologist().id.value,
+        date: '2025-02-03',
+        timeSlot: '09:00',
+        timezoneOffsetMinutes: 'invalid',
+      },
+    }
+
+    const response = await controller.handle(request)
+
+    expect(response.statusCode).toBe(422)
+    expect(response.data).toBeInstanceOf(ValueObjectValueInvalidError)
+  })
+
   test('Deve obter erro ao receber psychologistId inválido', async () => {
     const request: HttpRequest = {
       user: { id: createFakeUser().id },

@@ -59,4 +59,14 @@ export class InMemoryConsultationsRepository implements ConsultationsRepositoryI
   async findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]> {
     return this.items.filter((c) => c.psychologistId === psychologistId.value && !c.deletedAt)
   }
+
+  async hasCompletedConsultationBetween(userId: Uuid, psychologistId: Uuid): Promise<boolean> {
+    return this.items.some(
+      (c) =>
+        c.userId === userId.value &&
+        c.psychologistId === psychologistId.value &&
+        c.status === 'completed' &&
+        !c.deletedAt
+    )
+  }
 }

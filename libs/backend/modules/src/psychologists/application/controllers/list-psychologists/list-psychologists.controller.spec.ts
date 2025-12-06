@@ -1,19 +1,32 @@
 import { FakeStorageProvider } from '@backend/shared/providers'
 
-import { PsychologistsRepositoryInterface, ListPsychologistsUseCase } from '../../..'
-import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
+import {
+  PsychologistsRepositoryInterface,
+  ListPsychologistsUseCase,
+  PsychologistReviewsRepositoryInterface,
+} from '../../..'
+import {
+  InMemoryPsychologistReviewsRepository,
+  InMemoryPsychologistsRepository,
+} from '../../../infra/database/in-memory'
 import { ListPsychologistsController } from './list-psychologists.controller'
 
 describe('Controller - ListPsychologists', () => {
   let listPsychologistsController: ListPsychologistsController
 
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let reviewsRepository: PsychologistReviewsRepositoryInterface
 
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
+    reviewsRepository = new InMemoryPsychologistReviewsRepository()
 
     const storageProvider = new FakeStorageProvider()
-    const listCitiesUseCase = new ListPsychologistsUseCase(psychologistsRepository, storageProvider)
+    const listCitiesUseCase = new ListPsychologistsUseCase(
+      psychologistsRepository,
+      reviewsRepository,
+      storageProvider
+    )
 
     listPsychologistsController = new ListPsychologistsController(listCitiesUseCase)
   })

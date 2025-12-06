@@ -10,6 +10,7 @@ type ScheduleInput = {
   date: string
   timeSlot: string
   userId?: string
+  timezoneOffsetMinutes?: number
 }
 
 export function useScheduleConsultation() {
@@ -20,16 +21,21 @@ export function useScheduleConsultation() {
 
   const { mutateAsync, isLoading } = useMutation({
     mutationFn,
-    onSuccess(_, { psychologistId, userId }) {
+    onSuccess(_, { psychologistId }) {
       toast.success('Consulta agendada com sucesso')
       queryClient.invalidateQueries({
         queryKey: [cacheConfig.keys.showPsychologist, psychologistId],
       })
-      if (userId) {
-        queryClient.invalidateQueries({
-          queryKey: [cacheConfig.keys.showUser, { userId }],
-        })
-      }
+      // Recarrega dados do usuário logado (ou qualquer showUser em cache)
+      queryClient.invalidateQueries({
+        queryKey: [cacheConfig.keys.showUser],
+        exact: false,
+      })
+      // Também invalida o cache genérico de wallet, caso esteja aberto
+      queryClient.invalidateQueries({
+        queryKey: [cacheConfig.keys.wallet],
+        exact: false,
+      })
     },
     onError(error) {
       toast.error((error as Error).message)

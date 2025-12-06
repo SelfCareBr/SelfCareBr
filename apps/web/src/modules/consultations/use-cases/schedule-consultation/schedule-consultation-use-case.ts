@@ -30,6 +30,7 @@ export class ApiScheduleConsultationUseCase implements ScheduleConsultationUseCa
         psychologistId: input.psychologistId,
         date: input.date,
         timeSlot: input.timeSlot,
+        timezoneOffsetMinutes: input.timezoneOffsetMinutes,
       },
     })
 

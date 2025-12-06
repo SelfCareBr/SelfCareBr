@@ -9,7 +9,10 @@ import {
 
 import { ConsultationsRepositoryInterface } from '../../../../consultations/domain/contracts/database/repositories'
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
-import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
+import {
+  PsychologistReviewsRepositoryInterface,
+  PsychologistsRepositoryInterface,
+} from '../../contracts/database/repositories'
 import { PsychologistAvailabilityPresentation } from '../../entities'
 
 type Input = {
@@ -36,6 +39,14 @@ type ShowPsychologist = {
     scheduledAt: string
     status: string
   }[]
+  ratingAverage: number
+  ratingCount: number
+  reviews: {
+    id: string
+    rating: number
+    comment: string | null
+    createdAt: string
+  }[]
   createdAt: string
 }
 
@@ -49,6 +60,7 @@ export class ShowPsychologistUseCase {
     private psychologistsRepository: PsychologistsRepositoryInterface,
     private consultationsRepository: ConsultationsRepositoryInterface,
     private usersRepository: UsersRepositoryInterface,
+    private reviewsRepository: PsychologistReviewsRepositoryInterface,
     private storageProvider: StorageProviderInterface
   ) {}
 
@@ -63,6 +75,7 @@ export class ShowPsychologistUseCase {
     if (!psychologist) return left(new NotFoundError(ListOfEntities.PSYCHOLOGIST))
 
     const consultations = await this.consultationsRepository.findManyByPsychologist(input.id)
+    const reviews = await this.reviewsRepository.findManyByPsychologist(input.id)
 
     let avatarSignedUrl = null
     if (psychologist.props.avatar) {
@@ -83,6 +96,11 @@ export class ShowPsychologistUseCase {
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
       availabilities: psychologist.availabilities,
+      ratingAverage:
+        reviews.length > 0
+          ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+          : 0,
+      ratingCount: reviews.length,
       consultations: await Promise.all(
         consultations.map(async (consultation) => {
           const user = await this.usersRepository.findFirst({
@@ -108,6 +126,12 @@ export class ShowPsychologistUseCase {
           }
         })
       ),
+      reviews: reviews.map((review) => ({
+        id: review.id.value,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt.value.toISOString(),
+      })),
       createdAt: psychologist.createdAt.value.toISOString(),
     }
 

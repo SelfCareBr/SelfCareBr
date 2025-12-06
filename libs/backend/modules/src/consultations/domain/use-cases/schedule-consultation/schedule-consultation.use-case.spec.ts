@@ -228,4 +228,32 @@ describe('UseCase - ScheduleConsultationUseCase', () => {
     expect(deposit?.amount).toBe(600)
     expect(transfer?.sourceWalletId).toBe(user.walletId)
   })
+
+  test('deve respeitar o fuso horário informado ao montar o horário da consulta', async () => {
+    const user = createFakeUser()
+    const psychologist = createFakePsychologist({
+      availabilities: [
+        createFakePsychologistAvailability({
+          weekDay: 'monday',
+          timeSlots: ['23:00'],
+        }),
+      ],
+    })
+
+    await usersRepository.save(user)
+    await psychologistsRepository.save(psychologist)
+    await walletsRepository.save(createFakeWallet({ id: user.walletId }))
+
+    const result = await scheduleConsultationUseCase.execute({
+      userId: user.id,
+      psychologistId: psychologist.id,
+      date: new Date('2025-02-03T00:00:00Z'), // monday
+      timeSlot: Time.create('23:00').value as Time,
+      timezoneOffsetMinutes: 180, // UTC-3 (Brasil)
+    })
+
+    expect(result.isRight()).toBeTruthy()
+    const saved = (await consultationsRepository.findManyByUser(user.id))[0]
+    expect(saved?.scheduledAt.toISOString()).toBe('2025-02-04T02:00:00.000Z')
+  })
 })

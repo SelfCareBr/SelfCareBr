@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { ReactComponent as SelfCareLogo } from '@assets/images/logo.svg'
+import SelfCareLogo from '@assets/images/logo.png'
 import { ValidationBuilder } from '@frontend/common/helpers/validation-builder'
 import { ValidationComposite } from '@frontend/common/helpers/validation-composite'
 import { useValidationResolver } from '@frontend/common/presentation/hooks'
@@ -185,9 +185,15 @@ export function SignUpScreen() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <SelfCareLogo aria-label="Logo Self Care" id="logo" />
+      <img
+        src={SelfCareLogo}
+        alt="Logo Self Care"
+        id="logo"
+        className="h-32 w-auto"
+        loading="lazy"
+      />
 
-      <div className="mt-8 w-full max-w-6xl rounded-lg border border-text-light/20 bg-shape p-10 shadow-xl">
+      <div className="my-8 rounded-lg border border-text-light/20 bg-shape p-8 shadow-xl md:p-10">
         <Tabs
           selectedIndex={accountType === 'user' ? 0 : 1}
           onChange={(index) => setAccountType(index === 0 ? 'user' : 'psychologist')}
@@ -200,10 +206,7 @@ export function SignUpScreen() {
 
           <Tabs.Panels className="mt-8">
             <Tabs.Panel>
-              <form
-                onSubmit={handleSubmit(handlePatientSignUp)}
-                className="mx-auto max-w-4xl space-y-6"
-              >
+              <form onSubmit={handleSubmit(handlePatientSignUp)} className="mx-auto space-y-6">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <TextField error={errors.name?.message}>
                     <TextField.Label htmlFor="patient-name-field">Nome Completo</TextField.Label>
@@ -372,7 +375,7 @@ export function SignUpScreen() {
             <Tabs.Panel>
               <form
                 onSubmit={handlePsychologistSubmit(handlePsychologistSignUp)}
-                className="mx-auto max-w-4xl space-y-6"
+                className="mx-auto max-w-2xl space-y-6"
               >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <TextField error={psychologistErrors.name?.message}>

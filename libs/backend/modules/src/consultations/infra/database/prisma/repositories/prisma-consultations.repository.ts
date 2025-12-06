@@ -101,4 +101,19 @@ export class PrismaConsultationsRepository implements ConsultationsRepositoryInt
 
     return models.map((model) => ConsultationMapper.toDomain(model))
   }
+
+  async hasCompletedConsultationBetween(userId: Uuid, psychologistId: Uuid): Promise<boolean> {
+    const prisma = this.clientManager.getClient()
+
+    const count = await prisma.consultationModel.count({
+      where: {
+        userId: userId.value,
+        psychologistId: psychologistId.value,
+        status: 'completed',
+        deletedAt: null,
+      },
+    })
+
+    return count > 0
+  }
 }

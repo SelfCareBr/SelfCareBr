@@ -7,6 +7,7 @@ export type ScheduleConsultationUseCaseInput = {
   date: string
   timeSlot: string
   userId?: string
+  timezoneOffsetMinutes?: number
 }
 
 export type ScheduleConsultationUseCaseSuccess = {
