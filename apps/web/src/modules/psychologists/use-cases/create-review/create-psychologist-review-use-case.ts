@@ -19,9 +19,11 @@ export class ApiCreatePsychologistReviewUseCase
     private readonly httpClient: HttpClient
   ) {}
 
-  async execute(
+  execute = async (
     input: CreatePsychologistReviewUseCaseInput
-  ): Promise<Either<CreatePsychologistReviewUseCaseError, CreatePsychologistReviewUseCaseSuccess>> {
+  ): Promise<
+    Either<CreatePsychologistReviewUseCaseError, CreatePsychologistReviewUseCaseSuccess>
+  > => {
     const response = await this.httpClient.request<
       ApiSuccess<CreatePsychologistReviewUseCaseSuccess>,
       ApiError<CreatePsychologistReviewUseCaseError>

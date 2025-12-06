@@ -186,6 +186,7 @@ export function PsychologistProfileScreen() {
       comment: reviewComment,
     })
     setReviewComment('')
+    setReviewRating(5)
   }
 
   return (
@@ -325,17 +326,28 @@ export function PsychologistProfileScreen() {
                         Sua avaliação
                       </label>
 
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="range"
-                          min={1}
-                          max={5}
-                          value={reviewRating}
-                          onChange={(e) => setReviewRating(Number(e.target.value))}
-                          className="w-full"
-                        />
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, index) => {
+                            const value = index + 1
+                            const isActive = value <= reviewRating
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => setReviewRating(value)}
+                                className={`text-2xl transition ${
+                                  isActive ? 'text-primary' : 'text-stroke hover:text-primary/70'
+                                }`}
+                                aria-label={`${value} estrela${value > 1 ? 's' : ''}`}
+                              >
+                                ★
+                              </button>
+                            )
+                          })}
+                        </div>
 
-                        <span className="text-sm font-semibold text-title">{reviewRating}</span>
+                        <span className="text-sm font-semibold text-title">{reviewRating}/5</span>
                       </div>
                     </div>
 
