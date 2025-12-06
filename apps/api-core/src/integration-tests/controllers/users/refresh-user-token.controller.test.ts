@@ -3,6 +3,7 @@ import {
   createFakeUser,
   PrismaUsersRepository,
   PrismaUserConfirmationCodes,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -22,6 +23,7 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { saveUserWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - RefreshUserToken', () => {
   let user: User
@@ -32,6 +34,7 @@ describe('Controller - RefreshUserToken', () => {
   let userConfirmationCodesRepository: PrismaUserConfirmationCodes
   let jwtProvider: JwtProviderInterface
   let hashProvider: HashProviderInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -41,12 +44,17 @@ describe('Controller - RefreshUserToken', () => {
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     userConfirmationCodesRepository = new PrismaUserConfirmationCodes()
     jwtProvider = new JsonWebTokenJwtProvider()
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     user = createFakeUser({
       password: await hashProvider.generateHash('validpassword1'),
     })
 
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {

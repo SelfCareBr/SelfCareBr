@@ -3,6 +3,7 @@ import {
   PrismaPsychologistsRepository,
   createAuthenticatedFakePsychologist,
   createFakePsychologist,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -17,6 +18,7 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - DeletePsychologist', () => {
   let contextProvider: ContextProviderInterface
@@ -24,6 +26,7 @@ describe('Controller - DeletePsychologist', () => {
   let transactionScope: TransactionScope
   let validAccessToken: string
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -31,9 +34,14 @@ describe('Controller - DeletePsychologist', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { psychologist, accessToken } = createAuthenticatedFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
   })
@@ -44,7 +52,11 @@ describe('Controller - DeletePsychologist', () => {
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const psychologistToDelete = createFakePsychologist()
-    await psychologistsRepository.save(psychologistToDelete)
+    await savePsychologistWithWallet({
+      psychologist: psychologistToDelete,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .delete(`${appConfig.api.baseUrl}/psychologists/${psychologistToDelete.id.value}`)
@@ -66,7 +78,11 @@ describe('Controller - DeletePsychologist', () => {
 
   test('Deve obter erro se não estiver autenticado', async () => {
     const psychologistToDelete = createFakePsychologist()
-    await psychologistsRepository.save(psychologistToDelete)
+    await savePsychologistWithWallet({
+      psychologist: psychologistToDelete,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app).delete(
       `${appConfig.api.baseUrl}/psychologists/${psychologistToDelete.id.value}`

@@ -11,6 +11,10 @@ import {
 } from '@backend/shared/value-objects'
 import { PrismaClient } from '@prisma/client'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { WalletsRepositoryInterface } from '../../../../wallets/domain/contracts/database/repositories'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
+import { PrismaWalletsRepository } from '../../../../wallets/infra/database/prisma/repositories'
 import {
   createFakePsychologist,
   createFakePsychologistAvailability,
@@ -24,28 +28,52 @@ const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prismaClient, contextProvider)
 const transactionScope = new PrismaTransactionScope(prismaClient, contextProvider)
 
-const psychologistsRepositories: PsychologistsRepositoryInterface[] = []
+const repositories: {
+  psychologistsRepository: PsychologistsRepositoryInterface
+  walletsRepository: WalletsRepositoryInterface
+}[] = []
 
-psychologistsRepositories.push(new InMemoryPsychologistsRepository())
-psychologistsRepositories.push(new PrismaPsychologistsRepository(clientManager, transactionScope))
+repositories.push({
+  psychologistsRepository: new InMemoryPsychologistsRepository(),
+  walletsRepository: new InMemoryWalletsRepository(),
+})
+repositories.push({
+  psychologistsRepository: new PrismaPsychologistsRepository(clientManager, transactionScope),
+  walletsRepository: new PrismaWalletsRepository(clientManager, transactionScope),
+})
 
-describe.each(psychologistsRepositories)(
+describe.each(repositories)(
   'Repository - PrismaPsychologists',
-  (psychologistsRepository) => {
+  ({
+    psychologistsRepository: psychologistsRepositoryParam,
+    walletsRepository: walletsRepositoryParam,
+  }) => {
+    let psychologistsRepository = psychologistsRepositoryParam
+    let walletsRepository = walletsRepositoryParam
     const REPOSITORY_NAME = psychologistsRepository.constructor.name
 
     afterEach(async () => {
       if (psychologistsRepository.constructor.name === 'PrismaPsychologistsRepository') {
         await prismaClient.psychologistAvailabilityModel.deleteMany()
         await prismaClient.psychologistModel.deleteMany()
+        await prismaClient.walletModel.deleteMany()
       } else {
         psychologistsRepository = new InMemoryPsychologistsRepository()
+        walletsRepository = new InMemoryWalletsRepository()
       }
     })
 
+    async function savePsychologistWithWallet(
+      psychologist: ReturnType<typeof createFakePsychologist>
+    ) {
+      const wallet = createFakeWallet({ id: psychologist.walletId })
+      await walletsRepository.save(wallet)
+      await psychologistsRepository.save(psychologist)
+    }
+
     test(`save - com inserção (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
         filter: {
@@ -62,7 +90,7 @@ describe.each(psychologistsRepositories)(
       const psychologist = createFakePsychologist({
         name: 'Old Name',
       })
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       psychologist.updateName(PersonName.create('New Name').value as PersonName)
       psychologist.updateAvailabilities([
@@ -88,7 +116,7 @@ describe.each(psychologistsRepositories)(
         ],
       })
 
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const saved = await psychologistsRepository.findFirst({
         filter: { id: psychologist.id },
@@ -106,7 +134,7 @@ describe.each(psychologistsRepositories)(
         ],
       })
 
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       psychologist.updateAvailabilities([
         createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['11:00'] }),
@@ -130,7 +158,7 @@ describe.each(psychologistsRepositories)(
         ],
       })
 
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       psychologist.updateAvailabilities([])
       await psychologistsRepository.save(psychologist)
@@ -150,7 +178,7 @@ describe.each(psychologistsRepositories)(
           createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
         ],
       })
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
         filter: {
@@ -165,7 +193,7 @@ describe.each(psychologistsRepositories)(
 
     test(`findFirst por crp (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
         filter: { crp: psychologist.props.crp },
@@ -178,7 +206,7 @@ describe.each(psychologistsRepositories)(
 
     test(`findFirst por phone (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
         filter: { phone: psychologist.props.phone },
@@ -191,7 +219,7 @@ describe.each(psychologistsRepositories)(
 
     test(`findFirst por email (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist({ email: 'valid@mail.com' })
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistOnDatabase = await psychologistsRepository.findFirst({
         filter: { email: psychologist.props.email as Email },
@@ -204,7 +232,7 @@ describe.each(psychologistsRepositories)(
 
     test(`isExists por id (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistExistsOnDatabase = await psychologistsRepository.isExists({
         filter: {
@@ -219,7 +247,7 @@ describe.each(psychologistsRepositories)(
 
     test(`isExists por crp (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistExistsOnDatabase = await psychologistsRepository.isExists({
         filter: { crp: psychologist.props.crp },
@@ -232,7 +260,7 @@ describe.each(psychologistsRepositories)(
 
     test(`isExists por phone (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist()
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistExistsOnDatabase = await psychologistsRepository.isExists({
         filter: { phone: psychologist.props.phone },
@@ -245,7 +273,7 @@ describe.each(psychologistsRepositories)(
 
     test(`findFirst por email (${REPOSITORY_NAME})`, async () => {
       const psychologist = createFakePsychologist({ email: 'valid@mail.com' })
-      await psychologistsRepository.save(psychologist)
+      await savePsychologistWithWallet(psychologist)
 
       const psychologistExistsOnDatabase = await psychologistsRepository.isExists({
         filter: { email: psychologist.props.email as Email },
@@ -270,9 +298,9 @@ describe.each(psychologistsRepositories)(
         phone: '5537996690464',
       })
 
-      await psychologistsRepository.save(psychologist1)
-      await psychologistsRepository.save(psychologist2)
-      await psychologistsRepository.save(psychologist3)
+      await savePsychologistWithWallet(psychologist1)
+      await savePsychologistWithWallet(psychologist2)
+      await savePsychologistWithWallet(psychologist3)
 
       const psychologistsExistsOnDatabase = await psychologistsRepository.findMany({
         activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
@@ -296,9 +324,9 @@ describe.each(psychologistsRepositories)(
         phone: '5537996690464',
       })
 
-      await psychologistsRepository.save(psychologist1)
-      await psychologistsRepository.save(psychologist2)
-      await psychologistsRepository.save(psychologist3)
+      await savePsychologistWithWallet(psychologist1)
+      await savePsychologistWithWallet(psychologist2)
+      await savePsychologistWithWallet(psychologist3)
 
       const psychologistsExistsOnDatabase = await psychologistsRepository.findMany({
         filter: {

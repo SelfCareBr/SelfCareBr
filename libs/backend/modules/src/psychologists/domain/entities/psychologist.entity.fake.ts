@@ -16,6 +16,7 @@ import {
   UpdatedAt,
   Jwt,
 } from '@backend/shared/value-objects'
+import { randomUUID } from 'node:crypto'
 
 import { Psychologist, PsychologistAvailability } from '.'
 
@@ -32,6 +33,7 @@ type PsychologistOverrides = {
   pricePerSession?: number
   availabilities?: PsychologistAvailability[]
   refreshToken?: string | null
+  walletId?: string
   createdAt?: Date
   updatedAt?: Date
   deletedAt?: Date | null
@@ -67,6 +69,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   const pricePerSession = overrides?.pricePerSession ?? 1500
   const availabilities = overrides?.availabilities ?? []
   const refreshToken = overrides?.refreshToken ?? null
+  const walletId = overrides?.walletId ?? randomUUID()
   const createdAt = overrides?.createdAt ?? null
   const updatedAt = overrides?.updatedAt ?? null
   const deletedAt = overrides?.deletedAt ?? null
@@ -95,6 +98,8 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
   let refreshTokenProps = null
   if (refreshToken) refreshTokenProps = Jwt.create(refreshToken).value as Jwt
 
+  const walletIdProps = Uuid.create(walletId).value as Uuid
+
   const nameProps = PersonName.create(name).value as PersonName
   const phoneProps = Phone.create(phone).value as Phone
   const passwordProps = Password.create(password).value as Password
@@ -117,6 +122,7 @@ export function createFakePsychologist(overrides?: PsychologistOverrides) {
       availabilities: availabilitiesProps,
       deletedAt: deletedAtProps,
       refreshToken: refreshTokenProps,
+      walletId: walletIdProps,
     },
     id: idProps,
     createdAt: createdAtProps,

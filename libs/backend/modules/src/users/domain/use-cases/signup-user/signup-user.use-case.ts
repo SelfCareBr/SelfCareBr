@@ -21,8 +21,10 @@ import {
   PersonName,
   Phone,
   Password,
+  Currency,
 } from '@backend/shared/value-objects'
 
+import { WalletsRepositoryInterface, Wallet } from '../../../../wallets/domain'
 import { UsersRepositoryInterface } from '../../contracts/database/repositories'
 import { User } from '../../entities'
 
@@ -44,6 +46,7 @@ export namespace SignupUserUseCaseOutput {
 export class SignupUserUseCase {
   constructor(
     private usersRepository: UsersRepositoryInterface,
+    private walletsRepository: WalletsRepositoryInterface,
     private hashProvider: HashProviderInterface,
     private storageProvider: StorageProviderInterface,
     private imageManipulationProvider: ImageManipulationProviderInterface
@@ -102,6 +105,16 @@ export class SignupUserUseCase {
     const hashedPassword = await this.hashProvider.generateHash(input.password.value)
     const passwordProps = Password.create(hashedPassword).value as Password
 
+    const wallet = Wallet.create({
+      props: {
+        balance: Currency.create(0).value as Currency,
+      },
+      id: null,
+      createdAt: null,
+      updatedAt: null,
+    })
+    await this.walletsRepository.save(wallet)
+
     const user = User.create({
       props: {
         name: input.name,
@@ -113,6 +126,7 @@ export class SignupUserUseCase {
         refreshToken: null,
         deletedAt: null,
         createdByUserId: null,
+        walletId: wallet.id,
       },
       id: null,
       createdAt: null,

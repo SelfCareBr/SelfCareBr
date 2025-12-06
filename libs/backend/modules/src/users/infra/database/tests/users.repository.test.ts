@@ -11,6 +11,10 @@ import {
   PersonName,
 } from '@backend/shared/value-objects'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { WalletsRepositoryInterface } from '../../../../wallets/domain/contracts/database/repositories'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
+import { PrismaWalletsRepository } from '../../../../wallets/infra/database/prisma/repositories'
 import { createFakeUser } from '../../../domain'
 import { UsersRepositoryInterface } from '../../../domain/contracts'
 import { InMemoryUsersRepository } from '../in-memory'
@@ -20,25 +24,44 @@ const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prisma, contextProvider)
 const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
-const usersRepositories: UsersRepositoryInterface[] = []
+const repositories: {
+  usersRepository: UsersRepositoryInterface
+  walletsRepository: WalletsRepositoryInterface
+}[] = []
 
-usersRepositories.push(new InMemoryUsersRepository())
-usersRepositories.push(new PrismaUsersRepository(clientManager, transactionScope))
+repositories.push({
+  usersRepository: new InMemoryUsersRepository(),
+  walletsRepository: new InMemoryWalletsRepository(),
+})
+repositories.push({
+  usersRepository: new PrismaUsersRepository(clientManager, transactionScope),
+  walletsRepository: new PrismaWalletsRepository(clientManager, transactionScope),
+})
 
-describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) => {
+describe.each(repositories)('Repository - PrismaUsers', (repo) => {
+  let usersRepository = repo.usersRepository
+  let walletsRepository = repo.walletsRepository
   const REPOSITORY_NAME = usersRepository.constructor.name
 
   afterEach(async () => {
     if (usersRepository.constructor.name === 'PrismaUsersRepository') {
       await prisma.userModel.deleteMany()
+      await prisma.walletModel.deleteMany()
     } else {
       usersRepository = new InMemoryUsersRepository()
+      walletsRepository = new InMemoryWalletsRepository()
     }
   })
 
+  async function saveUserWithWallet(user: ReturnType<typeof createFakeUser>) {
+    const wallet = createFakeWallet({ id: user.walletId })
+    await walletsRepository.save(wallet)
+    await usersRepository.save(user)
+  }
+
   test(`save - com inserção (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userOnDatabase = await usersRepository.findFirst({
       filter: {
@@ -53,7 +76,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`save - com atualização (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser({ name: 'Old Name' })
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     user.updateName(PersonName.create('New Name').value as PersonName)
     await usersRepository.save(user)
@@ -71,7 +94,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`findFirst por id (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userOnDatabase = await usersRepository.findFirst({
       filter: {
@@ -86,7 +109,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`findFirst por cpf (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userOnDatabase = await usersRepository.findFirst({
       filter: { cpf: user.props.cpf },
@@ -99,7 +122,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`findFirst por phone (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userOnDatabase = await usersRepository.findFirst({
       filter: { phone: user.props.phone },
@@ -112,7 +135,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`findFirst por email (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser({ email: 'valid@mail.com' })
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userOnDatabase = await usersRepository.findFirst({
       filter: { email: user.props.email as Email },
@@ -125,7 +148,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`isExists por id (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userExistsOnDatabase = await usersRepository.isExists({
       filter: {
@@ -140,7 +163,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`isExists por cpf (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userExistsOnDatabase = await usersRepository.isExists({
       filter: { cpf: user.props.cpf },
@@ -153,7 +176,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`isExists por phone (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userExistsOnDatabase = await usersRepository.isExists({
       filter: { phone: user.props.phone },
@@ -166,7 +189,7 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
 
   test(`findFirst por email (${REPOSITORY_NAME})`, async () => {
     const user = createFakeUser({ email: 'valid@mail.com' })
-    await usersRepository.save(user)
+    await saveUserWithWallet(user)
 
     const userExistsOnDatabase = await usersRepository.isExists({
       filter: { email: user.props.email as Email },
@@ -191,9 +214,9 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
       phone: '5537996690464',
     })
 
-    await usersRepository.save(user1)
-    await usersRepository.save(user2)
-    await usersRepository.save(user3)
+    await saveUserWithWallet(user1)
+    await saveUserWithWallet(user2)
+    await saveUserWithWallet(user3)
 
     const usersExistsOnDatabase = await usersRepository.findMany({
       activatedStatusFilter: ActivatedStatusFilter.create(ActivatedStatusFilterTypes.BOTH)
@@ -217,9 +240,9 @@ describe.each(usersRepositories)('Repository - PrismaUsers', (usersRepository) =
       phone: '5537996690464',
     })
 
-    await usersRepository.save(user1)
-    await usersRepository.save(user2)
-    await usersRepository.save(user3)
+    await saveUserWithWallet(user1)
+    await saveUserWithWallet(user2)
+    await saveUserWithWallet(user3)
 
     const usersExistsOnDatabase = await usersRepository.findMany({
       filter: {

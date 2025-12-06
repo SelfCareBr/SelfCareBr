@@ -11,6 +11,7 @@ import {
   makeStorageProvider,
 } from '@backend/shared/providers'
 
+import { PrismaWalletsRepository } from '../../../wallets/infra/database/prisma/repositories'
 import { SignupUserUseCase } from '../../domain/use-cases/signup-user'
 import { PrismaUsersRepository } from '../../infra/database/prisma/repositories'
 import { SignupUserController } from '../controllers/signup-user'
@@ -21,6 +22,7 @@ export function makeSignupUserController(): Controller {
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
   const usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+  const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
   const hashProvider = makeHashProvider()
   const storageProvider = makeStorageProvider()
@@ -28,6 +30,7 @@ export function makeSignupUserController(): Controller {
 
   const signupUserUseCase = new SignupUserUseCase(
     usersRepository,
+    walletsRepository,
     hashProvider,
     storageProvider,
     imageManipulationProvider

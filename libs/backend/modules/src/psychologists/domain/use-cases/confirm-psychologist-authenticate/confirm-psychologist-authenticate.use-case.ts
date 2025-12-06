@@ -15,6 +15,7 @@ import {
   Phone,
 } from '@backend/shared/value-objects'
 
+import { WalletsRepositoryInterface } from '../../../../wallets/domain'
 import {
   PsychologistConfirmationCodesRepositoryInterface,
   PsychologistsRepositoryInterface,
@@ -40,6 +41,10 @@ export namespace ConfirmPsychologistAuthenticateUseCaseOutput {
       phone: string
       email: string | null
       createdAt: string
+      wallet: {
+        id: string
+        balance: number
+      }
     }
   }
 }
@@ -49,6 +54,7 @@ export class ConfirmPsychologistAuthenticateUseCase {
     private psychologistsRepository: PsychologistsRepositoryInterface,
     private psychologistConfirmationCodesRepository: PsychologistConfirmationCodesRepositoryInterface,
     private storageProvider: StorageProviderInterface,
+    private walletsRepository: WalletsRepositoryInterface,
     private authenticationTokensPsychologistService: AuthenticationTokensPsychologistService
   ) {}
 
@@ -74,6 +80,9 @@ export class ConfirmPsychologistAuthenticateUseCase {
       phone: psychologist.props.phone,
     })
     if (isConfirmationCodeValid.isLeft()) return left(isConfirmationCodeValid.value)
+
+    const wallet = await this.walletsRepository.findById(psychologist.props.walletId)
+    if (!wallet) return left(new NotFoundError(ListOfEntities.WALLET))
 
     let avatarSignedUrl = null
     if (psychologist.props.avatar) {
@@ -103,6 +112,10 @@ export class ConfirmPsychologistAuthenticateUseCase {
         phone: psychologist.phone,
         email: psychologist.email,
         createdAt: psychologist.createdAt.value.toISOString(),
+        wallet: {
+          id: wallet.id.value,
+          balance: wallet.balance,
+        },
       },
     })
   }

@@ -2,6 +2,7 @@ import {
   PsychologistsRepositoryInterface,
   PrismaPsychologistsRepository,
   createAuthenticatedFakePsychologist,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -16,6 +17,7 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - ListPsychologists', () => {
   let contextProvider: ContextProviderInterface
@@ -23,6 +25,7 @@ describe('Controller - ListPsychologists', () => {
   let transactionScope: TransactionScope
   let validAccessToken: string
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -30,9 +33,14 @@ describe('Controller - ListPsychologists', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { psychologist, accessToken } = createAuthenticatedFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
   })

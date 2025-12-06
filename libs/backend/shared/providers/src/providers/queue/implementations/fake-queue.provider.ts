@@ -1,6 +1,8 @@
 import { AddJobInput, QueueProviderInterface } from '@backend/shared/contracts'
 
 export class FakeQueueProvider implements QueueProviderInterface {
+  public jobs: AddJobInput[] = []
+
   getQueues() {
     return []
   }
@@ -9,8 +11,8 @@ export class FakeQueueProvider implements QueueProviderInterface {
     // Método não implementado de forma intencional
   }
 
-  async addJob(_input: AddJobInput) {
-    // Método não implementado de forma intencional
+  async addJob(input: AddJobInput) {
+    this.jobs.push(input)
   }
 
   startMessageWorker() {

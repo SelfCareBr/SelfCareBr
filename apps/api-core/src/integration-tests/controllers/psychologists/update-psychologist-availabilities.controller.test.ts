@@ -3,6 +3,7 @@ import {
   PrismaPsychologistsRepository,
   createAuthenticatedFakePsychologist,
   createFakePsychologist,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -16,6 +17,7 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - UpdatePsychologistAvailabilities', () => {
   let contextProvider: ContextProviderInterface
@@ -23,6 +25,7 @@ describe('Controller - UpdatePsychologistAvailabilities', () => {
   let transactionScope: TransactionScope
   let validAccessToken: string
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -30,16 +33,25 @@ describe('Controller - UpdatePsychologistAvailabilities', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { psychologist, accessToken } = createAuthenticatedFakePsychologist()
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
   })
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const psychologistToUpdate = createFakePsychologist()
-    await psychologistsRepository.save(psychologistToUpdate)
+    await savePsychologistWithWallet({
+      psychologist: psychologistToUpdate,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .put(`${appConfig.api.baseUrl}/psychologists/${psychologistToUpdate.id.value}/availabilities`)
@@ -70,7 +82,11 @@ describe('Controller - UpdatePsychologistAvailabilities', () => {
 
   test('Deve obter erro ao receber horário duplicado', async () => {
     const psychologistToUpdate = createFakePsychologist()
-    await psychologistsRepository.save(psychologistToUpdate)
+    await savePsychologistWithWallet({
+      psychologist: psychologistToUpdate,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .put(`${appConfig.api.baseUrl}/psychologists/${psychologistToUpdate.id.value}/availabilities`)
@@ -85,7 +101,11 @@ describe('Controller - UpdatePsychologistAvailabilities', () => {
 
   test('Deve obter erro se não estiver autenticado', async () => {
     const psychologistToUpdate = createFakePsychologist()
-    await psychologistsRepository.save(psychologistToUpdate)
+    await savePsychologistWithWallet({
+      psychologist: psychologistToUpdate,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .put(`${appConfig.api.baseUrl}/psychologists/${psychologistToUpdate.id.value}/availabilities`)

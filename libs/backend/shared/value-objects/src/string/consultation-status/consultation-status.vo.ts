@@ -4,6 +4,7 @@ import { StringValueObject } from '../string-value-object'
 import { isConsultationStatusValid } from './consultation-status.validator'
 
 export enum ConsultationStatusTypes {
+  AWAITING_PAYMENT = 'awaiting_payment',
   SCHEDULED = 'scheduled',
   COMPLETED = 'completed',
   CANCELED = 'canceled',

@@ -9,6 +9,8 @@ import {
 } from '@backend/shared/providers'
 import { ActivatedStatusFilter, ActivatedStatusFilterTypes } from '@backend/shared/value-objects'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import {
   InMemoryUserConfirmationCodesRepository,
   InMemoryUsersRepository,
@@ -26,11 +28,21 @@ let userConfirmationCodesRepository: UserConfirmationCodesRepositoryInterface
 let jwtProvider: JwtProviderInterface
 let storageProvider: StorageProviderInterface
 let confirmUserAuthenticate: ConfirmUserAuthenticateUseCase
+let walletsRepository: InMemoryWalletsRepository
 
 describe('UseCase - ConfirmUserAuthenticate', () => {
+  async function prepareUser() {
+    const user = createFakeUser()
+    const wallet = createFakeWallet({ id: user.walletId })
+    await walletsRepository.save(wallet)
+    await usersRepository.save(user)
+    return user
+  }
+
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
     userConfirmationCodesRepository = new InMemoryUserConfirmationCodesRepository()
+    walletsRepository = new InMemoryWalletsRepository()
     jwtProvider = new JsonWebTokenJwtProvider()
     storageProvider = new FakeStorageProvider()
 
@@ -40,12 +52,15 @@ describe('UseCase - ConfirmUserAuthenticate', () => {
       usersRepository,
       userConfirmationCodesRepository,
       storageProvider,
+      walletsRepository,
       authenticationTokensUserService
     )
   })
 
   test('Deve ser possível confirmar o motorista no Signup enviando cpf válido', async () => {
     const user = createFakeUser()
+    const wallet = createFakeWallet({ id: user.walletId })
+    await walletsRepository.save(wallet)
     await usersRepository.save(user)
 
     const userConfirmationCode = createFakeUserConfirmationCode({
@@ -72,14 +87,17 @@ describe('UseCase - ConfirmUserAuthenticate', () => {
           phone: user.phone,
           email: user.email,
           createdAt: user.createdAt.value.toISOString(),
+          wallet: {
+            id: expect.any(String),
+            balance: 0,
+          },
         },
       })
     )
   })
 
   test('Deve remover os códigos de confirmação do bd em caso de sucesso', async () => {
-    const user = createFakeUser()
-    await usersRepository.save(user)
+    const user = await prepareUser()
 
     const userConfirmationCode = createFakeUserConfirmationCode({
       phone: user.phone,
@@ -101,8 +119,7 @@ describe('UseCase - ConfirmUserAuthenticate', () => {
   })
 
   test('Deve retornar um access token válido', async () => {
-    const user = createFakeUser()
-    await usersRepository.save(user)
+    const user = await prepareUser()
 
     const userConfirmationCode = createFakeUserConfirmationCode({
       phone: user.phone,
@@ -126,8 +143,7 @@ describe('UseCase - ConfirmUserAuthenticate', () => {
   })
 
   test('Deve retornar um refresh token válido', async () => {
-    const user = createFakeUser()
-    await usersRepository.save(user)
+    const user = await prepareUser()
 
     const userConfirmationCode = createFakeUserConfirmationCode({
       phone: user.phone,
@@ -150,8 +166,7 @@ describe('UseCase - ConfirmUserAuthenticate', () => {
   })
 
   test('Deve salvar o refresh token no banco de dados', async () => {
-    const user = createFakeUser()
-    await usersRepository.save(user)
+    const user = await prepareUser()
 
     const userConfirmationCode = createFakeUserConfirmationCode({
       phone: user.phone,

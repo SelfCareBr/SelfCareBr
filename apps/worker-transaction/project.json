@@ -1,0 +1,67 @@
+{
+  "name": "worker-transaction",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/worker-transaction/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "main": "apps/worker-transaction/src/main.ts",
+        "outputPath": "dist/apps/worker-transaction",
+        "outputFileName": "main.js",
+        "format": ["cjs"],
+        "tsConfig": "apps/worker-transaction/tsconfig.app.json",
+        "assets": [
+          {
+            "glob": "schema.prisma",
+            "input": "libs/backend/shared/database/src/prisma",
+            "output": "."
+          },
+          {
+            "glob": ".env*",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "versions.json",
+            "input": ".",
+            "output": "."
+          },
+          {
+            "glob": "newrelic.js",
+            "input": "apps/api-core/",
+            "output": "."
+          }
+        ],
+        "generatePackageJson": true
+      },
+      "configurations": {
+        "development": {
+          "minify": false
+        },
+        "production": {
+          "minify": true
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "worker-transaction:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "worker-transaction:build:development"
+        },
+        "production": {
+          "buildTarget": "worker-transaction:build:production"
+        }
+      }
+    }
+  }
+}

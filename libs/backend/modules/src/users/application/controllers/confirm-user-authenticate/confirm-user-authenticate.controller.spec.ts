@@ -8,6 +8,8 @@ import {
 } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
+import { createFakeWallet } from '../../../../wallets/domain'
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import {
   UserConfirmationCodesRepositoryInterface,
   UsersRepositoryInterface,
@@ -27,10 +29,12 @@ describe('Controller - ConfirmUserAuthenticate', () => {
   let jwtProvider: JwtProviderInterface
   let storageProvider: StorageProviderInterface
   let confirmUserAuthenticateController: ConfirmUserAuthenticateController
+  let walletsRepository: InMemoryWalletsRepository
 
   beforeEach(() => {
     usersRepository = new InMemoryUsersRepository()
     userConfirmationCodesRepository = new InMemoryUserConfirmationCodesRepository()
+    walletsRepository = new InMemoryWalletsRepository()
     jwtProvider = new JsonWebTokenJwtProvider()
     storageProvider = new FakeStorageProvider()
 
@@ -40,6 +44,7 @@ describe('Controller - ConfirmUserAuthenticate', () => {
       usersRepository,
       userConfirmationCodesRepository,
       storageProvider,
+      walletsRepository,
       authenticationTokensUserService
     )
 
@@ -50,6 +55,8 @@ describe('Controller - ConfirmUserAuthenticate', () => {
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const user = createFakeUser({ avatar: 'image.jpg' })
+    const wallet = createFakeWallet({ id: user.walletId })
+    await walletsRepository.save(wallet)
     await usersRepository.save(user)
 
     const userConfirmationCode = createFakeUserConfirmationCode({

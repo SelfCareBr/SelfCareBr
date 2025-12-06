@@ -48,7 +48,7 @@ export class Consultation extends AggregateRoot<ConsultationProps> {
   }
 
   get deletedAt() {
-    return this.props.deletedAt
+    return this.props.deletedAt?.value ?? null
   }
 
   updateStatus(newStatus: ConsultationStatus) {
@@ -70,7 +70,7 @@ export class Consultation extends AggregateRoot<ConsultationProps> {
       status: this.status,
       createdAt: this.createdAt.value.toISOString(),
       updatedAt: this.updatedAt.value.toISOString(),
-      deletedAt: this.deletedAt?.value.toISOString() ?? null,
+      deletedAt: this.deletedAt?.toISOString() ?? null,
     }
   }
 

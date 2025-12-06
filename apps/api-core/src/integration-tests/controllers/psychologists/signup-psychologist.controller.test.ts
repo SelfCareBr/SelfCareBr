@@ -2,6 +2,7 @@ import {
   PsychologistsRepositoryInterface,
   PrismaPsychologistsRepository,
   createFakePsychologist,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -16,12 +17,14 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { savePsychologistWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - SignupPsychologist', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -29,6 +32,7 @@ describe('Controller - SignupPsychologist', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
   })
 
   afterEach(() => {
@@ -62,7 +66,11 @@ describe('Controller - SignupPsychologist', () => {
     const psychologist = createFakePsychologist({
       email: uniqueEmail,
     })
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
 
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/psychologists`)

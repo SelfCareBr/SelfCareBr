@@ -26,6 +26,7 @@ export class UserMapper {
       avatar: userEntity.avatar,
       refreshToken: userEntity.refreshToken,
       createdByUserId: userEntity.createdByUserId,
+      walletId: userEntity.walletId,
       email: userEntity.email,
       createdAt: userEntity.createdAt.value,
       updatedAt: userEntity.updatedAt.value,
@@ -72,6 +73,8 @@ export class UserMapper {
       deletedAtProps = DeletedAt.create(deletedAt).value as DeletedAt
     }
 
+    const walletIdProps = Uuid.create(userModel.walletId).value as Uuid
+
     const idProps = Uuid.create(id).value as Uuid
     const nameProps = PersonName.create(name).value as PersonName
     const cpfProps = Cpf.create(cpf).value as Cpf
@@ -90,6 +93,7 @@ export class UserMapper {
         avatar: avatarProps,
         refreshToken: refreshTokenProps,
         createdByUserId: createdByUserIdProps,
+        walletId: walletIdProps,
         deletedAt: deletedAtProps,
       },
       id: idProps,

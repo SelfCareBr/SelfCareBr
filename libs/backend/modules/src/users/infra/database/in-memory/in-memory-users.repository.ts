@@ -32,7 +32,8 @@ export class InMemoryUsersRepository implements UsersRepositoryInterface {
         (input.filter?.id && user.id.value === input.filter?.id.value) ||
         (input.filter?.cpf && user.cpf === input.filter?.cpf.value) ||
         (input.filter?.phone && user.phone === input.filter?.phone.value) ||
-        (input.filter?.email && user.email === input.filter?.email.value)
+        (input.filter?.email && user.email === input.filter?.email.value) ||
+        (input.filter?.walletId && user.walletId === input.filter?.walletId.value)
     )
 
     return user ?? null
@@ -45,7 +46,8 @@ export class InMemoryUsersRepository implements UsersRepositoryInterface {
         (input.filter?.id && user.id.value === input.filter?.id.value) ||
         (input.filter?.cpf && user.cpf === input.filter?.cpf.value) ||
         (input.filter?.phone && user.phone === input.filter?.phone.value) ||
-        (input.filter?.email && user.email === input.filter?.email.value)
+        (input.filter?.email && user.email === input.filter?.email.value) ||
+        (input.filter?.walletId && user.walletId === input.filter?.walletId.value)
     )
 
     return Boolean(isExists)

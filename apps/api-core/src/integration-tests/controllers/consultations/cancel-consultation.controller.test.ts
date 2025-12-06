@@ -4,6 +4,9 @@ import {
   createAuthenticatedFakeUser,
   createFakePsychologist,
   createFakePsychologistAvailability,
+  PrismaWalletsRepository,
+  PrismaConsultationsRepository,
+  createFakeWallet,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -14,9 +17,14 @@ import {
   makeContextProvider,
   prisma,
 } from '@backend/shared/database'
+import { ConsultationStatus, ConsultationStatusTypes, Uuid } from '@backend/shared/value-objects'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import {
+  savePsychologistWithWallet,
+  saveUserWithWallet,
+} from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - CancelConsultation', () => {
   let contextProvider: ContextProviderInterface
@@ -24,6 +32,8 @@ describe('Controller - CancelConsultation', () => {
   let transactionScope: TransactionScope
   let usersRepository: PrismaUsersRepository
   let psychologistsRepository: PrismaPsychologistsRepository
+  let consultationsRepository: PrismaConsultationsRepository
+  let walletsRepository: PrismaWalletsRepository
   let userAccessToken: string
   let psychologistId: string
 
@@ -34,9 +44,16 @@ describe('Controller - CancelConsultation', () => {
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+    consultationsRepository = new PrismaConsultationsRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
+    await walletsRepository.save(createFakeWallet({ id: appConfig.wallet.selfCareWalletId }))
 
     const { user, accessToken: userToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
     userAccessToken = userToken
 
     const psychologist = createFakePsychologist({
@@ -44,7 +61,11 @@ describe('Controller - CancelConsultation', () => {
         createFakePsychologistAvailability({ weekDay: 'monday', timeSlots: ['09:00'] }),
       ],
     })
-    await psychologistsRepository.save(psychologist)
+    await savePsychologistWithWallet({
+      psychologist,
+      psychologistsRepository,
+      walletsRepository,
+    })
     psychologistId = psychologist.id.value
   })
 
@@ -60,6 +81,7 @@ describe('Controller - CancelConsultation', () => {
 
     expect(scheduleResponse.statusCode).toBe(200)
     const consultationId = scheduleResponse.body.success.consultation.id
+    await markConsultationAsScheduled(consultationId)
 
     const cancelResponse = await request(app)
       .patch(`${appConfig.api.baseUrl}/consultations/${consultationId}/cancel`)
@@ -72,7 +94,11 @@ describe('Controller - CancelConsultation', () => {
 
   test('deve impedir cancelamento por não participante', async () => {
     const otherUser = createAuthenticatedFakeUser()
-    await usersRepository.save(otherUser.user)
+    await saveUserWithWallet({
+      user: otherUser.user,
+      usersRepository,
+      walletsRepository,
+    })
 
     const scheduleResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/consultations`)
@@ -84,6 +110,7 @@ describe('Controller - CancelConsultation', () => {
       })
 
     const consultationId = scheduleResponse.body.success.consultation.id
+    await markConsultationAsScheduled(consultationId)
 
     const cancelResponse = await request(app)
       .patch(`${appConfig.api.baseUrl}/consultations/${consultationId}/cancel`)
@@ -93,4 +120,15 @@ describe('Controller - CancelConsultation', () => {
     expect(cancelResponse.statusCode).toBe(400)
     expect(cancelResponse.body.error.name).toBe('ConsultationActionNotAllowedError')
   })
+
+  async function markConsultationAsScheduled(consultationId: string) {
+    const consultation = await consultationsRepository.findById(
+      Uuid.create(consultationId).value as Uuid
+    )
+    if (!consultation) return
+    consultation.updateStatus(
+      ConsultationStatus.create(ConsultationStatusTypes.SCHEDULED).value as ConsultationStatus
+    )
+    await consultationsRepository.save(consultation)
+  }
 })

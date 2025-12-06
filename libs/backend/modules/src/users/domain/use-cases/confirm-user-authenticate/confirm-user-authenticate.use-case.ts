@@ -15,6 +15,7 @@ import {
   Phone,
 } from '@backend/shared/value-objects'
 
+import { WalletsRepositoryInterface } from '../../../../wallets/domain'
 import {
   UserConfirmationCodesRepositoryInterface,
   UsersRepositoryInterface,
@@ -40,6 +41,10 @@ export namespace ConfirmUserAuthenticateUseCaseOutput {
       phone: string
       email: string | null
       createdAt: string
+      wallet: {
+        id: string
+        balance: number
+      }
     }
   }
 }
@@ -49,6 +54,7 @@ export class ConfirmUserAuthenticateUseCase {
     private usersRepository: UsersRepositoryInterface,
     private userConfirmationCodesRepository: UserConfirmationCodesRepositoryInterface,
     private storageProvider: StorageProviderInterface,
+    private walletsRepository: WalletsRepositoryInterface,
     private authenticationTokensUserService: AuthenticationTokensUserService
   ) {}
 
@@ -71,6 +77,9 @@ export class ConfirmUserAuthenticateUseCase {
       phone: user.props.phone,
     })
     if (isConfirmationCodeValid.isLeft()) return left(isConfirmationCodeValid.value)
+
+    const wallet = await this.walletsRepository.findById(user.props.walletId)
+    if (!wallet) return left(new NotFoundError(ListOfEntities.WALLET))
 
     let avatarSignedUrl = null
     if (user.props.avatar) {
@@ -99,6 +108,10 @@ export class ConfirmUserAuthenticateUseCase {
         phone: user.phone,
         email: user.email,
         createdAt: user.createdAt.value.toISOString(),
+        wallet: {
+          id: wallet.id.value,
+          balance: wallet.balance,
+        },
       },
     })
   }

@@ -13,6 +13,7 @@ import {
   makeUpdatePsychologistProfileAvatarController,
   makeUpdatePsychologistProfilePasswordController,
   makeUpdatePsychologistAvailabilitiesController,
+  makeRequestWithdrawController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -118,6 +119,13 @@ psychologistsRoutes.post(
   '/forgot-verify',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   adaptExpressRoute(makePsychologistForgotVerifyController())
+)
+
+psychologistsRoutes.post(
+  '/withdraw',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptExpressRoute(makeRequestWithdrawController('psychologist'))
 )
 
 export { psychologistsRoutes }

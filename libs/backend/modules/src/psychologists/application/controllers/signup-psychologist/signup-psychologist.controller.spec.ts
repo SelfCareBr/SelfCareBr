@@ -10,6 +10,7 @@ import {
 } from '@backend/shared/providers'
 import { ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
+import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
 import { createFakePsychologist } from '../../../domain'
 import { PsychologistsRepositoryInterface } from '../../../domain'
 import { SignupPsychologistUseCase } from '../../../domain/use-cases/signup-psychologist'
@@ -21,6 +22,7 @@ let psychologistsRepository: PsychologistsRepositoryInterface
 let hashProvider: HashProviderInterface
 let storageProvider: StorageProviderInterface
 let imageManipulationProvider: ImageManipulationProviderInterface
+let walletsRepository: InMemoryWalletsRepository
 
 describe('Controller - SignupPsychologist', () => {
   beforeEach(() => {
@@ -28,9 +30,11 @@ describe('Controller - SignupPsychologist', () => {
     storageProvider = new FakeStorageProvider()
     imageManipulationProvider = new FakeImageManipulationProvider()
     psychologistsRepository = new InMemoryPsychologistsRepository()
+    walletsRepository = new InMemoryWalletsRepository()
 
     const signupPsychologistUseCase = new SignupPsychologistUseCase(
       psychologistsRepository,
+      walletsRepository,
       hashProvider,
       storageProvider,
       imageManipulationProvider

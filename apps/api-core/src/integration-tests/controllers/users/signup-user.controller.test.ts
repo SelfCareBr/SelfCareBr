@@ -1,4 +1,9 @@
-import { UsersRepositoryInterface, PrismaUsersRepository, createFakeUser } from '@backend/modules'
+import {
+  UsersRepositoryInterface,
+  PrismaUsersRepository,
+  createFakeUser,
+  PrismaWalletsRepository,
+} from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
   ContextProviderInterface,
@@ -12,12 +17,14 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { saveUserWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - SignupUser', () => {
   let contextProvider: ContextProviderInterface
   let clientManager: PrismaClientManager
   let transactionScope: TransactionScope
   let usersRepository: UsersRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -25,6 +32,7 @@ describe('Controller - SignupUser', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
   })
 
   afterEach(() => {
@@ -54,7 +62,11 @@ describe('Controller - SignupUser', () => {
     const user = createFakeUser({
       email: uniqueEmail,
     })
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
 
     const createResponse = await request(app)
       .post(`${appConfig.api.baseUrl}/users`)
