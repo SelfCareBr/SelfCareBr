@@ -1,17 +1,22 @@
 import { throwLeft } from '@frontend/common/utils'
 import { useMutation } from 'react-query'
 
+import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { toast } from '@/modules/shared/core/utils/toast.util'
 import { useInjectableProvider } from '@/modules/shared/presentation/contexts/injectable-provider.context'
-import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+
 import { useWallet } from './use-wallet'
 
 export function useRequestWithdraw() {
   const { account } = useAuth()
+  const requestPsychologistWithdrawUseCase = useInjectableProvider(
+    'requestPsychologistWithdrawUseCase'
+  )
+  const requestUserWithdrawUseCase = useInjectableProvider('requestUserWithdrawUseCase')
   const requestWithdrawUseCase =
     account?.type === 'psychologist'
-      ? useInjectableProvider('requestPsychologistWithdrawUseCase')
-      : useInjectableProvider('requestUserWithdrawUseCase')
+      ? requestPsychologistWithdrawUseCase
+      : requestUserWithdrawUseCase
   const { invalidate } = useWallet()
 
   const execute = throwLeft(requestWithdrawUseCase.execute)

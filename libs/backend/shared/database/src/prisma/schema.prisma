@@ -27,6 +27,7 @@ model UserModel {
   createdUsers  UserModel[] @relation("userCreatedByUser")
   wallet       WalletModel  @relation("UserWallet", fields: [walletId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   consultations ConsultationModel[]
+  psychologistReviews PsychologistReviewModel[]
 
   @@map("users")
 }
@@ -64,6 +65,7 @@ model PsychologistModel {
   wallet         WalletModel                   @relation("PsychologistWallet", fields: [walletId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   availabilities PsychologistAvailabilityModel[]
   consultations  ConsultationModel[]
+  reviews        PsychologistReviewModel[]
 
   @@map("psychologists")
 }
@@ -107,6 +109,22 @@ model ConsultationModel {
 
   @@unique([psychologistId, scheduledAt])
   @@map("consultations")
+}
+
+model PsychologistReviewModel {
+  id             String   @id
+  psychologistId String
+  userId         String
+  rating         Int
+  comment        String?
+  createdAt      DateTime
+  updatedAt      DateTime
+
+  psychologist PsychologistModel @relation(fields: [psychologistId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         UserModel         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([psychologistId, userId])
+  @@map("psychologist_reviews")
 }
 
 model WalletModel {

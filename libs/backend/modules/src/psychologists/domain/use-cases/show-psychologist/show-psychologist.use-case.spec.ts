@@ -7,8 +7,14 @@ import { InMemoryConsultationsRepository } from '../../../../consultations/infra
 import { UsersRepositoryInterface } from '../../../../users/domain/contracts/database/repositories'
 import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
-import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
-import { PsychologistsRepositoryInterface } from '../../contracts/database/repositories'
+import {
+  InMemoryPsychologistReviewsRepository,
+  InMemoryPsychologistsRepository,
+} from '../../../infra/database/in-memory'
+import {
+  PsychologistReviewsRepositoryInterface,
+  PsychologistsRepositoryInterface,
+} from '../../contracts/database/repositories'
 import { createFakePsychologist } from '../../entities'
 import { ShowPsychologistUseCase } from './show-psychologist.use-case'
 
@@ -16,6 +22,7 @@ let storageProvider: StorageProviderInterface
 let psychologistsRepository: PsychologistsRepositoryInterface
 let consultationsRepository: ConsultationsRepositoryInterface
 let usersRepository: UsersRepositoryInterface
+let reviewsRepository: PsychologistReviewsRepositoryInterface
 let showPsychologistUseCase: ShowPsychologistUseCase
 
 describe('UseCase - ShowPsychologistUseCase', () => {
@@ -24,11 +31,13 @@ describe('UseCase - ShowPsychologistUseCase', () => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
     consultationsRepository = new InMemoryConsultationsRepository()
     usersRepository = new InMemoryUsersRepository()
+    reviewsRepository = new InMemoryPsychologistReviewsRepository()
 
     showPsychologistUseCase = new ShowPsychologistUseCase(
       psychologistsRepository,
       consultationsRepository,
       usersRepository,
+      reviewsRepository,
       storageProvider
     )
   })
@@ -67,6 +76,9 @@ describe('UseCase - ShowPsychologistUseCase', () => {
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
       availabilities: psychologist.availabilities,
+      ratingAverage: 0,
+      ratingCount: 0,
+      reviews: [],
       consultations: [
         {
           id: consultation.id.value,
@@ -110,6 +122,9 @@ describe('UseCase - ShowPsychologistUseCase', () => {
       specialties: psychologist.specialties,
       pricePerSession: psychologist.pricePerSession,
       availabilities: psychologist.availabilities,
+      ratingAverage: 0,
+      ratingCount: 0,
+      reviews: [],
       consultations: [],
       createdAt: psychologist.createdAt.value.toISOString(),
     })

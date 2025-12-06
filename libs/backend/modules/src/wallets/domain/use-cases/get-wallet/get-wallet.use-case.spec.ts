@@ -1,15 +1,15 @@
-import { ListOfEntities, NotFoundError } from '@backend/shared/errors'
+import { NotFoundError } from '@backend/shared/errors'
 import { Uuid } from '@backend/shared/value-objects'
 
 import { InMemoryConsultationsRepository } from '../../../../consultations/infra/database/in-memory'
-import { InMemoryPsychologistsRepository, createFakePsychologist } from '../../../../psychologists'
+import { InMemoryPsychologistsRepository } from '../../../../psychologists'
 import { InMemoryUsersRepository, createFakeUser } from '../../../../users'
-import { createFakeWallet, createFakeWalletTransaction } from '../../entities'
 import {
   InMemoryWalletTransactionsRepository,
   InMemoryWalletsRepository,
 } from '../../../infra/database/in-memory'
-import { GetWalletUseCase } from './get-wallet.use-case'
+import { createFakeWallet, createFakeWalletTransaction } from '../../entities'
+import { GetWalletUseCase, GetWalletUseCaseOutput } from './get-wallet.use-case'
 
 describe('UseCase - GetWallet', () => {
   let usersRepository: InMemoryUsersRepository
@@ -54,11 +54,10 @@ describe('UseCase - GetWallet', () => {
     })
 
     expect(result.isRight()).toBe(true)
-    if (result.isRight()) {
-      expect(result.value.wallet.balance).toBe(1200)
-      expect(result.value.wallet.transactions).toHaveLength(1)
-      expect(result.value.wallet.transactions[0].direction).toBe('out')
-    }
+    const success = result.value as GetWalletUseCaseOutput.Success
+    expect(success.wallet.balance).toBe(1200)
+    expect(success.wallet.transactions).toHaveLength(1)
+    expect(success.wallet.transactions[0].direction).toBe('out')
   })
 
   test('deve retornar erro se ator não encontrado', async () => {
@@ -68,7 +67,6 @@ describe('UseCase - GetWallet', () => {
     })
 
     expect(result.isLeft()).toBe(true)
-    expect(result.value).toBeInstanceOf(NotFoundError)
     expect(result.value).toBeInstanceOf(NotFoundError)
   })
 })

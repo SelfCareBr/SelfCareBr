@@ -6,16 +6,16 @@ import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
 import type { AccountModel } from '@/modules/auth/models/account.model'
-import { useConsultationCallLink } from '@/modules/consultations/hooks/use-consultation-call-link'
 import { useCancelConsultation } from '@/modules/consultations/hooks/use-cancel-consultation'
+import { useConsultationCallLink } from '@/modules/consultations/hooks/use-consultation-call-link'
 import { CreatedBySectionHeader } from '@/modules/shared/presentation/components/created-by-section-header'
 import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
 import { UpdateAvatarProfileSlideOver } from '@/modules/users/components/update-avatar-profile-slide-over/update-avatar-profile-slide-over'
 import { UpdatePasswordSlideOver } from '@/modules/users/components/update-password-slide-over/update-password-slide-over'
 import { useLoggedUser } from '@/modules/users/hooks/use-logged-user'
 import { UserModel } from '@/modules/users/models/user'
-import { useWallet } from '@/modules/wallets/hooks/use-wallet'
 import { useRequestWithdraw } from '@/modules/wallets/hooks/use-request-withdraw'
+import { useWallet } from '@/modules/wallets/hooks/use-wallet'
 
 export function ProfileScreen() {
   const { user } = useLoggedUser()
@@ -120,6 +120,7 @@ export function ProfileScreen() {
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">
                       <h2 className="text-lg font-semibold text-title">Carteira</h2>
+
                       <span className="text-xs text-text-light">
                         Saldo e movimentações da sua conta.
                       </span>
@@ -127,6 +128,7 @@ export function ProfileScreen() {
 
                     <div className="text-right">
                       <span className="text-xs uppercase tracking-wide text-text-light">Saldo</span>
+
                       <div className="text-2xl font-semibold text-title">
                         {isLoadingWallet ? '---' : currency.apply(wallet?.balance)}
                       </div>
@@ -135,6 +137,7 @@ export function ProfileScreen() {
 
                   <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-stroke bg-background p-4">
                     <span className="text-sm font-semibold text-title">Solicitar saque</span>
+
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       <input
                         type="text"
@@ -143,6 +146,7 @@ export function ProfileScreen() {
                         value={withdrawAmount}
                         onChange={(e) => setWithdrawAmount(e.target.value)}
                       />
+
                       <ButtonComponent
                         mode="contained"
                         color="primary"
@@ -159,6 +163,7 @@ export function ProfileScreen() {
                         Solicitar
                       </ButtonComponent>
                     </div>
+
                     <span className="text-xs text-text-light">
                       O saque será processado e atualizado na sua carteira.
                     </span>
@@ -166,6 +171,7 @@ export function ProfileScreen() {
 
                   <div className="mt-4">
                     <div className="mb-2 text-sm font-semibold text-title">Últimas transações</div>
+
                     {isLoadingWallet ? (
                       <div className="rounded-2xl border border-dashed border-stroke p-4 text-center text-sm text-text-light">
                         Carregando...
@@ -189,6 +195,7 @@ export function ProfileScreen() {
                                     ? 'Depósito'
                                     : 'Transferência'}
                               </span>
+
                               <span className="text-xs text-text-light">
                                 {format(new Date(transaction.createdAt), "dd/MM 'às' HH:mm", {
                                   locale: ptBR,
@@ -205,8 +212,10 @@ export function ProfileScreen() {
                                 }`}
                               >
                                 {transaction.direction === 'out' ? '-' : '+'}
+
                                 {currency.apply(transaction.amount)}
                               </span>
+
                               <div className="text-xs text-text-light">
                                 {transaction.status === 'pending'
                                   ? 'Pendente'

@@ -26,5 +26,13 @@ export type ShowPsychologistModel = {
   pricePerSession: number
   availabilities: PsychologistAvailabilityModel[]
   consultations: PsychologistConsultationModel[]
+  ratingAverage: number
+  ratingCount: number
+  reviews: {
+    id: string
+    rating: number
+    comment: string | null
+    createdAt: string
+  }[]
   createdAt: string
 }

@@ -9,11 +9,11 @@ import {
 import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 import { PrismaPsychologistsRepository } from '../../../psychologists/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
+import { GetWalletUseCase } from '../../domain/use-cases'
 import {
   PrismaWalletTransactionsRepository,
   PrismaWalletsRepository,
 } from '../../infra/database/prisma/repositories'
-import { GetWalletUseCase } from '../../domain/use-cases'
 import { GetWalletController } from '../controllers/get-wallet/get-wallet.controller'
 
 type ActorType = 'user' | 'psychologist'

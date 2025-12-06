@@ -152,7 +152,7 @@ export function SignInScreen() {
 
   return (
     <div className="flex min-h-screen w-full justify-center overflow-y-auto bg-background px-4 py-8">
-      <div className="flex w-full max-w-5xl flex-col items-center">
+      <div className="flex w-full flex-col items-center">
         <img
           src={SelfCareLogo}
           alt="Logo Self Care"
@@ -161,7 +161,7 @@ export function SignInScreen() {
           loading="lazy"
         />
 
-        <div className="mt-6 w-full max-w-3xl rounded-xl border border-text-light/20 bg-shape p-8 shadow-xl">
+        <div className="mt-6 rounded-xl border border-text-light/20 bg-shape p-8 shadow-xl">
           <Tabs
             selectedIndex={authType === 'user' ? 0 : 1}
             onChange={(index) => setAuthType(index === 0 ? 'user' : 'psychologist')}

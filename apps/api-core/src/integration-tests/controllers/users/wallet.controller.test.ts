@@ -1,24 +1,9 @@
-import request from 'supertest'
-
-import { PrismaUsersRepository } from '@backend/modules'
 import { prisma } from '@backend/shared/database'
 import { app } from '@backend/shared/main/app'
 import { JsonWebTokenJwtProvider } from '@backend/shared/providers'
+import request from 'supertest'
 
 describe('[Integration] Users - Wallet', () => {
-  let usersRepository: PrismaUsersRepository
-
-  beforeAll(async () => {
-    usersRepository = new PrismaUsersRepository(
-      {
-        getClient: () => prisma,
-      } as any,
-      {
-        run: async (cb: any) => cb(),
-      } as any
-    )
-  })
-
   test('deve retornar wallet do usuário autenticado', async () => {
     const user = await prisma.userModel.create({
       data: {

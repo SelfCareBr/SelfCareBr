@@ -5,9 +5,12 @@ import {
 } from '@backend/shared/errors'
 import { ConsultationStatusTypes, Uuid } from '@backend/shared/value-objects'
 
-import { createFakeConsultation } from '../../entities'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
-import { GetConsultationCallLinkUseCase } from './get-consultation-call-link.use-case'
+import { createFakeConsultation } from '../../entities'
+import {
+  GetConsultationCallLinkUseCase,
+  GetConsultationCallLinkUseCaseOutput,
+} from './get-consultation-call-link.use-case'
 
 describe('UseCase - GetConsultationCallLink', () => {
   let consultationsRepository: InMemoryConsultationsRepository
@@ -33,11 +36,10 @@ describe('UseCase - GetConsultationCallLink', () => {
     })
 
     expect(result.isRight()).toBe(true)
-    if (result.isRight()) {
-      expect(result.value.meetingUrl).toContain('https://meet.jit.si')
-      expect(result.value.roomName).toContain('selfcare')
-      expect(result.value.meetingUrl).toContain('0000000000000000000000000123')
-    }
+    const success = result.value as GetConsultationCallLinkUseCaseOutput.Success
+    expect(success.meetingUrl).toContain('https://meet.jit.si')
+    expect(success.roomName).toContain('selfcare')
+    expect(success.meetingUrl).toContain('0000000000000000000000000123')
   })
 
   test('deve falhar se ator não é participante', async () => {

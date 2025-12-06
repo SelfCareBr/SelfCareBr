@@ -15,6 +15,7 @@ import {
   makeUpdatePsychologistAvailabilitiesController,
   makeRequestWithdrawController,
   makeGetWalletController,
+  makeCreatePsychologistReviewController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -109,6 +110,13 @@ psychologistsRoutes.get(
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST, UserType.USER])),
   adaptExpressRoute(makeShowPsychologistController())
+)
+
+psychologistsRoutes.post(
+  '/:psychologistId/reviews',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeCreatePsychologistReviewController())
 )
 
 psychologistsRoutes.post(

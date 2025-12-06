@@ -1,21 +1,31 @@
 import { FakeStorageProvider } from '@backend/shared/providers'
 import { faker } from '@faker-js/faker'
 
-import { createFakePsychologist, PsychologistsRepositoryInterface } from '../../..'
-import { InMemoryPsychologistsRepository } from '../../../infra/database/in-memory'
+import {
+  createFakePsychologist,
+  PsychologistsRepositoryInterface,
+  PsychologistReviewsRepositoryInterface,
+} from '../../..'
+import {
+  InMemoryPsychologistReviewsRepository,
+  InMemoryPsychologistsRepository,
+} from '../../../infra/database/in-memory'
 import { ListPsychologistsUseCase } from './list-psychologists.use-case'
 
 describe('UseCase - ListPsychologistsUseCase', () => {
   let listPsychologistsUseCase: ListPsychologistsUseCase
 
   let psychologistsRepository: PsychologistsRepositoryInterface
+  let reviewsRepository: PsychologistReviewsRepositoryInterface
 
   beforeEach(() => {
     psychologistsRepository = new InMemoryPsychologistsRepository()
+    reviewsRepository = new InMemoryPsychologistReviewsRepository()
 
     const storageProvider = new FakeStorageProvider()
     listPsychologistsUseCase = new ListPsychologistsUseCase(
       psychologistsRepository,
+      reviewsRepository,
       storageProvider
     )
   })
@@ -55,6 +65,8 @@ describe('UseCase - ListPsychologistsUseCase', () => {
           bio: psychologist.bio,
           specialties: psychologist.specialties,
           pricePerSession: psychologist.pricePerSession,
+          ratingAverage: 0,
+          ratingCount: 0,
         }
       })
     )

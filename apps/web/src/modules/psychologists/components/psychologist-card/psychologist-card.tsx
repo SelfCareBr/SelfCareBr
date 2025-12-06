@@ -25,7 +25,17 @@ export function PsychologistCard({
   isActive,
   priceLevel = 3,
 }: PsychologistCardProps) {
-  const { name, avatar, crp, bio, pricePerSession, specialties, createdAt } = psychologist
+  const {
+    name,
+    avatar,
+    crp,
+    bio,
+    pricePerSession,
+    specialties,
+    createdAt,
+    ratingAverage,
+    ratingCount,
+  } = psychologist
 
   const specialtiesPreview = specialties.slice(0, 3)
   const remainingSpecialties = specialties.length - specialtiesPreview.length
@@ -69,6 +79,18 @@ export function PsychologistCard({
             <BadgeComponent className="bg-primary/10 text-primary">
               {priceFormatter.apply(pricePerSession)} / sessão
             </BadgeComponent>
+
+            <div className="flex items-center gap-2 text-xs text-text-light">
+              <span className="text-base" role="img" aria-label="estrela">
+                ⭐
+              </span>
+
+              <span>
+                {ratingCount > 0 ? ratingAverage.toFixed(1) : 'Sem avaliações'}
+
+                {ratingCount > 0 && ` (${ratingCount})`}
+              </span>
+            </div>
 
             <div className="flex items-center gap-2 text-xs text-text-light">
               <Rating priceLevel={priceLevel} />

@@ -21,7 +21,7 @@ export function useScheduleConsultation() {
 
   const { mutateAsync, isLoading } = useMutation({
     mutationFn,
-    onSuccess(_, { psychologistId, userId }) {
+    onSuccess(_, { psychologistId }) {
       toast.success('Consulta agendada com sucesso')
       queryClient.invalidateQueries({
         queryKey: [cacheConfig.keys.showPsychologist, psychologistId],

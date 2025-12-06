@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import { currencyMask } from '@frontend/common/utils'
 import {
   AvatarComponent,
   BadgeComponent,
@@ -7,15 +8,14 @@ import {
   EmptyListComponent,
   Spinner,
 } from '@frontend/web/ui'
-import { currencyMask } from '@frontend/common/utils'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useConsultationCallLink } from '@/modules/consultations/hooks/use-consultation-call-link'
 import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
-import { useWallet } from '@/modules/wallets/hooks/use-wallet'
 import { useRequestWithdraw } from '@/modules/wallets/hooks/use-request-withdraw'
+import { useWallet } from '@/modules/wallets/hooks/use-wallet'
 
 export function PsychologistAgendaScreen() {
   const { account } = useAuth()
@@ -29,14 +29,11 @@ export function PsychologistAgendaScreen() {
   const currency = currencyMask()
 
   const consultations = useMemo(() => psychologist?.consultations ?? [], [psychologist])
-  const canJoin = useMemo(
-    () => (consultation: (typeof consultations)[number]) => {
-      const scheduled = new Date(consultation.scheduledAt).getTime()
-      const now = Date.now()
-      return now >= scheduled - 30 * 60 * 1000
-    },
-    [consultations]
-  )
+  const canJoin = (consultation: (typeof consultations)[number]) => {
+    const scheduled = new Date(consultation.scheduledAt).getTime()
+    const now = Date.now()
+    return now >= scheduled - 30 * 60 * 1000
+  }
 
   const sortedConsultations = useMemo(
     () =>
@@ -150,6 +147,7 @@ export function PsychologistAgendaScreen() {
                   >
                     Entrar na sessão
                   </ButtonComponent>
+
                   {!canJoin(consultation) && (
                     <span className="text-[10px] text-text-light">Disponível 30 minutos antes</span>
                   )}
@@ -212,14 +210,17 @@ export function PsychologistAgendaScreen() {
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
                   <span className="text-xs uppercase tracking-wide text-text-light">Saldo</span>
+
                   <h2 className="text-2xl font-semibold text-title">
                     {isLoadingWallet ? '---' : currency.apply(wallet?.balance)}
                   </h2>
                 </div>
+
                 <span className="text-sm text-text-light">
                   Atualizado {isFetching ? 'agora' : 'recentemente'}
                 </span>
               </div>
+
               <div className="mt-3 rounded-2xl border border-dashed border-stroke px-4 py-3 text-sm text-text-light">
                 Receba pelos atendimentos concluídos e acompanhe suas transferências.
               </div>
@@ -228,6 +229,7 @@ export function PsychologistAgendaScreen() {
             <div className="rounded-3xl border border-stroke bg-white p-5 shadow-sm">
               <div className="flex flex-col gap-3">
                 <h3 className="text-lg font-semibold text-title">Solicitar saque</h3>
+
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <input
                     type="text"
@@ -236,6 +238,7 @@ export function PsychologistAgendaScreen() {
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
                   />
+
                   <ButtonComponent
                     mode="contained"
                     color="primary"
@@ -252,6 +255,7 @@ export function PsychologistAgendaScreen() {
                     Solicitar
                   </ButtonComponent>
                 </div>
+
                 <span className="text-xs text-text-light">
                   O valor será debitado da sua carteira e processado.
                 </span>
@@ -264,10 +268,12 @@ export function PsychologistAgendaScreen() {
           <div className="rounded-3xl border border-stroke bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-title">Últimas transações</h2>
+
               <span className="text-xs text-text-light">
                 {isLoadingWallet ? 'Carregando' : `${wallet?.transactions.length ?? 0} registros`}
               </span>
             </div>
+
             <div className="mt-4">
               {isLoadingWallet ? (
                 <div className="rounded-2xl border border-dashed border-stroke p-4 text-center text-sm text-text-light">
@@ -292,12 +298,14 @@ export function PsychologistAgendaScreen() {
                               ? 'Depósito'
                               : 'Transferência'}
                         </span>
+
                         <span className="text-xs text-text-light">
                           {format(new Date(transaction.createdAt), "dd/MM 'às' HH:mm", {
                             locale: ptBR,
                           })}
                         </span>
                       </div>
+
                       <div className="text-right">
                         <span
                           className={`text-sm font-semibold ${
@@ -307,8 +315,10 @@ export function PsychologistAgendaScreen() {
                           }`}
                         >
                           {transaction.direction === 'out' ? '-' : '+'}
+
                           {currency.apply(transaction.amount)}
                         </span>
+
                         <div className="text-xs text-text-light">
                           {transaction.status === 'pending'
                             ? 'Pendente'

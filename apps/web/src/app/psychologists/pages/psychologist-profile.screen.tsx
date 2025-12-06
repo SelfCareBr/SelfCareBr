@@ -25,6 +25,7 @@ import { Navigate, useParams } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useScheduleConsultation } from '@/modules/consultations/hooks/use-schedule-consultation'
+import { useCreatePsychologistReview } from '@/modules/psychologists/hooks/use-create-psychologist-review'
 import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
 import { toast } from '@/modules/shared/core/utils/toast.util'
 
@@ -34,6 +35,7 @@ export function PsychologistProfileScreen() {
   const { psychologistId = '' } = useParams()
   const { account } = useAuth()
   const { psychologist, isLoading, isFetching } = useShowPsychologist(psychologistId)
+  const { createReview, isLoading: isSubmittingReview } = useCreatePsychologistReview()
 
   const today = startOfToday()
   const limitDate = endOfMonth(addMonths(today, 1))
@@ -41,6 +43,8 @@ export function PsychologistProfileScreen() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(today)
   const [selectedSlot, setSelectedSlot] = useState<string | undefined>()
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState('')
 
   const { scheduleConsultation, isLoading: isScheduling } = useScheduleConsultation()
 
@@ -108,6 +112,21 @@ export function PsychologistProfileScreen() {
 
   const visibleDays = useMemo(() => calendarDays, [calendarDays])
 
+  const hasCompletedConsultation = useMemo(() => {
+    if (!psychologist || account?.type !== 'user') return false
+    return psychologist.consultations.some(
+      (c) => c.user.id === account.user.id && c.status === 'completed'
+    )
+  }, [account, psychologist])
+
+  const sortedReviews = useMemo(
+    () =>
+      (psychologist?.reviews ?? [])
+        .slice()
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [psychologist]
+  )
+
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -159,6 +178,16 @@ export function PsychologistProfileScreen() {
     setIsConfirmOpen(false)
   }
 
+  const handleSubmitReview = async () => {
+    if (!psychologist) return
+    await createReview({
+      psychologistId: psychologist.id,
+      rating: reviewRating,
+      comment: reviewComment,
+    })
+    setReviewComment('')
+  }
+
   return (
     <main className="flex h-full flex-1 flex-col overflow-auto pb-8">
       <div className="px-6">
@@ -193,6 +222,18 @@ export function PsychologistProfileScreen() {
                 <div className="flex flex-wrap items-center gap-3 text-sm text-text-light">
                   <BadgeComponent className="bg-primary/10 text-primary">
                     {priceFormatter.apply(psychologist.pricePerSession)} / sessão
+                  </BadgeComponent>
+
+                  <BadgeComponent className="bg-background text-title">
+                    <span className="flex items-center gap-1">
+                      <span role="img" aria-label="estrela">
+                        ⭐
+                      </span>
+
+                      {`${psychologist.ratingAverage.toFixed(1)} (${psychologist.ratingCount} avaliação${
+                        psychologist.ratingCount === 1 ? '' : 's'
+                      })`}
+                    </span>
                   </BadgeComponent>
                 </div>
               </div>
@@ -246,6 +287,131 @@ export function PsychologistProfileScreen() {
 
                   <span>{psychologist.email ?? 'E-mail não informado'}</span>
                 </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-stroke bg-white p-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-lg font-semibold text-title">Avaliações dos pacientes</h3>
+
+                <span className="text-xs text-text-light">
+                  Comentários são anônimos e só pacientes com consulta concluída podem avaliar.
+                </span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-text-light">
+                <BadgeComponent className="bg-primary/10 text-primary">
+                  <span className="flex items-center gap-1">
+                    <span role="img" aria-label="estrela">
+                      ⭐
+                    </span>
+
+                    {psychologist.ratingAverage.toFixed(1)}
+                  </span>
+                </BadgeComponent>
+
+                <span>
+                  {`${psychologist.ratingCount} avaliação${
+                    psychologist.ratingCount === 1 ? '' : 's'
+                  }`}
+                </span>
+              </div>
+
+              {account?.type === 'user' ? (
+                hasCompletedConsultation ? (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs uppercase tracking-wide text-text-light">
+                        Sua avaliação
+                      </label>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="range"
+                          min={1}
+                          max={5}
+                          value={reviewRating}
+                          onChange={(e) => setReviewRating(Number(e.target.value))}
+                          className="w-full"
+                        />
+
+                        <span className="text-sm font-semibold text-title">{reviewRating}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label className="text-xs uppercase tracking-wide text-text-light">
+                        Comentário (opcional)
+                      </label>
+
+                      <textarea
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                        rows={3}
+                        className="w-full resize-none rounded-lg border border-stroke px-3 py-2 text-sm text-text focus:border-primary focus:outline-none"
+                        placeholder="Compartilhe como foi a sua experiência"
+                      />
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={handleSubmitReview}
+                        disabled={isSubmittingReview}
+                        className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                          isSubmittingReview
+                            ? 'cursor-not-allowed bg-stroke text-text-light'
+                            : 'bg-primary text-white shadow-sm hover:bg-primary/90'
+                        }`}
+                      >
+                        {isSubmittingReview ? 'Enviando...' : 'Enviar avaliação'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-xl border border-dashed border-stroke p-3 text-sm text-text-light">
+                    Conclua ao menos uma consulta com este psicólogo para avaliar.
+                  </div>
+                )
+              ) : (
+                <div className="mt-4 rounded-xl border border-dashed border-stroke p-3 text-sm text-text-light">
+                  Apenas pacientes podem enviar avaliações.
+                </div>
+              )}
+
+              <div className="mt-4 space-y-3">
+                {sortedReviews.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-stroke p-3 text-sm text-text-light">
+                    Nenhum comentário registrado ainda.
+                  </div>
+                ) : (
+                  sortedReviews.map((review) => (
+                    <div
+                      key={review.id}
+                      className="rounded-xl border border-stroke bg-background px-4 py-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-title">
+                          <span className="text-base" role="img" aria-label="estrela">
+                            ⭐
+                          </span>
+
+                          <span>{review.rating.toFixed(1)}</span>
+                        </div>
+
+                        <span className="text-xs text-text-light">
+                          {format(new Date(review.createdAt), "dd/MM 'às' HH:mm", {
+                            locale: ptBR,
+                          })}
+                        </span>
+                      </div>
+
+                      {review.comment && (
+                        <p className="mt-2 text-sm text-text-light">{review.comment}</p>
+                      )}
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

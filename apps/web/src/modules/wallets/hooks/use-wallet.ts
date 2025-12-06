@@ -10,10 +10,10 @@ export function useWallet() {
   const queryClient = useQueryClient()
   const key = [cacheConfig.keys.wallet, account?.type]
 
+  const getPsychologistWalletUseCase = useInjectableProvider('getPsychologistWalletUseCase')
+  const getUserWalletUseCase = useInjectableProvider('getUserWalletUseCase')
   const getWalletUseCase =
-    account?.type === 'psychologist'
-      ? useInjectableProvider('getPsychologistWalletUseCase')
-      : useInjectableProvider('getUserWalletUseCase')
+    account?.type === 'psychologist' ? getPsychologistWalletUseCase : getUserWalletUseCase
 
   const queryFn = throwLeft(() => getWalletUseCase.execute())
 

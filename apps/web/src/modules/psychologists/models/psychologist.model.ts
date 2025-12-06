@@ -6,5 +6,7 @@ export type PsychologistModel = {
   bio: string | null
   specialties: string[]
   pricePerSession: number
+  ratingAverage: number
+  ratingCount: number
   createdAt: string
 }

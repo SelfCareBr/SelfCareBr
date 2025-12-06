@@ -3,9 +3,9 @@
 import { prisma } from '@backend/shared/database'
 
 import { consultationsSeed } from './consultations.seed'
-import { walletSeed } from './wallet.seed'
 import { psychologistsSeed } from './psychologists.seed'
 import { usersSeed } from './users.seed'
+import { walletSeed } from './wallet.seed'
 
 async function runSeeds() {
   try {

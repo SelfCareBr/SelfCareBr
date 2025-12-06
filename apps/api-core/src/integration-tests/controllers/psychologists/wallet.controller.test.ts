@@ -1,8 +1,7 @@
-import request from 'supertest'
-
 import { prisma } from '@backend/shared/database'
 import { app } from '@backend/shared/main/app'
 import { JsonWebTokenJwtProvider } from '@backend/shared/providers'
+import request from 'supertest'
 
 describe('[Integration] Psychologists - Wallet', () => {
   test('deve retornar wallet do psicólogo autenticado', async () => {

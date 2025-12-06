@@ -15,6 +15,7 @@ import { makeSignUpUserUseCase } from '@/modules/auth/use-cases/signup-user/sign
 import { makeCancelConsultationUseCase } from '@/modules/consultations/use-cases/cancel-consultation/cancel-consultation-use-case.factory'
 import { makeGetConsultationCallLinkUseCase } from '@/modules/consultations/use-cases/get-consultation-call-link/get-consultation-call-link-use-case.factory'
 import { makeScheduleConsultationUseCase } from '@/modules/consultations/use-cases/schedule-consultation/schedule-consultation-use-case.factory'
+import { makeCreatePsychologistReviewUseCase } from '@/modules/psychologists/use-cases/create-review/create-psychologist-review-use-case.factory'
 import { makeListPsychologistsUseCase } from '@/modules/psychologists/use-cases/list-psychologists/list-psychologists-use-case.factory'
 import { makeShowPsychologistUseCase } from '@/modules/psychologists/use-cases/show-psychologist/show-psychologist-use-case.factory'
 // removed unused domains: campaign, category, cities, establishments, plans, users
@@ -49,6 +50,7 @@ const injectables = {
   getConsultationCallLinkUseCase: makeGetConsultationCallLinkUseCase,
   listPsychologistsUseCase: makeListPsychologistsUseCase,
   showPsychologistUseCase: makeShowPsychologistUseCase,
+  createPsychologistReviewUseCase: makeCreatePsychologistReviewUseCase,
   createUserUseCase: makeCreateUserUseCase,
   updateUserUseCase: makeUpdateUserUseCase,
   removeUserUseCase: makeRemoveUserUseCase,

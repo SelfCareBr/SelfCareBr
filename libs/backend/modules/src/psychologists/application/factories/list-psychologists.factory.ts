@@ -8,7 +8,10 @@ import {
 import { makeStorageProvider } from '@backend/shared/providers'
 
 import { ListPsychologistsUseCase } from '../../domain'
-import { PrismaPsychologistsRepository } from '../../infra/database/prisma/repositories'
+import {
+  PrismaPsychologistReviewsRepository,
+  PrismaPsychologistsRepository,
+} from '../../infra/database/prisma/repositories'
 import { ListPsychologistsController } from '../controllers'
 
 export function makeListPsychologistsController(): Controller {
@@ -18,9 +21,11 @@ export function makeListPsychologistsController(): Controller {
   const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
   const psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+  const reviewsRepository = new PrismaPsychologistReviewsRepository(clientManager, transactionScope)
 
   const listPsychologistsUseCase = new ListPsychologistsUseCase(
     psychologistsRepository,
+    reviewsRepository,
     storageProvider
   )
 

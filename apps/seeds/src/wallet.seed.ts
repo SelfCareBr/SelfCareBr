@@ -1,13 +1,13 @@
 /* eslint-disable no-console */
 
 import { PrismaWalletsRepository, createFakeWallet } from '@backend/modules'
+import { appConfig } from '@backend/shared/config'
 import {
   PrismaClientManager,
   PrismaTransactionScope,
   makeContextProvider,
   prisma,
 } from '@backend/shared/database'
-import { appConfig } from '@backend/shared/config'
 
 const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prisma, contextProvider)

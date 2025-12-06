@@ -42,10 +42,8 @@ describe('Controller - GetConsultationCallLink', () => {
     })
 
     expect(response.statusCode).toBe(200)
-    if (response.statusCode === 200) {
-      const data = response.data as GetConsultationCallLinkUseCaseOutput.Success
-      expect(data.meetingUrl).toContain('0000000000000000000000000555')
-    }
+    const data = response.data as GetConsultationCallLinkUseCaseOutput.Success
+    expect(data.meetingUrl).toContain('0000000000000000000000000555')
   })
 
   test('deve retornar erro ao receber id inválido', async () => {

@@ -5,11 +5,11 @@ import { InMemoryConsultationsRepository } from '../../../../consultations/infra
 import { InMemoryPsychologistsRepository, createFakePsychologist } from '../../../../psychologists'
 import { InMemoryUsersRepository, createFakeUser } from '../../../../users'
 import { createFakeWallet, createFakeWalletTransaction } from '../../../domain/entities'
+import { GetWalletUseCase, GetWalletUseCaseOutput } from '../../../domain/use-cases'
 import {
   InMemoryWalletTransactionsRepository,
   InMemoryWalletsRepository,
 } from '../../../infra/database'
-import { GetWalletUseCase, GetWalletUseCaseOutput } from '../../../domain/use-cases'
 import { GetWalletController } from './get-wallet.controller'
 
 describe('Controller - GetWallet', () => {
@@ -56,11 +56,9 @@ describe('Controller - GetWallet', () => {
     })
 
     expect(response.statusCode).toBe(200)
-    if (response.statusCode === 200) {
-      const data = response.data as GetWalletUseCaseOutput.Success
-      expect(data.wallet.balance).toBe(2000)
-      expect(data.wallet.transactions).toHaveLength(1)
-    }
+    const data = response.data as GetWalletUseCaseOutput.Success
+    expect(data.wallet.balance).toBe(2000)
+    expect(data.wallet.transactions).toHaveLength(1)
   })
 
   test('deve retornar erro para id inválido', async () => {

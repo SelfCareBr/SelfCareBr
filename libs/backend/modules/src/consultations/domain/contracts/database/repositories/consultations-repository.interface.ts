@@ -20,4 +20,5 @@ export interface ConsultationsRepositoryInterface {
   findManyByUser(userId: Uuid): Promise<Consultation[]>
   findManyByUserIncludingCanceled(userId: Uuid): Promise<Consultation[]>
   findManyByPsychologist(psychologistId: Uuid): Promise<Consultation[]>
+  hasCompletedConsultationBetween(userId: Uuid, psychologistId: Uuid): Promise<boolean>
 }

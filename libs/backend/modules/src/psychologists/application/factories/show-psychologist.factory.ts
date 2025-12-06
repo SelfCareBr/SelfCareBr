@@ -10,7 +10,10 @@ import { makeStorageProvider } from '@backend/shared/providers'
 import { PrismaConsultationsRepository } from '../../../consultations/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
 import { ShowPsychologistUseCase } from '../../domain'
-import { PrismaPsychologistsRepository } from '../../infra/database/prisma/repositories'
+import {
+  PrismaPsychologistReviewsRepository,
+  PrismaPsychologistsRepository,
+} from '../../infra/database/prisma/repositories'
 import { ShowPsychologistController } from '../controllers'
 
 export function makeShowPsychologistController(): Controller {
@@ -21,6 +24,7 @@ export function makeShowPsychologistController(): Controller {
   const psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
   const consultationsRepository = new PrismaConsultationsRepository(clientManager, transactionScope)
   const usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+  const reviewsRepository = new PrismaPsychologistReviewsRepository(clientManager, transactionScope)
 
   const storageProvider = makeStorageProvider()
 
@@ -28,6 +32,7 @@ export function makeShowPsychologistController(): Controller {
     psychologistsRepository,
     consultationsRepository,
     usersRepository,
+    reviewsRepository,
     storageProvider
   )
 

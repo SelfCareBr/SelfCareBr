@@ -1,5 +1,3 @@
-import { createHash } from 'crypto'
-
 import { appConfig } from '@backend/shared/config'
 import { Either, left, right } from '@backend/shared/contracts'
 import {
@@ -9,6 +7,7 @@ import {
   NotFoundError,
 } from '@backend/shared/errors'
 import { ConsultationStatusTypes, Uuid } from '@backend/shared/value-objects'
+import { createHash } from 'crypto'
 
 import { ConsultationsRepositoryInterface } from '../../contracts/database/repositories'
 import { Consultation } from '../../entities'
