@@ -12,6 +12,7 @@ import {
   makeUpdateUserController,
   makeUpdateUserProfileAvatarController,
   makeUpdateUserProfilePasswordController,
+  makeRequestWithdrawController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -110,6 +111,13 @@ usersRoutes.post(
   '/forgot-verify',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   adaptExpressRoute(makeUserForgotVerifyController())
+)
+
+usersRoutes.post(
+  '/withdraw',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeRequestWithdrawController('user'))
 )
 
 export { usersRoutes }
