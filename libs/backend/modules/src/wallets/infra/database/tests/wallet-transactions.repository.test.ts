@@ -15,8 +15,7 @@ import {
   createFakeWalletTransaction,
   WalletTransaction,
 } from '../../../domain/entities'
-import { InMemoryWalletTransactionsRepository } from '../in-memory/in-memory-wallet-transactions.repository'
-import { InMemoryWalletsRepository } from '../in-memory/in-memory-wallets.repository'
+import { InMemoryWalletTransactionsRepository, InMemoryWalletsRepository } from '../in-memory'
 import { PrismaWalletTransactionsRepository, PrismaWalletsRepository } from '../prisma/repositories'
 
 const contextProvider = makeContextProvider()

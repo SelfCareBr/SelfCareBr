@@ -10,7 +10,7 @@ import { makeQueueProvider } from '@backend/shared/providers'
 
 import { PrismaPsychologistsRepository } from '../../../psychologists/infra/database/prisma/repositories'
 import { PrismaUsersRepository } from '../../../users/infra/database/prisma/repositories'
-import { RequestWithdrawUseCase } from '../../domain/use-cases/request-withdraw/request-withdraw.use-case'
+import { RequestWithdrawUseCase } from '../../domain/use-cases'
 import {
   PrismaWalletTransactionsRepository,
   PrismaWalletsRepository,

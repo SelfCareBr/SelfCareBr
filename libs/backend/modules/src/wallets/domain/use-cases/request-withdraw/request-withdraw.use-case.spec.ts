@@ -7,7 +7,7 @@ import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra
 import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
 import { InMemoryWalletsRepository } from '../../../infra/database/in-memory'
-import { InMemoryWalletTransactionsRepository } from '../../../infra/database/in-memory/in-memory-wallet-transactions.repository'
+import { InMemoryWalletTransactionsRepository } from '../../../infra/database/in-memory'
 import { createFakeWallet } from '../../entities'
 import { RequestWithdrawUseCase } from './request-withdraw.use-case'
 

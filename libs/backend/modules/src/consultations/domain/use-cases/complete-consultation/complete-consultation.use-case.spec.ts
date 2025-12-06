@@ -11,7 +11,7 @@ import { createFakePsychologist } from '../../../../psychologists/domain/entitie
 import { InMemoryPsychologistsRepository } from '../../../../psychologists/infra/database/in-memory'
 import { createFakeWallet } from '../../../../wallets/domain/entities'
 import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
-import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
+import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory'
 import { InMemoryConsultationsRepository } from '../../../infra/database/in-memory'
 import {
   CompleteConsultationUseCase,

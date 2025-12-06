@@ -8,10 +8,7 @@ import {
 } from '@backend/shared/application'
 import { Uuid, ValueObjectValueInvalidError } from '@backend/shared/value-objects'
 
-import {
-  RequestWithdrawUseCase,
-  RequestWithdrawUseCaseOutput,
-} from '../../../domain/use-cases/request-withdraw/request-withdraw.use-case'
+import { RequestWithdrawUseCase, RequestWithdrawUseCaseOutput } from '../../../domain/use-cases'
 
 type ActorType = 'user' | 'psychologist'
 

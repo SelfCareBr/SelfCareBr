@@ -8,8 +8,8 @@ import { createFakeUser } from '../../../../users/domain/entities'
 import { InMemoryUsersRepository } from '../../../../users/infra/database/in-memory'
 import { createFakeWallet } from '../../../../wallets/domain/entities'
 import { InMemoryWalletsRepository } from '../../../../wallets/infra/database/in-memory'
-import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory/in-memory-wallet-transactions.repository'
-import { RequestWithdrawUseCase } from '../../../domain/use-cases/request-withdraw/request-withdraw.use-case'
+import { InMemoryWalletTransactionsRepository } from '../../../../wallets/infra/database/in-memory'
+import { RequestWithdrawUseCase } from '../../../domain/use-cases'
 import { RequestWithdrawController } from './request-withdraw.controller'
 
 describe('Controller - RequestWithdraw', () => {
