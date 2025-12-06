@@ -1,7 +1,7 @@
 import { appConfig, appConfigTypes } from '@backend/shared/config'
 
-import { PaymentsProviderInterface } from './payment-provider.interface'
 import { FakePaymentsProvider } from './implementations/fake-payments.provider'
+import { PaymentsProviderInterface } from './payment-provider.interface'
 
 export function makePaymentsProvider(): PaymentsProviderInterface {
   if (appConfig.payments.driver === appConfigTypes.payments.FAKE) {

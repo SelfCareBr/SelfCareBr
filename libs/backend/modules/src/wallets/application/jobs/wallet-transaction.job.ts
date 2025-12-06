@@ -1,3 +1,4 @@
+import { appConfig } from '@backend/shared/config'
 import { Job, JobQueue } from '@backend/shared/contracts'
 import { TransactionScope } from '@backend/shared/database'
 import {
@@ -5,6 +6,7 @@ import {
   ListOfEntities,
   NotFoundError,
 } from '@backend/shared/errors'
+import { PaymentsProviderInterface } from '@backend/shared/providers'
 import {
   ConsultationStatus,
   ConsultationStatusTypes,
@@ -25,6 +27,7 @@ export type WalletTransactionJobInput = {
   walletsRepository: WalletsRepositoryInterface
   transactionScope: TransactionScope
   consultationsRepository: ConsultationsRepositoryInterface
+  paymentsProvider: PaymentsProviderInterface
 }
 
 export class WalletTransactionJob extends Job {
@@ -32,6 +35,12 @@ export class WalletTransactionJob extends Job {
   private walletsRepository: WalletsRepositoryInterface
   private transactionScope: TransactionScope
   private consultationsRepository: ConsultationsRepositoryInterface
+  private paymentsProvider: PaymentsProviderInterface
+  private selfCareWalletId = appConfig.wallet.selfCareWalletId
+  private selfCareFeePercent =
+    Number.isFinite(appConfig.wallet.selfCareFeePercent) && appConfig.wallet.selfCareFeePercent
+      ? appConfig.wallet.selfCareFeePercent
+      : 0.01
 
   private constructor(input: WalletTransactionJobInput) {
     super(JobQueue.WalletTransaction)
@@ -39,6 +48,7 @@ export class WalletTransactionJob extends Job {
     this.walletsRepository = input.walletsRepository
     this.transactionScope = input.transactionScope
     this.consultationsRepository = input.consultationsRepository
+    this.paymentsProvider = input.paymentsProvider
   }
 
   static create(input: WalletTransactionJobInput) {
@@ -81,6 +91,14 @@ export class WalletTransactionJob extends Job {
   private async handleDeposit(transaction: WalletTransaction) {
     if (!transaction.destinationWalletId) throw new NotFoundError(ListOfEntities.WALLET)
 
+    // Simula cobrança real (Pix/cartão) antes de creditar na carteira
+    await this.paymentsProvider.createPaymentIntent({
+      amountCents: transaction.amount,
+      currency: 'BRL',
+      description: 'Depósito de consulta',
+      metadata: { transactionId: transaction.id.value },
+    })
+
     const destinationWallet = await this.findWalletOrFail(transaction.destinationWalletId)
     destinationWallet.updateBalance(this.buildNewBalance(destinationWallet, transaction.amount))
 
@@ -94,8 +112,24 @@ export class WalletTransactionJob extends Job {
     const sourceWallet = await this.findWalletOrFail(transaction.sourceWalletId)
     if (sourceWallet.balance < transaction.amount) throw new InsufficientWalletBalanceError()
 
+    const feeAmount = Math.floor(transaction.amount * this.selfCareFeePercent)
+    const payoutAmount = transaction.amount - feeAmount
+    if (payoutAmount <= 0) throw new InsufficientWalletBalanceError()
+
+    await this.paymentsProvider.createPayout({
+      amountCents: payoutAmount,
+      destination: { type: 'pix', value: 'pix-destination' },
+      metadata: { transactionId: transaction.id.value },
+    })
+
     sourceWallet.updateBalance(this.buildNewBalance(sourceWallet, -transaction.amount))
     await this.walletsRepository.save(sourceWallet)
+
+    if (feeAmount > 0) {
+      const selfCareWallet = await this.ensureSelfCareWalletExists()
+      selfCareWallet.updateBalance(this.buildNewBalance(selfCareWallet, feeAmount))
+      await this.walletsRepository.save(selfCareWallet)
+    }
   }
 
   private async handleTransfer(transaction: WalletTransaction) {
@@ -138,5 +172,22 @@ export class WalletTransactionJob extends Job {
       ConsultationStatus.create(ConsultationStatusTypes.SCHEDULED).value as ConsultationStatus
     )
     await this.consultationsRepository.save(consultation)
+  }
+
+  private async ensureSelfCareWalletExists() {
+    const wallet = await this.walletsRepository.findById(
+      Uuid.create(this.selfCareWalletId).value as Uuid
+    )
+    if (wallet) return wallet
+
+    const newWallet = Wallet.create({
+      props: { balance: Currency.create(0).value as Currency },
+      id: Uuid.create(this.selfCareWalletId).value as Uuid,
+      createdAt: null,
+      updatedAt: null,
+    })
+
+    await this.walletsRepository.save(newWallet)
+    return newWallet
   }
 }
