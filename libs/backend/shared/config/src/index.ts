@@ -6,6 +6,7 @@ import { geoDbCitiesConfig, GeoDbCitiesDriverTypes } from './geodb-cities.config
 import { jwtConfig } from './jwt.config'
 import { mailConfig, MailTypes } from './mail.config'
 import { nodeConfig, NodeEnvTypes } from './node.config'
+import { paymentsConfig, PaymentsDriverTypes } from './payments.config'
 import { queueConfig } from './queue.config'
 import { rateLimiterConfig } from './rate-limiter.config'
 import { smsConfig, SmsTypes } from './sms.config'
@@ -28,6 +29,7 @@ export const appConfig = {
   template: templateConfig,
   video: videoConfig,
   wallet: walletConfig,
+  payments: paymentsConfig,
 }
 
 export const appConfigTypes = {
@@ -38,4 +40,5 @@ export const appConfigTypes = {
   sms: SmsTypes,
   mail: MailTypes,
   geoDbCities: GeoDbCitiesDriverTypes,
+  payments: PaymentsDriverTypes,
 }
