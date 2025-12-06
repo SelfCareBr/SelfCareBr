@@ -29,6 +29,14 @@ export function PsychologistAgendaScreen() {
   const currency = currencyMask()
 
   const consultations = useMemo(() => psychologist?.consultations ?? [], [psychologist])
+  const canJoin = useMemo(
+    () => (consultation: (typeof consultations)[number]) => {
+      const scheduled = new Date(consultation.scheduledAt).getTime()
+      const now = Date.now()
+      return now >= scheduled - 30 * 60 * 1000
+    },
+    [consultations]
+  )
 
   const sortedConsultations = useMemo(
     () =>
@@ -124,23 +132,28 @@ export function PsychologistAgendaScreen() {
               </BadgeComponent>
 
               {consultation.status === 'scheduled' && (
-                <ButtonComponent
-                  mode="contained"
-                  color="primary"
-                  className="text-xs"
-                  isLoading={isOpeningCall && joiningConsultationId === consultation.id}
-                  isDisabled={isOpeningCall}
-                  onClick={async () => {
-                    setJoiningConsultationId(consultation.id)
-                    try {
-                      await openCallLink(consultation.id)
-                    } finally {
-                      setJoiningConsultationId(null)
-                    }
-                  }}
-                >
-                  Entrar na sessão
-                </ButtonComponent>
+                <div className="flex flex-col items-end gap-1">
+                  <ButtonComponent
+                    mode="contained"
+                    color="primary"
+                    className="text-xs"
+                    isLoading={isOpeningCall && joiningConsultationId === consultation.id}
+                    isDisabled={isOpeningCall || !canJoin(consultation)}
+                    onClick={async () => {
+                      setJoiningConsultationId(consultation.id)
+                      try {
+                        await openCallLink(consultation.id)
+                      } finally {
+                        setJoiningConsultationId(null)
+                      }
+                    }}
+                  >
+                    Entrar na sessão
+                  </ButtonComponent>
+                  {!canJoin(consultation) && (
+                    <span className="text-[10px] text-text-light">Disponível 30 minutos antes</span>
+                  )}
+                </div>
               )}
             </div>
           </div>

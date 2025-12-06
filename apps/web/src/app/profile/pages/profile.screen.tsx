@@ -36,6 +36,11 @@ export function ProfileScreen() {
       (first, second) =>
         new Date(second.scheduledAt).getTime() - new Date(first.scheduledAt).getTime()
     )
+  const canJoin = (consultation: NonNullable<UserModel['consultations']>[number]) => {
+    const scheduled = new Date(consultation.scheduledAt).getTime()
+    const now = Date.now()
+    return now >= scheduled - 30 * 60 * 1000
+  }
   const { cancelConsultation, isLoading: isCanceling } = useCancelConsultation()
   const { openCallLink, isLoading: isOpeningCall } = useConsultationCallLink()
   const { wallet, isLoading: isLoadingWallet } = useWallet()
@@ -283,29 +288,38 @@ export function ProfileScreen() {
                             {(consultation.status === 'scheduled' ||
                               consultation.status === 'awaiting_payment') && (
                               <>
-                                <ButtonComponent
-                                  type="button"
-                                  mode="contained"
-                                  color="primary"
-                                  className="text-xs"
-                                  isDisabled={
-                                    isCanceling ||
-                                    (isOpeningCall && joiningConsultationId === consultation.id)
-                                  }
-                                  isLoading={
-                                    isOpeningCall && joiningConsultationId === consultation.id
-                                  }
-                                  onClick={async () => {
-                                    setJoiningConsultationId(consultation.id)
-                                    try {
-                                      await openCallLink(consultation.id)
-                                    } finally {
-                                      setJoiningConsultationId(null)
+                                <div className="flex flex-col items-end gap-1">
+                                  <ButtonComponent
+                                    type="button"
+                                    mode="contained"
+                                    color="primary"
+                                    className="text-xs"
+                                    isDisabled={
+                                      !canJoin(consultation) ||
+                                      isCanceling ||
+                                      (isOpeningCall && joiningConsultationId === consultation.id)
                                     }
-                                  }}
-                                >
-                                  Entrar na sessão
-                                </ButtonComponent>
+                                    isLoading={
+                                      isOpeningCall && joiningConsultationId === consultation.id
+                                    }
+                                    onClick={async () => {
+                                      setJoiningConsultationId(consultation.id)
+                                      try {
+                                        await openCallLink(consultation.id)
+                                      } finally {
+                                        setJoiningConsultationId(null)
+                                      }
+                                    }}
+                                  >
+                                    Entrar na sessão
+                                  </ButtonComponent>
+
+                                  {!canJoin(consultation) && (
+                                    <span className="text-[10px] text-text-light">
+                                      Disponível 30 minutos antes
+                                    </span>
+                                  )}
+                                </div>
 
                                 <ButtonComponent
                                   type="button"

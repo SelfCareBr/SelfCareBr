@@ -193,7 +193,7 @@ export function SignUpScreen() {
         loading="lazy"
       />
 
-      <div className="mt-8 w-full max-w-6xl rounded-lg border border-text-light/20 bg-shape p-10 shadow-xl">
+      <div className="my-8 w-full max-w-6xl rounded-lg border border-text-light/20 bg-shape p-10 shadow-xl">
         <Tabs
           selectedIndex={accountType === 'user' ? 0 : 1}
           onChange={(index) => setAccountType(index === 0 ? 'user' : 'psychologist')}

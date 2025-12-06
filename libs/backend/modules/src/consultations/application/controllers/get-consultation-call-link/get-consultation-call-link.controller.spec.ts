@@ -28,9 +28,11 @@ describe('Controller - GetConsultationCallLink', () => {
   })
 
   test('deve retornar link para participante da consulta', async () => {
+    const scheduledAtSoon = new Date(Date.now() + 10 * 60 * 1000)
     const consultation = createFakeConsultation({
       id: '00000000-0000-0000-0000-000000000555',
       status: ConsultationStatusTypes.SCHEDULED,
+      scheduledAt: scheduledAtSoon,
     })
     await consultationsRepository.save(consultation)
 

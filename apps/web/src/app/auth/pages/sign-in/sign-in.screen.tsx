@@ -151,220 +151,225 @@ export function SignInScreen() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <img
-        src={SelfCareLogo}
-        alt="Logo Self Care"
-        id="logo"
-        className="h-32 w-auto"
-        loading="lazy"
-      />
+    <div className="flex min-h-screen w-full justify-center overflow-y-auto bg-background px-4 py-8">
+      <div className="flex w-full max-w-5xl flex-col items-center">
+        <img
+          src={SelfCareLogo}
+          alt="Logo Self Care"
+          id="logo"
+          className="h-32 w-auto"
+          loading="lazy"
+        />
 
-      <div className="mt-8 rounded-xl border border-text-light/20 bg-shape p-8 shadow-xl">
-        <Tabs
-          selectedIndex={authType === 'user' ? 0 : 1}
-          onChange={(index) => setAuthType(index === 0 ? 'user' : 'psychologist')}
-        >
-          <Tabs.List mode="rounded" className="justify-center">
-            <Tabs.Tab>Paciente</Tabs.Tab>
+        <div className="mt-6 w-full max-w-3xl rounded-xl border border-text-light/20 bg-shape p-8 shadow-xl">
+          <Tabs
+            selectedIndex={authType === 'user' ? 0 : 1}
+            onChange={(index) => setAuthType(index === 0 ? 'user' : 'psychologist')}
+          >
+            <Tabs.List mode="rounded" className="justify-center">
+              <Tabs.Tab>Paciente</Tabs.Tab>
 
-            <Tabs.Tab>Psicólogo</Tabs.Tab>
-          </Tabs.List>
+              <Tabs.Tab>Psicólogo</Tabs.Tab>
+            </Tabs.List>
 
-          <Tabs.Panels className="mt-8">
-            <Tabs.Panel>
-              <form onSubmit={handleSubmit(handlePatientLoginSubmit)} className="mx-auto space-y-6">
-                <Controller
-                  name="cpf"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField error={errors.cpf?.message}>
-                      <TextField.Label htmlFor="cpf-field">CPF</TextField.Label>
+            <Tabs.Panels className="mt-8">
+              <Tabs.Panel>
+                <form
+                  onSubmit={handleSubmit(handlePatientLoginSubmit)}
+                  className="mx-auto space-y-6"
+                >
+                  <Controller
+                    name="cpf"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField error={errors.cpf?.message}>
+                        <TextField.Label htmlFor="cpf-field">CPF</TextField.Label>
 
-                      <TextField.Container>
-                        <Person />
+                        <TextField.Container>
+                          <Person />
 
-                        <TextField.Input asChild>
-                          <InputComponent
-                            {...field}
-                            mask={cpfMask}
-                            placeholder="CPF"
-                            id="cpf-field"
-                            data-cy="cpf-field"
-                            data-test-id="cpf-field"
-                            type="numeric"
-                            maxLength={14}
-                          />
-                        </TextField.Input>
-                      </TextField.Container>
+                          <TextField.Input asChild>
+                            <InputComponent
+                              {...field}
+                              mask={cpfMask}
+                              placeholder="CPF"
+                              id="cpf-field"
+                              data-cy="cpf-field"
+                              data-test-id="cpf-field"
+                              type="numeric"
+                              maxLength={14}
+                            />
+                          </TextField.Input>
+                        </TextField.Container>
 
-                      <TextField.Error />
-                    </TextField>
-                  )}
-                />
-
-                <TextField error={errors.password?.message}>
-                  <TextField.Label htmlFor="password-field">Senha</TextField.Label>
-
-                  <TextField.Container>
-                    <Lock />
-
-                    <TextField.Input
-                      {...register('password')}
-                      placeholder="Senha"
-                      id="password-field"
-                      data-cy="password-field"
-                      data-test-id="password-field"
-                      type={type}
-                    />
-
-                    {type === 'text' ? (
-                      <Eye
-                        onClick={toggleHidePassword}
-                        aria-label="Esconder senha"
-                        className="hover:text-light-gray/40"
-                      />
-                    ) : (
-                      <EyeOff
-                        onClick={toggleHidePassword}
-                        aria-label="Mostrar senha"
-                        className="hover:text-light-gray/40"
-                      />
+                        <TextField.Error />
+                      </TextField>
                     )}
-                  </TextField.Container>
+                  />
 
-                  <TextField.Error />
-                </TextField>
+                  <TextField error={errors.password?.message}>
+                    <TextField.Label htmlFor="password-field">Senha</TextField.Label>
 
-                <div className="flex justify-end text-sm font-medium text-primary">
-                  <Link
-                    to="/recuperar-senha"
-                    className="transition-colors duration-150 hover:underline"
-                  >
-                    Esqueci Minha Senha
-                  </Link>
-                </div>
+                    <TextField.Container>
+                      <Lock />
 
-                <div className="space-y-3">
-                  <ButtonComponent
-                    isLoading={isLoading}
-                    isDisabled={isSubmitted && !isValid}
-                    className="w-full"
-                    fullWidth
-                    data-cy="sign-in-submit-button"
-                  >
-                    Entrar como paciente
-                  </ButtonComponent>
+                      <TextField.Input
+                        {...register('password')}
+                        placeholder="Senha"
+                        id="password-field"
+                        data-cy="password-field"
+                        data-test-id="password-field"
+                        type={type}
+                      />
 
-                  <ButtonComponent
-                    mode="outlined"
-                    color="primary"
-                    className="w-full"
-                    fullWidth
-                    asChild
-                  >
-                    <Link to="/cadastro?tipo=paciente">Criar conta</Link>
-                  </ButtonComponent>
-                </div>
-              </form>
-            </Tabs.Panel>
-
-            <Tabs.Panel>
-              <form
-                onSubmit={handlePsychologistSubmit(handlePsychologistLoginSubmit)}
-                className="mx-auto max-w-xl space-y-6"
-              >
-                <Controller
-                  name="crp"
-                  control={psychologistControl}
-                  render={({ field }) => (
-                    <TextField error={psychologistErrors.crp?.message}>
-                      <TextField.Label htmlFor="crp-field">CRP</TextField.Label>
-
-                      <TextField.Container>
-                        <Person />
-
-                        <TextField.Input
-                          {...field}
-                          placeholder="CRP"
-                          id="crp-field"
-                          data-cy="crp-field"
-                          data-test-id="crp-field"
-                          maxLength={20}
+                      {type === 'text' ? (
+                        <Eye
+                          onClick={toggleHidePassword}
+                          aria-label="Esconder senha"
+                          className="hover:text-light-gray/40"
                         />
-                      </TextField.Container>
+                      ) : (
+                        <EyeOff
+                          onClick={toggleHidePassword}
+                          aria-label="Mostrar senha"
+                          className="hover:text-light-gray/40"
+                        />
+                      )}
+                    </TextField.Container>
 
-                      <TextField.Error />
-                    </TextField>
-                  )}
-                />
+                    <TextField.Error />
+                  </TextField>
 
-                <TextField error={psychologistErrors.password?.message}>
-                  <TextField.Label htmlFor="psychologist-password-field">Senha</TextField.Label>
+                  <div className="flex justify-end text-sm font-medium text-primary">
+                    <Link
+                      to="/recuperar-senha"
+                      className="transition-colors duration-150 hover:underline"
+                    >
+                      Esqueci Minha Senha
+                    </Link>
+                  </div>
 
-                  <TextField.Container>
-                    <Lock />
+                  <div className="space-y-3">
+                    <ButtonComponent
+                      isLoading={isLoading}
+                      isDisabled={isSubmitted && !isValid}
+                      className="w-full"
+                      fullWidth
+                      data-cy="sign-in-submit-button"
+                    >
+                      Entrar como paciente
+                    </ButtonComponent>
 
-                    <TextField.Input
-                      {...registerPsychologist('password')}
-                      placeholder="Senha"
-                      id="psychologist-password-field"
-                      data-cy="psychologist-password-field"
-                      data-test-id="psychologist-password-field"
-                      type={psychologistPasswordType}
-                    />
+                    <ButtonComponent
+                      mode="outlined"
+                      color="primary"
+                      className="w-full"
+                      fullWidth
+                      asChild
+                    >
+                      <Link to="/cadastro?tipo=paciente">Criar conta</Link>
+                    </ButtonComponent>
+                  </div>
+                </form>
+              </Tabs.Panel>
 
-                    {psychologistPasswordType === 'text' ? (
-                      <Eye
-                        onClick={togglePsychologistPassword}
-                        aria-label="Esconder senha"
-                        className="hover:text-light-gray/40"
-                      />
-                    ) : (
-                      <EyeOff
-                        onClick={togglePsychologistPassword}
-                        aria-label="Mostrar senha"
-                        className="hover:text-light-gray/40"
-                      />
+              <Tabs.Panel>
+                <form
+                  onSubmit={handlePsychologistSubmit(handlePsychologistLoginSubmit)}
+                  className="mx-auto max-w-xl space-y-6"
+                >
+                  <Controller
+                    name="crp"
+                    control={psychologistControl}
+                    render={({ field }) => (
+                      <TextField error={psychologistErrors.crp?.message}>
+                        <TextField.Label htmlFor="crp-field">CRP</TextField.Label>
+
+                        <TextField.Container>
+                          <Person />
+
+                          <TextField.Input
+                            {...field}
+                            placeholder="CRP"
+                            id="crp-field"
+                            data-cy="crp-field"
+                            data-test-id="crp-field"
+                            maxLength={20}
+                          />
+                        </TextField.Container>
+
+                        <TextField.Error />
+                      </TextField>
                     )}
-                  </TextField.Container>
+                  />
 
-                  <TextField.Error />
-                </TextField>
+                  <TextField error={psychologistErrors.password?.message}>
+                    <TextField.Label htmlFor="psychologist-password-field">Senha</TextField.Label>
 
-                <div className="flex justify-end text-sm font-medium text-primary">
-                  <Link
-                    to="/recuperar-senha"
-                    className="transition-colors duration-150 hover:underline"
-                  >
-                    Esqueci Minha Senha
-                  </Link>
-                </div>
+                    <TextField.Container>
+                      <Lock />
 
-                <div className="space-y-3">
-                  <ButtonComponent
-                    isLoading={isLoadingPsychologist}
-                    isDisabled={isPsychologistSubmitted && !isPsychologistValid}
-                    className="w-full"
-                    fullWidth
-                  >
-                    Entrar como psicólogo
-                  </ButtonComponent>
+                      <TextField.Input
+                        {...registerPsychologist('password')}
+                        placeholder="Senha"
+                        id="psychologist-password-field"
+                        data-cy="psychologist-password-field"
+                        data-test-id="psychologist-password-field"
+                        type={psychologistPasswordType}
+                      />
 
-                  <ButtonComponent
-                    mode="outlined"
-                    color="primary"
-                    className="w-full"
-                    fullWidth
-                    asChild
-                  >
-                    <Link to="/cadastro?tipo=psicologo">Criar conta</Link>
-                  </ButtonComponent>
-                </div>
-              </form>
-            </Tabs.Panel>
-          </Tabs.Panels>
-        </Tabs>
+                      {psychologistPasswordType === 'text' ? (
+                        <Eye
+                          onClick={togglePsychologistPassword}
+                          aria-label="Esconder senha"
+                          className="hover:text-light-gray/40"
+                        />
+                      ) : (
+                        <EyeOff
+                          onClick={togglePsychologistPassword}
+                          aria-label="Mostrar senha"
+                          className="hover:text-light-gray/40"
+                        />
+                      )}
+                    </TextField.Container>
+
+                    <TextField.Error />
+                  </TextField>
+
+                  <div className="flex justify-end text-sm font-medium text-primary">
+                    <Link
+                      to="/recuperar-senha"
+                      className="transition-colors duration-150 hover:underline"
+                    >
+                      Esqueci Minha Senha
+                    </Link>
+                  </div>
+
+                  <div className="space-y-3">
+                    <ButtonComponent
+                      isLoading={isLoadingPsychologist}
+                      isDisabled={isPsychologistSubmitted && !isPsychologistValid}
+                      className="w-full"
+                      fullWidth
+                    >
+                      Entrar como psicólogo
+                    </ButtonComponent>
+
+                    <ButtonComponent
+                      mode="outlined"
+                      color="primary"
+                      className="w-full"
+                      fullWidth
+                      asChild
+                    >
+                      <Link to="/cadastro?tipo=psicologo">Criar conta</Link>
+                    </ButtonComponent>
+                  </div>
+                </form>
+              </Tabs.Panel>
+            </Tabs.Panels>
+          </Tabs>
+        </div>
       </div>
 
       <ConfirmUserAuthenticateDialog

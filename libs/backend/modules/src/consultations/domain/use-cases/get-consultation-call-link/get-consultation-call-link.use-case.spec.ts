@@ -19,9 +19,11 @@ describe('UseCase - GetConsultationCallLink', () => {
   })
 
   test('deve gerar link do Jitsi para participante da consulta', async () => {
+    const scheduledAtSoon = new Date(Date.now() + 10 * 60 * 1000)
     const consultation = createFakeConsultation({
       id: '00000000-0000-0000-0000-000000000123',
       status: ConsultationStatusTypes.SCHEDULED,
+      scheduledAt: scheduledAtSoon,
     })
     await consultationsRepository.save(consultation)
 

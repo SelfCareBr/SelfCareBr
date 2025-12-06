@@ -48,6 +48,14 @@ export class GetConsultationCallLinkUseCase {
     if (consultation.status !== ConsultationStatusTypes.SCHEDULED)
       return left(new ConsultationStatusInvalidError())
 
+    const thirtyMinutesInMs = 30 * 60 * 1000
+    const now = Date.now()
+    const scheduledTime = consultation.scheduledAt.getTime()
+
+    if (scheduledTime - now > thirtyMinutesInMs) {
+      return left(new ConsultationActionNotAllowedError())
+    }
+
     const link = this.buildJitsiLink(consultation)
 
     return right({
@@ -67,10 +75,11 @@ export class GetConsultationCallLinkUseCase {
       : sanitizedId
 
     const roomName = [roomPrefix, roomSuffix].filter(Boolean).join('-')
+    const lobbyOff = '#config.enableLobby=false'
 
     return {
       roomName,
-      meetingUrl: `${baseUrl || 'https://meet.jit.si'}/${roomName}`,
+      meetingUrl: `${baseUrl || 'https://meet.jit.si'}/${roomName}${lobbyOff}`,
     }
   }
 }
