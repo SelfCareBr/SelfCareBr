@@ -4,6 +4,7 @@ import { cpfMask, phoneMask, currencyMask } from '@frontend/common/utils'
 import { AvatarComponent, ButtonComponent, EntityField } from '@frontend/web/ui'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { FiMoreVertical } from 'react-icons/fi'
 
 import type { AccountModel } from '@/modules/auth/models/account.model'
 import { useCancelConsultation } from '@/modules/consultations/hooks/use-cancel-consultation'
@@ -26,6 +27,7 @@ export function ProfileScreen() {
   >()
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null)
   const [joiningConsultationId, setJoiningConsultationId] = useState<string | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [withdrawAmount, setWithdrawAmount] = useState('')
 
   const phone = user?.phone?.length === 13 ? user?.phone.slice(2) : user?.phone
@@ -294,10 +296,9 @@ export function ProfileScreen() {
                                     : 'Cancelada'}
                             </span>
 
-                            {(consultation.status === 'scheduled' ||
-                              consultation.status === 'awaiting_payment') && (
-                              <>
-                                <div className="flex flex-col items-end gap-1">
+                            {consultation.status === 'scheduled' && (
+                              <div className="flex flex-col items-end gap-1">
+                                <div className="flex items-center gap-2">
                                   <ButtonComponent
                                     type="button"
                                     mode="contained"
@@ -311,6 +312,11 @@ export function ProfileScreen() {
                                     isLoading={
                                       isOpeningCall && joiningConsultationId === consultation.id
                                     }
+                                    title={
+                                      !canJoin(consultation)
+                                        ? 'Disponível 30 minutos antes da consulta'
+                                        : undefined
+                                    }
                                     onClick={async () => {
                                       setJoiningConsultationId(consultation.id)
                                       try {
@@ -323,24 +329,38 @@ export function ProfileScreen() {
                                     Entrar na sessão
                                   </ButtonComponent>
 
-                                  {!canJoin(consultation) && (
-                                    <span className="text-[10px] text-text-light">
-                                      Disponível 30 minutos antes
-                                    </span>
-                                  )}
-                                </div>
+                                  <div className="relative">
+                                    <ButtonComponent
+                                      mode="ghost"
+                                      color="primary"
+                                      className="p-1"
+                                      onClick={() =>
+                                        setOpenMenuId((current) =>
+                                          current === consultation.id ? null : consultation.id
+                                        )
+                                      }
+                                    >
+                                      <FiMoreVertical className="size-4" />
+                                    </ButtonComponent>
 
-                                <ButtonComponent
-                                  type="button"
-                                  mode="outlined"
-                                  color="primary"
-                                  isDisabled={isCanceling || isOpeningCall}
-                                  className="text-xs"
-                                  onClick={() => setCancelTargetId(consultation.id)}
-                                >
-                                  Cancelar
-                                </ButtonComponent>
-                              </>
+                                    {openMenuId === consultation.id && (
+                                      <div className="absolute right-0 mt-2 w-40 rounded-lg border border-stroke bg-white shadow-lg">
+                                        <button
+                                          type="button"
+                                          className="block w-full px-3 py-2 text-left text-sm text-title hover:bg-alert/5 disabled:cursor-not-allowed disabled:text-text-light"
+                                          disabled={isCanceling}
+                                          onClick={() => {
+                                            setOpenMenuId(null)
+                                            setCancelTargetId(consultation.id)
+                                          }}
+                                        >
+                                          Cancelar
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
                             )}
                           </div>
                         </div>

@@ -8,6 +8,7 @@ import { useInjectableProvider } from '@/modules/shared/presentation/contexts/in
 type CancelInput = {
   consultationId: string
   userId?: string
+  psychologistId?: string
 }
 
 export function useCancelConsultation() {
@@ -18,11 +19,16 @@ export function useCancelConsultation() {
 
   const { mutateAsync, isLoading } = useMutation({
     mutationFn: ({ consultationId }: CancelInput) => execute({ consultationId }),
-    onSuccess(_, { userId }) {
+    onSuccess(_, { userId, psychologistId }) {
       toast.success('Consulta cancelada com sucesso')
       if (userId) {
         queryClient.invalidateQueries({
           queryKey: [cacheConfig.keys.showUser, { userId }],
+        })
+      }
+      if (psychologistId) {
+        queryClient.invalidateQueries({
+          queryKey: [cacheConfig.keys.showPsychologist, psychologistId],
         })
       }
     },
