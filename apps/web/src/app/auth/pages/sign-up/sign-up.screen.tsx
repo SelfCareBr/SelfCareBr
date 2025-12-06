@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { ReactComponent as SelfCareLogo } from '@assets/images/logo.svg'
+import SelfCareLogo from '@assets/images/logo.png'
 import { ValidationBuilder } from '@frontend/common/helpers/validation-builder'
 import { ValidationComposite } from '@frontend/common/helpers/validation-composite'
 import { useValidationResolver } from '@frontend/common/presentation/hooks'
@@ -185,7 +185,13 @@ export function SignUpScreen() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <SelfCareLogo aria-label="Logo Self Care" id="logo" />
+      <img
+        src={SelfCareLogo}
+        alt="Logo Self Care"
+        id="logo"
+        className="h-32 w-auto"
+        loading="lazy"
+      />
 
       <div className="mt-8 w-full max-w-6xl rounded-lg border border-text-light/20 bg-shape p-10 shadow-xl">
         <Tabs

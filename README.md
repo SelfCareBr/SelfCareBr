@@ -1,6 +1,6 @@
 # SelfCare
 
-<p style="text-align: center;"><img src="./assets/images/logo.svg" width="450"></p>
+<p style="text-align: center;"><img src="./assets/images/logo.png" width="450"></p>
 
 ## Apps
 

@@ -49,7 +49,10 @@ export class WalletTransactionJob extends Job {
     const transactionId = Uuid.create(data.transactionId).value as Uuid
     const transaction = await this.walletTransactionsRepository.findById(transactionId)
     if (!transaction) return
-    if (transaction.status === 'completed') return
+    if (transaction.status === 'completed') {
+      await this.markConsultationAsScheduled(transaction)
+      return
+    }
 
     try {
       await this.transactionScope.run(async () => {
@@ -110,6 +113,7 @@ export class WalletTransactionJob extends Job {
 
     await this.walletsRepository.save(sourceWallet)
     await this.walletsRepository.save(destinationWallet)
+    await this.markConsultationAsScheduled(transaction)
   }
 
   private async findWalletOrFail(walletId: string) {

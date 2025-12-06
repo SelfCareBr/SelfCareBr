@@ -14,6 +14,7 @@ import {
   makeUpdatePsychologistProfilePasswordController,
   makeUpdatePsychologistAvailabilitiesController,
   makeRequestWithdrawController,
+  makeGetWalletController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -94,6 +95,13 @@ psychologistsRoutes.patch(
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
   adaptExpressRoute(makeUpdatePsychologistProfilePasswordController())
+)
+
+psychologistsRoutes.get(
+  '/wallet',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.PSYCHOLOGIST])),
+  adaptExpressRoute(makeGetWalletController('psychologist'))
 )
 
 psychologistsRoutes.get(

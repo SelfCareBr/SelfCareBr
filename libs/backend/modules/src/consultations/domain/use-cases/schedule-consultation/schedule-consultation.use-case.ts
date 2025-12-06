@@ -36,6 +36,7 @@ type Input = {
   psychologistId: Uuid
   date: Date
   timeSlot: Time
+  timezoneOffsetMinutes?: number
 }
 
 export namespace ScheduleConsultationUseCaseOutput {
@@ -86,8 +87,12 @@ export class ScheduleConsultationUseCase {
     })
     if (!psychologist) return left(new NotFoundError(ListOfEntities.PSYCHOLOGIST))
 
-    const scheduledAt = this.buildScheduledAt(input.date, input.timeSlot)
-    const weekDay = this.getWeekDayString(scheduledAt)
+    const scheduledAt = this.buildScheduledAt(
+      input.date,
+      input.timeSlot,
+      input.timezoneOffsetMinutes ?? 0
+    )
+    const weekDay = this.getWeekDayString(scheduledAt, input.timezoneOffsetMinutes ?? 0)
 
     const availability = psychologist.props.availabilities.find(
       (availability) => availability.weekDay === weekDay
@@ -200,21 +205,31 @@ export class ScheduleConsultationUseCase {
     })
   }
 
-  private buildScheduledAt(date: Date, timeSlot: Time): Date {
+  private buildScheduledAt(date: Date, timeSlot: Time, timezoneOffsetMinutes: number): Date {
     const hours = Number(timeSlot.value.split(':')[0])
     const minutes = Number(timeSlot.value.split(':')[1])
 
-    const scheduledAt = new Date(
-      Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, 0, 0)
+    const scheduledAtUtc = Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      hours,
+      minutes,
+      0,
+      0
     )
 
-    return scheduledAt
+    const scheduledAtWithOffset = scheduledAtUtc + timezoneOffsetMinutes * 60 * 1000
+
+    return new Date(scheduledAtWithOffset)
   }
 
-  private getWeekDayString(date: Date) {
+  private getWeekDayString(date: Date, timezoneOffsetMinutes: number) {
     const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-    return weekDays[date.getUTCDay()]
+    const adjustedDate = new Date(date.getTime() - timezoneOffsetMinutes * 60 * 1000)
+
+    return weekDays[adjustedDate.getUTCDay()]
   }
 
   private async ensureSelfCareWalletExists() {

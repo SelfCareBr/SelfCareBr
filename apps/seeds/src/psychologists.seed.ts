@@ -5,6 +5,8 @@ import {
   Psychologist,
   createFakePsychologist,
   createFakePsychologistAvailability,
+  PrismaWalletsRepository,
+  createFakeWallet,
 } from '@backend/modules'
 import {
   PrismaClientManager,
@@ -19,6 +21,7 @@ const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prisma, contextProvider)
 const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 const psychologistsRepository = new PrismaPsychologistsRepository(clientManager, transactionScope)
+const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
 export async function psychologistsSeed(): Promise<Psychologist[]> {
   console.log('🟡 Criando Psicólogos...')
@@ -101,6 +104,7 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
         password: hashedPassword,
       })
 
+      await walletsRepository.save(createFakeWallet({ id: psychologist.walletId, balance: 0 }))
       await psychologistsRepository.save(psychologist)
       psychologists.push(psychologist)
     }
@@ -139,6 +143,7 @@ export async function psychologistsSeed(): Promise<Psychologist[]> {
         ),
       })
 
+      await walletsRepository.save(createFakeWallet({ id: psychologist.walletId, balance: 0 }))
       await psychologistsRepository.save(psychologist)
       psychologists.push(psychologist)
     }

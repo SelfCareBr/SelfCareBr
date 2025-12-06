@@ -3,11 +3,13 @@
 import { prisma } from '@backend/shared/database'
 
 import { consultationsSeed } from './consultations.seed'
+import { walletSeed } from './wallet.seed'
 import { psychologistsSeed } from './psychologists.seed'
 import { usersSeed } from './users.seed'
 
 async function runSeeds() {
   try {
+    await walletSeed()
     const users = await usersSeed()
     const psychologists = await psychologistsSeed()
     await consultationsSeed(users, psychologists)

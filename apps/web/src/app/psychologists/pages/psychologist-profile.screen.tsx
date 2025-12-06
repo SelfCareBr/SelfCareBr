@@ -153,6 +153,7 @@ export function PsychologistProfileScreen() {
       date: format(selectedDate, 'yyyy-MM-dd'),
       timeSlot: selectedSlot,
       userId: account?.type === 'user' ? account.user.id : undefined,
+      timezoneOffsetMinutes: new Date().getTimezoneOffset(),
     })
 
     setIsConfirmOpen(false)

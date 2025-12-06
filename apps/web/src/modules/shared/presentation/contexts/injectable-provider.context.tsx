@@ -13,6 +13,7 @@ import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-
 import { makeSignUpPsychologistUseCase } from '@/modules/auth/use-cases/signup-psychologist/signup-psychologist-use-case.factory'
 import { makeSignUpUserUseCase } from '@/modules/auth/use-cases/signup-user/signup-user-use-case.factory'
 import { makeCancelConsultationUseCase } from '@/modules/consultations/use-cases/cancel-consultation/cancel-consultation-use-case.factory'
+import { makeGetConsultationCallLinkUseCase } from '@/modules/consultations/use-cases/get-consultation-call-link/get-consultation-call-link-use-case.factory'
 import { makeScheduleConsultationUseCase } from '@/modules/consultations/use-cases/schedule-consultation/schedule-consultation-use-case.factory'
 import { makeListPsychologistsUseCase } from '@/modules/psychologists/use-cases/list-psychologists/list-psychologists-use-case.factory'
 import { makeShowPsychologistUseCase } from '@/modules/psychologists/use-cases/show-psychologist/show-psychologist-use-case.factory'
@@ -24,6 +25,8 @@ import { makeShowUserUseCase } from '@/modules/users/use-cases/show-user/show-us
 import { makeUpdateAvatarProfileUseCase } from '@/modules/users/use-cases/update-avatar-profile/update-avatar-profile-use-case.factory'
 import { makeUpdateUserProfilePasswordUseCase } from '@/modules/users/use-cases/update-user-profile-password/update-user-profile-password-use-case.factory'
 import { makeUpdateUserUseCase } from '@/modules/users/use-cases/update-user/update-user-use-case.factory'
+import { makeGetWalletUseCase } from '@/modules/wallets/use-cases/get-wallet/get-wallet-use-case.factory'
+import { makeRequestWithdrawUseCase } from '@/modules/wallets/use-cases/request-withdraw/request-withdraw-use-case.factory'
 // removed unused domains
 
 import { makeLocalStorageAdapter } from '../../factories/cache/make-local-storage-adapter'
@@ -43,6 +46,7 @@ const injectables = {
   forgotPasswordConfirmUseCase: makeForgotPasswordConfirmUseCase,
   cancelConsultationUseCase: makeCancelConsultationUseCase,
   scheduleConsultationUseCase: makeScheduleConsultationUseCase,
+  getConsultationCallLinkUseCase: makeGetConsultationCallLinkUseCase,
   listPsychologistsUseCase: makeListPsychologistsUseCase,
   showPsychologistUseCase: makeShowPsychologistUseCase,
   createUserUseCase: makeCreateUserUseCase,
@@ -52,6 +56,10 @@ const injectables = {
   listUsersUseCase: makeListUsersUseCase,
   updateAvatarProfileUseCase: makeUpdateAvatarProfileUseCase,
   updateUserProfilePasswordUseCase: makeUpdateUserProfilePasswordUseCase,
+  getUserWalletUseCase: () => makeGetWalletUseCase('user'),
+  getPsychologistWalletUseCase: () => makeGetWalletUseCase('psychologist'),
+  requestUserWithdrawUseCase: () => makeRequestWithdrawUseCase('user'),
+  requestPsychologistWithdrawUseCase: () => makeRequestWithdrawUseCase('psychologist'),
 } as const
 
 type InjectableKey = keyof typeof injectables
