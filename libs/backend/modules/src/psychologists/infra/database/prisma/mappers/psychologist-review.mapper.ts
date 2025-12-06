@@ -1,7 +1,7 @@
 import { CreatedAt, Description, Rating, UpdatedAt, Uuid } from '@backend/shared/value-objects'
 import { Prisma, PsychologistReviewModel } from '@prisma/client'
 
-import { PsychologistReview } from '../../../../domain/entities/psychologist-review.entity'
+import { PsychologistReview } from '../../../../domain/entities'
 
 export class PsychologistReviewMapper {
   static toDomain(model: PsychologistReviewModel): PsychologistReview {

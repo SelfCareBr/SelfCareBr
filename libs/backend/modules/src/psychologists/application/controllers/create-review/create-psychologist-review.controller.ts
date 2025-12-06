@@ -11,7 +11,7 @@ import { Uuid, ValueObjectValueInvalidError } from '@backend/shared/value-object
 import {
   CreatePsychologistReviewUseCase,
   CreatePsychologistReviewUseCaseOutput,
-} from '../../../domain/use-cases/create-review/create-psychologist-review.use-case'
+} from '../../../domain/use-cases'
 
 type CreatePsychologistReviewControllerError = ValueObjectValueInvalidError
 

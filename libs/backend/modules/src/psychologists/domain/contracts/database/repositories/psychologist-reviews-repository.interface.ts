@@ -1,6 +1,6 @@
 import { Uuid } from '@backend/shared/value-objects'
 
-import { PsychologistReview } from '../../../entities/psychologist-review.entity'
+import { PsychologistReview } from '../../../entities'
 
 export type ReviewsAggregate = {
   psychologistId: string

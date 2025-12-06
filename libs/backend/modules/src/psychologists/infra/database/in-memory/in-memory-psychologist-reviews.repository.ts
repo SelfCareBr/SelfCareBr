@@ -1,7 +1,7 @@
 import { Uuid } from '@backend/shared/value-objects'
 
 import { PsychologistReviewsRepositoryInterface, ReviewsAggregate } from '../../../domain'
-import { PsychologistReview } from '../../../domain/entities/psychologist-review.entity'
+import { PsychologistReview } from '../../../domain/entities'
 
 export class InMemoryPsychologistReviewsRepository
   implements PsychologistReviewsRepositoryInterface
