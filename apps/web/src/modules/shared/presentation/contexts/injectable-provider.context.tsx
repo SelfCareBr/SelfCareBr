@@ -6,8 +6,11 @@ import { InjectablesContext, useInjectable } from '@frontend/common/presentation
 import { makeConfirmPsychologistSignInUseCase } from '@/modules/auth/use-cases/confirm-psychologist-signin/confirm-psychologist-signin-use-case.factory'
 import { makeConfirmSignInUseCase } from '@/modules/auth/use-cases/confirm-signin/confirm-signin-use-case.factory'
 import { makeForgotPasswordConfirmUseCase } from '@/modules/auth/use-cases/forgot-password-confirm/forgot-password-confirm-use-case.factory'
+import { makePsychologistForgotPasswordConfirmUseCase } from '@/modules/auth/use-cases/forgot-password-confirm/make-psychologist-forgot-password-confirm-use-case.factory'
 import { makeForgotPasswordVerifyUseCase } from '@/modules/auth/use-cases/forgot-password-verify/make-forgot-password-verify-use-case.factory'
+import { makePsychologistForgotPasswordVerifyUseCase } from '@/modules/auth/use-cases/forgot-password-verify/make-psychologist-forgot-password-verify-use-case.factory'
 import { makeForgotPasswordUseCase } from '@/modules/auth/use-cases/forgot-password/make-forgot-password-use-case'
+import { makePsychologistForgotPasswordUseCase } from '@/modules/auth/use-cases/forgot-password/make-psychologist-forgot-password-use-case'
 import { makePsychologistSignInUseCase } from '@/modules/auth/use-cases/psychologist-sign-in/psychologist-sign-in-use-case.factory'
 import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-case.factory'
 import { makeSignUpPsychologistUseCase } from '@/modules/auth/use-cases/signup-psychologist/signup-psychologist-use-case.factory'
@@ -48,8 +51,11 @@ const injectables = {
   signUpUserUseCase: makeSignUpUserUseCase,
   signUpPsychologistUseCase: makeSignUpPsychologistUseCase,
   forgotPasswordUseCase: makeForgotPasswordUseCase,
+  psychologistForgotPasswordUseCase: makePsychologistForgotPasswordUseCase,
   forgotPasswordVerifyUseCase: makeForgotPasswordVerifyUseCase,
+  psychologistForgotPasswordVerifyUseCase: makePsychologistForgotPasswordVerifyUseCase,
   forgotPasswordConfirmUseCase: makeForgotPasswordConfirmUseCase,
+  psychologistForgotPasswordConfirmUseCase: makePsychologistForgotPasswordConfirmUseCase,
   cancelConsultationUseCase: makeCancelConsultationUseCase,
   scheduleConsultationUseCase: makeScheduleConsultationUseCase,
   getConsultationCallLinkUseCase: makeGetConsultationCallLinkUseCase,

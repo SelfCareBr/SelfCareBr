@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { ValidationBuilder } from '@frontend/common/helpers/validation-builder'
 import { ValidationComposite } from '@frontend/common/helpers/validation-composite'
 import { useValidationResolver } from '@frontend/common/presentation/hooks'
-import { cpfMask } from '@frontend/common/utils'
 import {
   ButtonComponent,
   Close,
@@ -18,7 +17,7 @@ import {
 } from '@frontend/web/ui'
 import { Controller, useForm } from 'react-hook-form'
 import { FiChevronLeft } from 'react-icons/fi'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useStep } from 'usehooks-ts'
 
 import { useForgotPassword } from '@/modules/auth/hooks/use-forgot-password'
@@ -29,9 +28,7 @@ import { useAuth } from '@/modules/auth/presentation/contexts/authentication-con
 import { useToggleHidePassword } from '@/modules/auth/presentation/hooks/use-toggle-hide-password'
 import { CodeConfirmationForm } from '@/modules/shared/presentation/components/confirmation-code-form'
 
-const forgotPasswordValidation = ValidationComposite.build(
-  ...ValidationBuilder.field('cpf').required().cpf().build()
-)
+const forgotPasswordValidation = ValidationComposite.build()
 
 export function ForgotPasswordScreen() {
   const [currentStep, helpers] = useStep(3)
@@ -41,8 +38,14 @@ export function ForgotPasswordScreen() {
 
   const { goToPrevStep, goToNextStep } = helpers
 
-  const handleForgotPasswordVerify = ({ cpf, phone }: { cpf: string; phone: string }) => {
-    setCpfValue(cpf)
+  const handleForgotPasswordVerify = ({
+    identifier,
+    phone,
+  }: {
+    identifier: string
+    phone: string
+  }) => {
+    setCpfValue(identifier)
     setPhoneValue(phone)
     goToNextStep()
   }
@@ -77,7 +80,7 @@ export function ForgotPasswordScreen() {
 
         <span className="self-start">
           {currentStep === 1
-            ? 'Informe seu CPF'
+            ? 'Informe seu documento'
             : currentStep === 2
               ? 'Confirme o código recebido no seu SMS'
               : 'Crie sua Nova Senha'}
@@ -90,7 +93,7 @@ export function ForgotPasswordScreen() {
           if (currentStep === 2)
             return (
               <ForgotPasswordConfirmForm
-                cpf={cpfValue}
+                identifier={cpfValue}
                 phone={phoneValue}
                 onConfirm={handleForgotPasswordConfirm}
               />
@@ -106,11 +109,11 @@ export function ForgotPasswordScreen() {
 }
 
 type ForgotPasswordVerifyFormProps = {
-  onConfirm: (data: { cpf: string; phone: string }) => void
+  onConfirm: (data: { identifier: string; phone: string }) => void
 }
 
 type ForgotPasswordVerifyFormData = {
-  cpf: string
+  identifier: string
 }
 
 function ForgotPasswordVerifyForm({ onConfirm }: ForgotPasswordVerifyFormProps) {
@@ -124,21 +127,23 @@ function ForgotPasswordVerifyForm({ onConfirm }: ForgotPasswordVerifyFormProps) 
 
   const { forgotPasswordVerifyMutation, isLoading } = useForgotPasswordVerify()
 
-  const handleConfirmForgotPasswordVerify = async ({ cpf }: ForgotPasswordVerifyFormData) => {
-    const result = await forgotPasswordVerifyMutation({ cpf })
+  const handleConfirmForgotPasswordVerify = async ({
+    identifier,
+  }: ForgotPasswordVerifyFormData) => {
+    const result = await forgotPasswordVerifyMutation({ identifier })
     if (result.isLeft()) return
 
-    onConfirm({ cpf, phone: result.value.phone })
+    onConfirm({ identifier, phone: result.value.phone })
   }
 
   return (
     <form onSubmit={handleSubmit(handleConfirmForgotPasswordVerify)} className="w-full">
       <Controller
-        name="cpf"
+        name="identifier"
         control={control}
         render={({ field }) => (
-          <TextField error={errors.cpf?.message}>
-            <TextField.Label htmlFor="cpf-field">CPF</TextField.Label>
+          <TextField error={errors.identifier?.message}>
+            <TextField.Label htmlFor="identifier-field">CPF ou CRP</TextField.Label>
 
             <TextField.Container>
               <Person />
@@ -146,12 +151,11 @@ function ForgotPasswordVerifyForm({ onConfirm }: ForgotPasswordVerifyFormProps) 
               <TextField.Input asChild>
                 <InputComponent
                   {...field}
-                  mask={cpfMask}
-                  placeholder="CPF"
-                  id="cpf-field"
-                  data-cy="cpf-field"
-                  data-test-id="cpf-field"
-                  type="numeric"
+                  placeholder="Informe seu CPF (paciente) ou CRP (psicólogo)"
+                  id="identifier-field"
+                  data-cy="identifier-field"
+                  data-test-id="identifier-field"
+                  type="text"
                   maxLength={14}
                 />
               </TextField.Input>
@@ -170,7 +174,7 @@ function ForgotPasswordVerifyForm({ onConfirm }: ForgotPasswordVerifyFormProps) 
         </GoBackButton>
 
         <ButtonComponent isLoading={isLoading} fullWidth>
-          Confirmar CPF
+          Enviar SMS
         </ButtonComponent>
       </div>
     </form>
@@ -179,7 +183,7 @@ function ForgotPasswordVerifyForm({ onConfirm }: ForgotPasswordVerifyFormProps) 
 
 type ForgotPasswordConfirmFormProps = {
   onConfirm: (forgotToken: string) => void
-  cpf: string
+  identifier: string
   phone: string
 }
 
@@ -187,13 +191,17 @@ type ForgotPasswordConfirmFormData = {
   confirmationCode: string
 }
 
-function ForgotPasswordConfirmForm({ onConfirm, cpf, phone }: ForgotPasswordConfirmFormProps) {
+function ForgotPasswordConfirmForm({
+  onConfirm,
+  identifier,
+  phone,
+}: ForgotPasswordConfirmFormProps) {
   const navigate = useNavigate()
 
   const { forgotPasswordVerifyMutation: resendConfirmationCodeMutation } = useForgotPasswordVerify()
 
   const handleResend = async () => {
-    const result = await resendConfirmationCodeMutation({ cpf })
+    const result = await resendConfirmationCodeMutation({ identifier })
     if (result.isLeft()) return
   }
 
@@ -202,7 +210,7 @@ function ForgotPasswordConfirmForm({ onConfirm, cpf, phone }: ForgotPasswordConf
   const handleConfirmForgotPasswordConfirm = async ({
     confirmationCode,
   }: ForgotPasswordConfirmFormData) => {
-    const result = await forgotPasswordConfirmMutation({ confirmationCode, cpf })
+    const result = await forgotPasswordConfirmMutation({ confirmationCode, identifier })
     if (result.isLeft()) return
 
     onConfirm(result.value)
@@ -248,6 +256,7 @@ function ForgotPasswordForm({ forgotToken }: ForgotPasswordFormProps) {
   const { forgotPasswordMutation, isLoading } = useForgotPassword()
 
   const { signIn: confirmAuth, account } = useAuth()
+  const navigate = useNavigate()
 
   const resolver = useValidationResolver(ForgotPasswordValidation)
 
@@ -264,12 +273,15 @@ function ForgotPasswordForm({ forgotToken }: ForgotPasswordFormProps) {
   const handleConfirmForgotPasswordConfirm = async ({ password }: ForgotPasswordFormData) => {
     const result = await forgotPasswordMutation({ forgotToken, newPassword: password })
     if (result.isLeft()) return
-
-    confirmAuth({ ...result.value, type: 'user' } as AccountModel)
+    // use account as returned by backend (don't force type)
+    await confirmAuth(result.value as AccountModel)
+    const acc = result.value as AccountModel
+    const target = acc.type === 'psychologist' ? '/psicologos/minhas-consultas' : '/psicologos'
+    navigate(target, { replace: true })
   }
 
   const isUserLogged = account?.type === 'user' ? !!account?.user?.id : !!account?.psychologist?.id
-  if (isUserLogged) return <Navigate to={'/administracao'} />
+  if (isUserLogged) return null
 
   return (
     <form onSubmit={handleSubmit(handleConfirmForgotPasswordConfirm)} className="w-full">

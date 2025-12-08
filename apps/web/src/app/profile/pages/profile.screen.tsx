@@ -19,7 +19,7 @@ import { useRequestWithdraw } from '@/modules/wallets/hooks/use-request-withdraw
 import { useWallet } from '@/modules/wallets/hooks/use-wallet'
 
 export function ProfileScreen() {
-  const { user } = useLoggedUser()
+  const { user, isLoading, isFetching } = useLoggedUser()
 
   const { screenCurrentActionState, dispatchScreenAction } = useScreenCurrentActionState<
     AccountModel,
@@ -54,12 +54,20 @@ export function ProfileScreen() {
       <main className="flex h-full flex-1 flex-col overflow-auto pb-6">
         <div className="px-6">
           <div className="flex w-full flex-col gap-2 border-b border-b-stroke px-2 py-6">
-            <h1 className="text-4xl font-bold">{user?.name}</h1>
+            <h1 className="text-4xl font-bold">{user?.name ?? 'Perfil'}</h1>
 
             <CreatedBySectionHeader createdAt={user?.createdAt ?? ''} />
           </div>
 
           {(() => {
+            if (isLoading || isFetching) {
+              return (
+                <div className="flex h-96 items-center justify-center">
+                  <span>Carregando informações do perfil...</span>
+                </div>
+              )
+            }
+
             if (!user) {
               return (
                 <div className="flex h-96 items-center justify-center">

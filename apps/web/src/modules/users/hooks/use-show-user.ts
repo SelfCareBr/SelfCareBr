@@ -16,6 +16,9 @@ export function useShowUser(userId: string, options: UseShowUserOptions = {}) {
     queryKey: [cacheConfig.keys.showUser, { userId }],
     queryFn: throwLeft(() => showUserUseCase.execute({ userId })),
     enabled: options.enabled ?? true,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
     onError(error) {
       toast.error((error as Error).message)
     },
