@@ -13,11 +13,13 @@ import { makeSignInUseCase } from '@/modules/auth/use-cases/sign-in/sign-in-use-
 import { makeSignUpPsychologistUseCase } from '@/modules/auth/use-cases/signup-psychologist/signup-psychologist-use-case.factory'
 import { makeSignUpUserUseCase } from '@/modules/auth/use-cases/signup-user/signup-user-use-case.factory'
 import { makeCancelConsultationUseCase } from '@/modules/consultations/use-cases/cancel-consultation/cancel-consultation-use-case.factory'
+import { makeCompleteConsultationUseCase } from '@/modules/consultations/use-cases/complete-consultation/complete-consultation-use-case.factory'
 import { makeGetConsultationCallLinkUseCase } from '@/modules/consultations/use-cases/get-consultation-call-link/get-consultation-call-link-use-case.factory'
 import { makeScheduleConsultationUseCase } from '@/modules/consultations/use-cases/schedule-consultation/schedule-consultation-use-case.factory'
 import { makeCreatePsychologistReviewUseCase } from '@/modules/psychologists/use-cases/create-review/create-psychologist-review-use-case.factory'
 import { makeListPsychologistsUseCase } from '@/modules/psychologists/use-cases/list-psychologists/list-psychologists-use-case.factory'
 import { makeShowPsychologistUseCase } from '@/modules/psychologists/use-cases/show-psychologist/show-psychologist-use-case.factory'
+import { makeUpdateAvailabilitiesUseCase } from '@/modules/psychologists/use-cases/update-availabilities/update-availabilities-use-case.factory'
 // removed unused domains: campaign, category, cities, establishments, plans, users
 import { makeCreateUserUseCase } from '@/modules/users/use-cases/create-user/create-user-use-case.factory'
 import { makeListUsersUseCase } from '@/modules/users/use-cases/list-users/list-users-use-case.factory'
@@ -48,8 +50,10 @@ const injectables = {
   cancelConsultationUseCase: makeCancelConsultationUseCase,
   scheduleConsultationUseCase: makeScheduleConsultationUseCase,
   getConsultationCallLinkUseCase: makeGetConsultationCallLinkUseCase,
+  completeConsultationUseCase: makeCompleteConsultationUseCase,
   listPsychologistsUseCase: makeListPsychologistsUseCase,
   showPsychologistUseCase: makeShowPsychologistUseCase,
+  updatePsychologistAvailabilitiesUseCase: makeUpdateAvailabilitiesUseCase,
   createPsychologistReviewUseCase: makeCreatePsychologistReviewUseCase,
   createUserUseCase: makeCreateUserUseCase,
   updateUserUseCase: makeUpdateUserUseCase,

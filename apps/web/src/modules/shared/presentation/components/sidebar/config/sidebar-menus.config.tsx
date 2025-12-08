@@ -17,9 +17,4 @@ export const sidebarMenusConfig: SideBarMenuConfig[] = [
     path: '/psicologos',
     isActive: (location: string) => location.includes('psicologos'),
   },
-  {
-    title: 'Minhas consultas',
-    path: '/psicologos/minhas-consultas',
-    isActive: (location: string) => location.includes('psicologos/minhas-consultas'),
-  },
 ]

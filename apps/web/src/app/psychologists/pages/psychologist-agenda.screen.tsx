@@ -10,8 +10,12 @@ import {
 } from '@frontend/web/ui'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { FiMoreVertical } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+import { useCancelConsultation } from '@/modules/consultations/hooks/use-cancel-consultation'
+import { useCompleteConsultation } from '@/modules/consultations/hooks/use-complete-consultation'
 import { useConsultationCallLink } from '@/modules/consultations/hooks/use-consultation-call-link'
 import { useShowPsychologist } from '@/modules/psychologists/hooks/use-show-psychologist'
 import { useRequestWithdraw } from '@/modules/wallets/hooks/use-request-withdraw'
@@ -22,7 +26,10 @@ export function PsychologistAgendaScreen() {
   const psychologistId = account?.type === 'psychologist' ? account.psychologist.id : ''
   const { psychologist, isLoading, isFetching } = useShowPsychologist(psychologistId)
   const { openCallLink, isLoading: isOpeningCall } = useConsultationCallLink()
+  const { completeConsultation, isLoading: isCompleting } = useCompleteConsultation()
+  const { cancelConsultation, isLoading: isCanceling } = useCancelConsultation()
   const [joiningConsultationId, setJoiningConsultationId] = useState<string | null>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [withdrawAmount, setWithdrawAmount] = useState('')
   const { wallet, isLoading: isLoadingWallet } = useWallet()
   const { requestWithdraw, isLoading: isWithdrawing } = useRequestWithdraw()
@@ -89,7 +96,7 @@ export function PsychologistAgendaScreen() {
             key={consultation.id}
             className="flex items-center justify-between rounded-2xl border border-stroke px-4 py-3 text-sm"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <AvatarComponent
                 size="medium"
                 name={consultation.user.name}
@@ -130,27 +137,94 @@ export function PsychologistAgendaScreen() {
 
               {consultation.status === 'scheduled' && (
                 <div className="flex flex-col items-end gap-1">
-                  <ButtonComponent
-                    mode="contained"
-                    color="primary"
-                    className="text-xs"
-                    isLoading={isOpeningCall && joiningConsultationId === consultation.id}
-                    isDisabled={isOpeningCall || !canJoin(consultation)}
-                    onClick={async () => {
-                      setJoiningConsultationId(consultation.id)
-                      try {
-                        await openCallLink(consultation.id)
-                      } finally {
-                        setJoiningConsultationId(null)
+                  <div className="flex items-center gap-2">
+                    <ButtonComponent
+                      mode="contained"
+                      color="primary"
+                      className="text-xs"
+                      isLoading={isOpeningCall && joiningConsultationId === consultation.id}
+                      isDisabled={isOpeningCall || !canJoin(consultation)}
+                      title={
+                        !canJoin(consultation)
+                          ? 'Disponível 30 minutos antes da consulta'
+                          : undefined
                       }
-                    }}
-                  >
-                    Entrar na sessão
-                  </ButtonComponent>
+                      onClick={async () => {
+                        setJoiningConsultationId(consultation.id)
+                        try {
+                          await openCallLink(consultation.id)
+                        } finally {
+                          setJoiningConsultationId(null)
+                        }
+                      }}
+                    >
+                      Entrar na sessão
+                    </ButtonComponent>
 
-                  {!canJoin(consultation) && (
-                    <span className="text-[10px] text-text-light">Disponível 30 minutos antes</span>
-                  )}
+                    <div className="relative">
+                      <ButtonComponent
+                        mode="ghost"
+                        color="primary"
+                        className="p-1"
+                        onClick={() =>
+                          setOpenMenuId((current) =>
+                            current === consultation.id ? null : consultation.id
+                          )
+                        }
+                      >
+                        <FiMoreVertical className="size-4" />
+                      </ButtonComponent>
+
+                      {openMenuId === consultation.id && (
+                        <div className="absolute right-0 mt-2 w-44 rounded-lg border border-stroke bg-white shadow-lg">
+                          <button
+                            type="button"
+                            className={`block w-full px-3 py-2 text-left text-sm disabled:cursor-not-allowed ${
+                              !canJoin(consultation)
+                                ? 'bg-stroke text-text-light/70'
+                                : 'text-title hover:bg-primary/5'
+                            } disabled:text-text-light`}
+                            disabled={isCompleting || !canJoin(consultation)}
+                            title={
+                              !canJoin(consultation)
+                                ? 'Disponível 30 minutos antes da consulta'
+                                : undefined
+                            }
+                            onClick={async () => {
+                              setOpenMenuId(null)
+                              setJoiningConsultationId(consultation.id)
+                              try {
+                                await completeConsultation({
+                                  consultationId: consultation.id,
+                                  psychologistId,
+                                  userId: consultation.user.id,
+                                })
+                              } finally {
+                                setJoiningConsultationId(null)
+                              }
+                            }}
+                          >
+                            Concluir sessão
+                          </button>
+
+                          <button
+                            type="button"
+                            className="block w-full px-3 py-2 text-left text-sm text-title hover:bg-alert/5 disabled:cursor-not-allowed disabled:text-text-light"
+                            disabled={isCanceling}
+                            onClick={async () => {
+                              setOpenMenuId(null)
+                              await cancelConsultation({
+                                consultationId: consultation.id,
+                                psychologistId,
+                              })
+                            }}
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -179,6 +253,13 @@ export function PsychologistAgendaScreen() {
                 Atualizando
               </div>
             )}
+
+            <Link
+              to="/psicologos/disponibilidade"
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Ajustar disponibilidade
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">

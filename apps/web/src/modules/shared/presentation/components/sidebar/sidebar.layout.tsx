@@ -3,28 +3,17 @@ import { IconContext } from 'react-icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { tv } from 'tailwind-variants'
 
-import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
-
 import { SidebarMenu } from './components/sidebar-menu'
 import { sidebarMenusConfig } from './config/sidebar-menus.config'
 
 export function SideBarComponent() {
   const navigate = useNavigate()
-  const { account } = useAuth()
 
   const { pathname } = useLocation()
 
   const { subMenu } = sidebarStyles()
 
-  const menus =
-    account?.type === 'psychologist'
-      ? [
-          {
-            title: 'Minhas consultas',
-            path: '/psicologos/minhas-consultas',
-          },
-        ]
-      : sidebarMenusConfig
+  const menus = sidebarMenusConfig
 
   return (
     <aside className="flex h-fit min-h-full w-56 flex-col border-r-[0.5px] border-stroke px-4">
