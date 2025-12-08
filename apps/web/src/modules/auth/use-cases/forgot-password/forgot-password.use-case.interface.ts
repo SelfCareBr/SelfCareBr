@@ -2,7 +2,7 @@ import { UnexpectedError } from '@frontend/common/utils'
 
 import { Either } from '@shared/contracts'
 
-import { AccountModel } from '../../models/account.model'
+import type { AccountModel } from '../../models/account.model'
 
 export type ForgotPasswordUseCaseInput = {
   forgotToken: string

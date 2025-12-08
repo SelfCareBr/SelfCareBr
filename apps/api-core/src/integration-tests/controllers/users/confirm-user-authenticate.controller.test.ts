@@ -5,6 +5,7 @@ import {
   createFakeUser,
   createFakeUserConfirmationCode,
   UserConfirmationCodesRepositoryInterface,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -18,6 +19,7 @@ import {
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { saveUserWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - AuthenticateUser', () => {
   let contextProvider: ContextProviderInterface
@@ -25,6 +27,7 @@ describe('Controller - AuthenticateUser', () => {
   let transactionScope: TransactionScope
   let usersRepository: PrismaUsersRepository
   let confirmationCodesRepository: UserConfirmationCodesRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
   let user: User
   let confirmationCode: string
 
@@ -35,9 +38,14 @@ describe('Controller - AuthenticateUser', () => {
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
     confirmationCodesRepository = new PrismaUserConfirmationCodes()
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     user = createFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
 
     const userConfirmationCode = createFakeUserConfirmationCode({ phone: user.phone })
     await confirmationCodesRepository.create(userConfirmationCode)

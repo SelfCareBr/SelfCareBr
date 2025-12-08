@@ -28,6 +28,7 @@ const defaultJobOptions = {
 
 const queueOptionsMap: Record<JobQueue, QueueOptions['defaultJobOptions']> = {
   [JobQueue.Message]: {},
+  [JobQueue.WalletTransaction]: {},
 }
 
 export class BullmqProvider implements QueueProviderInterface {

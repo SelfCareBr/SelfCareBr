@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Coffee } from '@frontend/web/ui'
+import { Users } from '@frontend/web/ui'
 
 export type SideBarMenuConfig = {
   title: string
@@ -12,9 +12,9 @@ export type SideBarMenuConfig = {
 
 export const sidebarMenusConfig: SideBarMenuConfig[] = [
   {
-    title: 'Usuários',
-    icon: <Coffee />,
-    path: '/administracao',
-    isActive: (location: string) => location.includes('administracao'),
+    title: 'Psicólogos',
+    icon: <Users />,
+    path: '/psicologos',
+    isActive: (location: string) => location.includes('psicologos'),
   },
 ]

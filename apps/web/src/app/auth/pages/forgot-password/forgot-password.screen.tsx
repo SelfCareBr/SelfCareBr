@@ -24,6 +24,7 @@ import { useStep } from 'usehooks-ts'
 import { useForgotPassword } from '@/modules/auth/hooks/use-forgot-password'
 import { useForgotPasswordConfirm } from '@/modules/auth/hooks/use-forgot-password-confirm'
 import { useForgotPasswordVerify } from '@/modules/auth/hooks/use-forgot-password-verify'
+import type { AccountModel } from '@/modules/auth/models/account.model'
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useToggleHidePassword } from '@/modules/auth/presentation/hooks/use-toggle-hide-password'
 import { CodeConfirmationForm } from '@/modules/shared/presentation/components/confirmation-code-form'
@@ -264,10 +265,11 @@ function ForgotPasswordForm({ forgotToken }: ForgotPasswordFormProps) {
     const result = await forgotPasswordMutation({ forgotToken, newPassword: password })
     if (result.isLeft()) return
 
-    confirmAuth(result.value)
+    confirmAuth({ ...result.value, type: 'user' } as AccountModel)
   }
 
-  if (account?.user.id) return <Navigate to={'/administracao'} />
+  const isUserLogged = account?.type === 'user' ? !!account?.user?.id : !!account?.psychologist?.id
+  if (isUserLogged) return <Navigate to={'/administracao'} />
 
   return (
     <form onSubmit={handleSubmit(handleConfirmForgotPasswordConfirm)} className="w-full">

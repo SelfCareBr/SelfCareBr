@@ -1,7 +1,7 @@
 import {
   makeConfirmUserAuthenticateController,
-  makeCreateUserAuthenticateController,
-  makeCreateUserController,
+  makeSigninUserAuthenticateController,
+  makeSignupUserController,
   makeDeleteUserController,
   makeUserForgotConfirmController,
   makeUserForgotVerifyController,
@@ -12,6 +12,8 @@ import {
   makeUpdateUserController,
   makeUpdateUserProfileAvatarController,
   makeUpdateUserProfilePasswordController,
+  makeRequestWithdrawController,
+  makeGetWalletController,
 } from '@backend/modules'
 import { adaptMiddleware, adaptExpressRoute } from '@backend/shared/application'
 import {
@@ -34,10 +36,9 @@ usersRoutes.get(
 
 usersRoutes.post(
   '/',
-  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
-  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   uploadImagesMiddleware({ singleField: 'avatarFile' }),
-  adaptExpressRoute(makeCreateUserController())
+  adaptExpressRoute(makeSignupUserController())
 )
 
 usersRoutes.put(
@@ -58,7 +59,7 @@ usersRoutes.delete(
 usersRoutes.post(
   '/signin',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
-  adaptExpressRoute(makeCreateUserAuthenticateController())
+  adaptExpressRoute(makeSigninUserAuthenticateController())
 )
 
 usersRoutes.post(
@@ -89,6 +90,13 @@ usersRoutes.patch(
 )
 
 usersRoutes.get(
+  '/wallet',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeGetWalletController('user'))
+)
+
+usersRoutes.get(
   '/:userId',
   adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
   adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
@@ -111,6 +119,13 @@ usersRoutes.post(
   '/forgot-verify',
   adaptMiddleware(makeUnauthenticatedRateLimiterMiddleware()),
   adaptExpressRoute(makeUserForgotVerifyController())
+)
+
+usersRoutes.post(
+  '/withdraw',
+  adaptMiddleware(makeAuthenticatedRateLimiterMiddleware()),
+  adaptMiddleware(makeEnsureAuthenticatedMiddleware([UserType.USER])),
+  adaptExpressRoute(makeRequestWithdrawController('user'))
 )
 
 export { usersRoutes }

@@ -6,9 +6,9 @@ import { Outlet, useParams } from 'react-router-dom'
 import { DeactivateUserDialog } from '@/modules/admin/components/deactivate-user-dialog/deactivate-user-dialog'
 import { UpdateUserSlideOver } from '@/modules/admin/components/update-user-slide-over/update-user-slide-over'
 import { UserModel } from '@/modules/admin/domain/models/user.model'
-import { useShowUser } from '@/modules/users/hooks/use-show-user'
 import { CreatedBySectionHeader } from '@/modules/shared/presentation/components/created-by-section-header'
 import { useScreenCurrentActionState } from '@/modules/shared/presentation/hooks/use-screen-current-action-state'
+import { useShowUser } from '@/modules/users/hooks/use-show-user'
 
 import { UserDataTabs } from './components/user-data-tabs'
 

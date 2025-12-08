@@ -3,8 +3,9 @@ export default {
   displayName: 'api-core',
   preset: '../../jest.preset.js',
   clearMocks: true,
-  testMatch: ['**/*.spec.ts'],
-  testEnvironment: 'node',
+  testMatch: ['**/*.spec.ts', '**/*.test.ts'],
+  testEnvironment:
+    '<rootDir>/../../libs/backend/shared/database/src/prisma/prisma-test-environment.ts',
   moduleFileExtensions: ['ts', 'js', 'json'],
   coverageThreshold: {
     global: {

@@ -30,6 +30,7 @@ describe('Entity - User', () => {
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE2NTI2NjI2MjIsImV4cCI6MTY1MjY2MzUyMiwic3ViIjoiZDFmNTk0MjUtMzA5Zi00YmJlLWFiNTItMGVhYWM2YzE3YWI1In0.fv5JLREzTZd5W8ufBDg3bojkhK6bPcY675KHKgU__yA'
   ).value as Jwt
   const createdByUserId = Uuid.create('f9386f18-ebdd-4694-ad29-4247b3743b14').value as Uuid
+  const walletId = Uuid.create('aaaaaaaa-1111-2222-3333-aaaaaaaaaaaa').value as Uuid
   const deletedAt = null
 
   beforeEach(() => {
@@ -43,6 +44,7 @@ describe('Entity - User', () => {
       email,
       deletedAt,
       createdByUserId,
+      walletId,
     }
   })
 
@@ -64,6 +66,7 @@ describe('Entity - User', () => {
     expect(user.avatar).toEqual(props.avatar?.value ?? null)
     expect(user.refreshToken).toEqual(props.refreshToken?.value ?? null)
     expect(user.createdByUserId).toEqual(props.createdByUserId?.value ?? null)
+    expect(user.walletId).toEqual(props.walletId.value)
     expect(user.email).toEqual(props.email?.value ?? null)
     expect(user.deletedAt).toEqual(props.deletedAt)
   })
@@ -86,6 +89,7 @@ describe('Entity - User', () => {
     expect(user.avatar).toEqual(props.avatar?.value ?? null)
     expect(user.refreshToken).toEqual(props.refreshToken?.value ?? null)
     expect(user.createdByUserId).toEqual(props.createdByUserId?.value ?? null)
+    expect(user.walletId).toEqual(props.walletId.value)
     expect(user.email).toEqual(props.email?.value ?? null)
     expect(user.deletedAt).toEqual(props.deletedAt)
   })
@@ -104,6 +108,7 @@ describe('Entity - User', () => {
       avatar: user.avatar,
       refreshToken: user.refreshToken,
       createdByUserId: user.createdByUserId,
+      walletId: user.walletId,
       email: user.email,
       createdAt: user.createdAt.value.toISOString(),
       updatedAt: user.updatedAt.value.toISOString(),

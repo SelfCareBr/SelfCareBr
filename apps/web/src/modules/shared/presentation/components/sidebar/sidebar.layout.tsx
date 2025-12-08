@@ -1,4 +1,4 @@
-import { ReactComponent as SelfCareLogo } from '@assets/images/logo.svg'
+import SelfCareLogo from '@assets/images/logo.png'
 import { IconContext } from 'react-icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { tv } from 'tailwind-variants'
@@ -13,12 +13,16 @@ export function SideBarComponent() {
 
   const { subMenu } = sidebarStyles()
 
-  return (
-    <aside className="h-fit min-h-full w-56 border-r-[0.5px] border-stroke pl-6 pr-2">
-      <IconContext.Provider value={{ className: 'h-6 w-6' }}>
-        <SelfCareLogo className="mx-auto mt-6" />
+  const menus = sidebarMenusConfig
 
-        {sidebarMenusConfig.map(({ submenus, ...props }) => (
+  return (
+    <aside className="flex h-fit min-h-full w-56 flex-col border-r-[0.5px] border-stroke px-4">
+      <IconContext.Provider value={{ className: 'h-6 w-6' }}>
+        <div className="flex w-full justify-center pt-6">
+          <img src={SelfCareLogo} alt="Logo Self Care" className="h-32 w-auto" />
+        </div>
+
+        {menus.map(({ submenus, ...props }) => (
           <SidebarMenu
             key={props.path}
             {...props}

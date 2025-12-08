@@ -8,16 +8,21 @@ const VALID_DDD = [
 ]
 
 export function isPhoneValid(phone: string) {
+  const trimmedPhone = phone.trim()
+  if (trimmedPhone.startsWith('+') && !trimmedPhone.startsWith('+55')) {
+    return false
+  }
+
   const formattedPhone = phoneFormatter(phone)
 
   return phone === ANONYMIZED_PHONE || isValid(formattedPhone)
 }
 
 function isValid(phone: string) {
-  if (phone.length < 12) return false
-  if (phone.length > 13) return false
+  if (!/^\d{13}$/.test(phone)) return false
   if (!isDDDValid(phone)) return false
   if (!isBrazilianNumber(phone)) return false
+  if (!isMobileNumber(phone)) return false
 
   return true
 }
@@ -34,4 +39,9 @@ function isBrazilianNumber(formattedPhone: string) {
   if (brazilianNumber !== 55) return false
 
   return true
+}
+
+function isMobileNumber(formattedPhone: string) {
+  const ninthDigit = formattedPhone.at(4)
+  return ninthDigit === '9'
 }

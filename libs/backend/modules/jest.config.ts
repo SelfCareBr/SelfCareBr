@@ -2,11 +2,11 @@
 export default {
   displayName: 'backend--modules',
   preset: '../../../jest.preset.js',
-  testEnvironment: 'node',
+  testEnvironment: '<rootDir>/../shared/database/src/prisma/prisma-test-environment.ts',
   transform: {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
-  testMatch: ['**/*.spec.ts'],
+  testMatch: ['**/*.spec.ts', '**/*.test.ts'],
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../../coverage/libs/backend/modules',
   coverageThreshold: {

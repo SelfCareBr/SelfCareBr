@@ -7,6 +7,7 @@ import { AccessTokenRequiredError, InvalidAccessTokenError } from './errors'
 
 export enum UserType {
   USER = 'user',
+  PSYCHOLOGIST = 'psychologist',
 }
 
 type EnsureAuthenticatedMiddlewareRequest = {
@@ -48,6 +49,22 @@ export class EnsureAuthenticatedMiddleware implements Middleware {
 
           return ok({
             user: { id: userIdOrError.value },
+          })
+        }
+      }
+
+      if (userType === UserType.PSYCHOLOGIST) {
+        const tokenPayloadOrError = this.jwtProvider.verify(
+          accessToken,
+          appConfig.jwt.psychologist.accessToken.secret
+        )
+
+        if (tokenPayloadOrError.isRight()) {
+          const psychologistIdOrError = Uuid.create(tokenPayloadOrError.value.sub)
+          if (psychologistIdOrError.isLeft()) return unauthorized(new InvalidAccessTokenError())
+
+          return ok({
+            user: { id: psychologistIdOrError.value },
           })
         }
       }

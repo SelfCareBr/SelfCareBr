@@ -3,18 +3,10 @@ import { AppError } from '.'
 export enum ListOfEntities {
   USER = 'Usuário',
   USER_CONFIRMATION_CODE = 'Código de Confirmação do Usuário',
-  USER_SIGNATURE = 'Assinatura do Usuário',
-  COUNTRY = 'País',
-  STATE = 'Estado',
-  CITY = 'Cidade',
-  CATEGORY = 'Categoria',
-  ESTABLISHMENT = 'Estabelecimento',
-  ESTABLISHMENT_COUPON = 'Cupom do Estabelecimento',
-  ESTABLISHMENT_IMAGE = 'Imagem do Estabelecimento',
-  PLAN = 'Plano',
-  BANNER = 'Banner',
-  PAYMENT = 'Pagamento',
-  BILLING_EVENT = 'Evento de Cobrança',
+  PSYCHOLOGIST = 'Psicólogo',
+  PSYCHOLOGIST_CONFIRMATION_CODE = 'Código de Confirmação do Psicólogo',
+  CONSULTATION = 'Consulta',
+  WALLET = 'Carteira',
 }
 
 export class NotFoundError extends AppError {

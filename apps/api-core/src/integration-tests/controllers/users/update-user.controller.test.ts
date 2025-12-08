@@ -3,6 +3,7 @@ import {
   PrismaUsersRepository,
   createAuthenticatedFakeUser,
   createFakeUser,
+  PrismaWalletsRepository,
 } from '@backend/modules'
 import { appConfig } from '@backend/shared/config'
 import {
@@ -17,6 +18,7 @@ import { cleanTmpHelper } from '@backend/shared/helpers'
 import request from 'supertest'
 
 import { app } from '../../../http/app'
+import { saveUserWithWallet } from '../../helpers/persist-entities-with-wallet'
 
 describe('Controller - UpdateUser', () => {
   let contextProvider: ContextProviderInterface
@@ -24,6 +26,7 @@ describe('Controller - UpdateUser', () => {
   let transactionScope: TransactionScope
   let validAccessToken: string
   let usersRepository: UsersRepositoryInterface
+  let walletsRepository: PrismaWalletsRepository
 
   beforeAll(async () => {
     contextProvider = makeContextProvider()
@@ -31,9 +34,14 @@ describe('Controller - UpdateUser', () => {
     transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 
     usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+    walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 
     const { user, accessToken } = createAuthenticatedFakeUser()
-    await usersRepository.save(user)
+    await saveUserWithWallet({
+      user,
+      usersRepository,
+      walletsRepository,
+    })
 
     validAccessToken = accessToken
   })
@@ -44,7 +52,11 @@ describe('Controller - UpdateUser', () => {
 
   test('Deve obter sucesso ao receber dados validos', async () => {
     const userToUpdate = createFakeUser()
-    await usersRepository.save(userToUpdate)
+    await saveUserWithWallet({
+      user: userToUpdate,
+      usersRepository,
+      walletsRepository,
+    })
     const unique = createFakeUser()
     const uniqueEmail = `valid+${Date.now()}${Math.random().toString(36).slice(2, 8)}@mail.com`
 
@@ -86,7 +98,11 @@ describe('Controller - UpdateUser', () => {
 
   test('Deve obter erro se não estiver autenticado', async () => {
     const userToUpdate = createFakeUser()
-    await usersRepository.save(userToUpdate)
+    await saveUserWithWallet({
+      user: userToUpdate,
+      usersRepository,
+      walletsRepository,
+    })
 
     const response = await request(app)
       .put(`${appConfig.api.baseUrl}/users/${userToUpdate.id.value}`)

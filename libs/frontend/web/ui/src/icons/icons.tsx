@@ -6,23 +6,6 @@ import { ReactComponent as Facebook } from '@assets/svg/facebook.svg'
 import { ReactComponent as GoldenMedal } from '@assets/svg/golden_medal.svg'
 import { ReactComponent as Instagram } from '@assets/svg/intagram.svg'
 import { ReactComponent as Pix } from '@assets/svg/pix.svg'
-import { ReactComponent as AndroidDeveloperLogo } from '@assets/svg/platforms/AndroidDeveloper.svg'
-import { ReactComponent as AppleDeveloperLogo } from '@assets/svg/platforms/AppleDeveloper.svg'
-import { ReactComponent as AppStoreLogo } from '@assets/svg/platforms/AppStore.svg'
-import { ReactComponent as AppStoreConnectLogo } from '@assets/svg/platforms/AppStoreConnect.svg'
-import { ReactComponent as AWSLogo } from '@assets/svg/platforms/AWS.svg'
-import { ReactComponent as BullMQLogo } from '@assets/svg/platforms/Bullmq.svg'
-import { ReactComponent as DigitalOceanLogo } from '@assets/svg/platforms/DigitalOcean.svg'
-import { ReactComponent as DiscordLogo } from '@assets/svg/platforms/Discord.svg'
-import { ReactComponent as ExpoLogo } from '@assets/svg/platforms/ExpoEAS.svg'
-import { ReactComponent as FigmaLogo } from '@assets/svg/platforms/Figma.svg'
-import { ReactComponent as GithubLogo } from '@assets/svg/platforms/Github.svg'
-import { ReactComponent as GooglePlayLogo } from '@assets/svg/platforms/GooglePlay.svg'
-import { ReactComponent as NewRelicLogo } from '@assets/svg/platforms/NewRelic.svg'
-import { ReactComponent as RapidApiLogo } from '@assets/svg/platforms/RapidApi.svg'
-import { ReactComponent as RegistroBrLogo } from '@assets/svg/platforms/RegistroBr.svg'
-import { ReactComponent as StripeLogo } from '@assets/svg/platforms/Stripe.svg'
-import { ReactComponent as TwilioLogo } from '@assets/svg/platforms/Twilio.svg'
 import { ReactComponent as Prancheta } from '@assets/svg/prancheta.svg'
 import { ReactComponent as SilverMedal } from '@assets/svg/silver_medal.svg'
 import { ReactComponent as WhatsApp } from '@assets/svg/whatsapp.svg'
@@ -32,28 +15,11 @@ export {
   Prancheta,
   AccountingAccount,
   GoldenMedal,
-  NewRelicLogo,
   SilverMedal,
   BronzeMedal,
   Instagram,
   Facebook,
   WhatsApp,
-  AppStoreConnectLogo,
-  AppStoreLogo,
-  AWSLogo,
-  BullMQLogo,
-  DiscordLogo,
-  FigmaLogo,
-  GithubLogo,
-  GooglePlayLogo,
-  TwilioLogo,
-  StripeLogo,
-  ExpoLogo,
-  AndroidDeveloperLogo,
-  AppleDeveloperLogo,
-  DigitalOceanLogo,
-  RegistroBrLogo,
-  RapidApiLogo,
 }
 
 export { IoRestaurantOutline as RestaurantOutline } from 'react-icons/io5'

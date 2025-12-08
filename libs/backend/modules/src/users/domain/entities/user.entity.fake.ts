@@ -13,6 +13,7 @@ import {
   UpdatedAt,
   Uuid,
 } from '@backend/shared/value-objects'
+import { randomUUID } from 'node:crypto'
 
 import { User } from '.'
 
@@ -26,6 +27,7 @@ type UserOverrides = {
   avatar?: string | null
   refreshToken?: string | null
   createdByUserId?: string | null
+  walletId?: string
   createdAt?: Date
   updatedAt?: Date
   deletedAt?: Date
@@ -47,8 +49,9 @@ function generateValidCpf(): string {
 }
 
 function generateUniquePhone(): string {
-  const suffix = Math.floor(1000000 + Math.random() * 8999999)
-  return `55379${suffix}`
+  const ddd = 37
+  const suffix = Math.floor(10000000 + Math.random() * 89999999) // 8 digits
+  return `55${ddd}9${suffix}`
 }
 
 export function createFakeUser(overrides?: UserOverrides) {
@@ -61,6 +64,7 @@ export function createFakeUser(overrides?: UserOverrides) {
   const avatar = overrides?.avatar ?? null
   const refreshToken = overrides?.refreshToken ?? null
   const createdByUserId = overrides?.createdByUserId ?? null
+  const walletId = overrides?.walletId ?? randomUUID()
   const createdAt = overrides?.createdAt ?? null
   const updatedAt = overrides?.updatedAt ?? null
   const deletedAt = overrides?.deletedAt ?? null
@@ -85,6 +89,8 @@ export function createFakeUser(overrides?: UserOverrides) {
   let createdByUserIdProps = null
   if (createdByUserId) createdByUserIdProps = Uuid.create(createdByUserId).value as Uuid
 
+  const walletIdProps = Uuid.create(walletId).value as Uuid
+
   let createdAtProps = null
   if (createdAt) createdAtProps = CreatedAt.create(createdAt).value as CreatedAt
 
@@ -103,6 +109,7 @@ export function createFakeUser(overrides?: UserOverrides) {
       avatar: avatarProps,
       refreshToken: refreshTokenProps,
       createdByUserId: createdByUserIdProps,
+      walletId: walletIdProps,
       email: emailProps,
       deletedAt: deletedAtProps,
     },

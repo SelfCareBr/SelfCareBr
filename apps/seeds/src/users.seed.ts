@@ -1,6 +1,12 @@
 /* eslint-disable no-console */
 
-import { PrismaUsersRepository, createFakeUser, User } from '@backend/modules'
+import {
+  PrismaUsersRepository,
+  PrismaWalletsRepository,
+  createFakeUser,
+  createFakeWallet,
+  User,
+} from '@backend/modules'
 import {
   PrismaClientManager,
   PrismaTransactionScope,
@@ -14,65 +20,91 @@ const contextProvider = makeContextProvider()
 const clientManager = new PrismaClientManager(prisma, contextProvider)
 const transactionScope = new PrismaTransactionScope(prisma, contextProvider)
 const usersRepository = new PrismaUsersRepository(clientManager, transactionScope)
+const walletsRepository = new PrismaWalletsRepository(clientManager, transactionScope)
 const hashProvider = makeHashProvider()
 
 export async function usersSeed(): Promise<User[]> {
   console.log('🟡 Criando Usuários...')
   try {
+    const hashedPassword = await hashProvider.generateHash('validpassword1')
+
     const creator = createFakeUser({
       name: 'Thiago Simões',
+      cpf: '019.717.526-06',
       email: faker.internet.email({ firstName: 'Thiago', lastName: 'Simoes' }),
-      password: await hashProvider.generateHash('validpassword1'),
+      password: hashedPassword,
     })
+    await walletsRepository.save(createFakeWallet({ id: creator.walletId, balance: 50000 }))
     await usersRepository.save(creator)
 
-    const users: User[] = []
+    const users: User[] = [creator]
     users.push(
+      createFakeUser({
+        name: 'Paciente Demo',
+        email: 'paciente.demo@selfcare.test',
+        password: hashedPassword,
+        cpf: '123.456.789-09',
+        phone: '5521999990001',
+        createdByUserId: creator.id.value,
+      }),
       createFakeUser({
         name: 'Karoline Rodrigues',
         email: faker.internet.email({ firstName: 'Karoline', lastName: 'Rodrigues' }),
-        password: await hashProvider.generateHash('SelfCare2023'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Henrique Chagas',
         email: faker.internet.email({ firstName: 'Henrique', lastName: 'Chagas' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Vinicius Pimenta',
         email: faker.internet.email({ firstName: 'Vinicius', lastName: 'Pimenta' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Renato Figueiredo Pereira',
         email: faker.internet.email({ firstName: 'Renato', lastName: 'Pereira' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Andrew Takeshi Tanaka de Vita',
         email: faker.internet.email({ firstName: 'Andrew', lastName: 'Takeshi' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Marcelo Soares de Oliveira Junior',
         email: faker.internet.email({ firstName: 'Marcelo', lastName: 'Soares' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       }),
       createFakeUser({
         name: 'Gabriel Teixeira Mesquita',
         email: faker.internet.email({ firstName: 'Gabriel', lastName: 'Mesquita' }),
-        password: await hashProvider.generateHash('validpassword1'),
+        password: hashedPassword,
+        createdByUserId: creator.id.value,
+      }),
+      createFakeUser({
+        name: 'Lívia Martins',
+        email: faker.internet.email({ firstName: 'Livia', lastName: 'Martins' }),
+        password: hashedPassword,
+        createdByUserId: creator.id.value,
+      }),
+      createFakeUser({
+        name: 'Otávio Neves',
+        email: faker.internet.email({ firstName: 'Otavio', lastName: 'Neves' }),
+        password: hashedPassword,
         createdByUserId: creator.id.value,
       })
     )
 
     for (const e of users) {
+      await walletsRepository.save(createFakeWallet({ id: e.walletId, balance: 50000 }))
       await usersRepository.save(e)
     }
 
