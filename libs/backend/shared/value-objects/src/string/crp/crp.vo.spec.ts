@@ -8,7 +8,7 @@ describe('Value Object - CRP', () => {
     expect(vo.isRight()).toBeTruthy()
     expect(vo.value).toBeInstanceOf(Crp)
     const crp = vo.value as Crp
-    expect(crp.value).toBe('06/12345')
+    expect(crp.value).toBe('0612345')
   })
 
   test('create valid with prefix', () => {
@@ -16,7 +16,7 @@ describe('Value Object - CRP', () => {
     expect(vo.isRight()).toBeTruthy()
     expect(vo.value).toBeInstanceOf(Crp)
     const crp = vo.value as Crp
-    expect(crp.value).toBe('06/123456')
+    expect(crp.value).toBe('06123456')
   })
 
   test('create invalid', () => {
@@ -29,7 +29,7 @@ describe('Value Object - CRP', () => {
     const vo = Crp.create('CRP 06/123456')
     expect(vo.isRight()).toBeTruthy()
     const crp = vo.value as Crp
-    expect(crp.toString()).toBe(crpToString('06/123456'))
+    expect(crp.toString()).toBe(crpToString('06123456'))
   })
 
   test('accept without UF and format with prefix only', () => {
@@ -39,10 +39,10 @@ describe('Value Object - CRP', () => {
     expect(crp.toString()).toBe('CRP 06/12345')
   })
 
-  test('accept with UF and keep hyphen', () => {
+  test('accept with UF and ignore state letters', () => {
     const vo = Crp.create('06/12345-sp')
     expect(vo.isRight()).toBeTruthy()
     const crp = vo.value as Crp
-    expect(crp.toString()).toBe('CRP 06/12345-SP')
+    expect(crp.toString()).toBe('CRP 06/12345')
   })
 })

@@ -241,28 +241,26 @@ export function PsychologistProfileForm({
         <SlideOverField>
           <SlideOverField.Container>
             <SlideOverField.Content className="w-full flex-col items-stretch justify-start gap-3">
-              <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <SlideOverField.Label className="sm:w-36">Especialidades</SlideOverField.Label>
+              <SlideOverField.Label>Especialidades</SlideOverField.Label>
 
-                <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                  <Controller
-                    name="specialtyInput"
-                    control={control}
-                    render={({ field }) => (
-                      <SlideOverField.InputContainer asChild className="w-full">
-                        <InputComponent
-                          id="psychologist-specialties"
-                          placeholder="Digite uma especialidade e clique em incluir"
-                          {...field}
-                        />
-                      </SlideOverField.InputContainer>
-                    )}
-                  />
+              <div className="flex w-full items-center gap-3">
+                <Controller
+                  name="specialtyInput"
+                  control={control}
+                  render={({ field }) => (
+                    <SlideOverField.InputContainer asChild className="flex-1">
+                      <InputComponent
+                        id="psychologist-specialties"
+                        placeholder="Digite uma especialidade e clique em incluir"
+                        {...field}
+                      />
+                    </SlideOverField.InputContainer>
+                  )}
+                />
 
-                  <ButtonComponent type="button" mode="contained" onClick={handleAddSpecialty}>
-                    Incluir
-                  </ButtonComponent>
-                </div>
+                <ButtonComponent type="button" mode="contained" onClick={handleAddSpecialty}>
+                  Incluir
+                </ButtonComponent>
               </div>
 
               {specialties.length === 0 ? (

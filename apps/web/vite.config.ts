@@ -32,6 +32,7 @@ export default defineConfig({
     port: 4200,
     host: serverHost,
     strictPort: true,
+    allowedHosts: true,
     fs: {
       allow: [
         __dirname,

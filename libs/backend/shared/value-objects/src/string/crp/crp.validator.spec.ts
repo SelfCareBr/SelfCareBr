@@ -4,6 +4,8 @@ describe('Value Object - CRP validator', () => {
   test('valid formats', () => {
     expect(isCrpValid('06/12345')).toBe(true)
     expect(isCrpValid('06/123456')).toBe(true)
+    expect(isCrpValid('0612345')).toBe(true)
+    expect(isCrpValid('06123456')).toBe(true)
     expect(isCrpValid('CRP 06/123456')).toBe(true)
     expect(isCrpValid('06/12345-SP')).toBe(true)
   })

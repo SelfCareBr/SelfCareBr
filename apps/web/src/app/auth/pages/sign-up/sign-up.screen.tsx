@@ -153,6 +153,26 @@ export function SignUpScreen() {
   const psychologistSpecialties = watchPsychologist('specialties')
   const specialtyDraft = watchPsychologist('specialtyInput')
 
+  const handleAddSpecialty = () => {
+    const value = specialtyDraft?.trim()
+    if (!value) return
+
+    if (psychologistSpecialties.includes(value)) {
+      setPsychologistValue('specialtyInput', '')
+      return
+    }
+
+    setPsychologistValue('specialties', [...psychologistSpecialties, value])
+    setPsychologistValue('specialtyInput', '')
+  }
+
+  const handleRemoveSpecialty = (value: string) => {
+    setPsychologistValue(
+      'specialties',
+      psychologistSpecialties.filter((item) => item !== value)
+    )
+  }
+
   const handlePatientSignUp = async (data: PatientSignUpFormData) => {
     const result = await signUpMutation({
       name: data.name,
@@ -504,37 +524,31 @@ export function SignUpScreen() {
                     )}
                   />
 
-                  <div className="flex flex-col gap-2">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                      <TextField.Label className="sm:w-36" htmlFor="psychologist-specialties-field">
-                        Especialidades
-                      </TextField.Label>
+                  <div className="flex flex-col gap-2 md:col-span-2">
+                    <TextField.Label htmlFor="psychologist-specialties-field">
+                      Especialidades
+                    </TextField.Label>
 
-                      <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                        <Controller
-                          name="specialtyInput"
-                          control={psychologistControl}
-                          render={({ field }) => (
-                            <TextField.Container className="flex-1">
-                              <TextField.Input asChild>
-                                <InputComponent
-                                  {...field}
-                                  id="psychologist-specialties-field"
-                                  placeholder="Digite e inclua as especialidades"
-                                />
-                              </TextField.Input>
-                            </TextField.Container>
-                          )}
-                        />
+                    <div className="flex w-full items-center gap-3">
+                      <Controller
+                        name="specialtyInput"
+                        control={psychologistControl}
+                        render={({ field }) => (
+                          <TextField.Container className="flex-1">
+                            <TextField.Input asChild>
+                              <InputComponent
+                                {...field}
+                                id="psychologist-specialties-field"
+                                placeholder="Digite e inclua as especialidades"
+                              />
+                            </TextField.Input>
+                          </TextField.Container>
+                        )}
+                      />
 
-                        <ButtonComponent
-                          type="button"
-                          mode="contained"
-                          onClick={handleAddSpecialty}
-                        >
-                          Incluir
-                        </ButtonComponent>
-                      </div>
+                      <ButtonComponent type="button" mode="contained" onClick={handleAddSpecialty}>
+                        Incluir
+                      </ButtonComponent>
                     </div>
 
                     {psychologistSpecialties.length === 0 ? (
@@ -660,24 +674,5 @@ export function SignUpScreen() {
         </div>
       </div>
     </div>
-  )
-}
-const handleAddSpecialty = () => {
-  const value = specialtyDraft?.trim()
-  if (!value) return
-
-  if (psychologistSpecialties.includes(value)) {
-    setPsychologistValue('specialtyInput', '')
-    return
-  }
-
-  setPsychologistValue('specialties', [...psychologistSpecialties, value])
-  setPsychologistValue('specialtyInput', '')
-}
-
-const handleRemoveSpecialty = (value: string) => {
-  setPsychologistValue(
-    'specialties',
-    psychologistSpecialties.filter((item) => item !== value)
   )
 }
