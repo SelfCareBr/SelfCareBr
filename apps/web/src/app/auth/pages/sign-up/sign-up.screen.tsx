@@ -4,9 +4,10 @@ import SelfCareLogo from '@assets/images/logo.png'
 import { ValidationBuilder } from '@frontend/common/helpers/validation-builder'
 import { ValidationComposite } from '@frontend/common/helpers/validation-composite'
 import { useValidationResolver } from '@frontend/common/presentation/hooks'
-import { cpfMask, phoneMask } from '@frontend/common/utils'
+import { cpfMask, currencyMask, phoneMask } from '@frontend/common/utils'
 import {
   ButtonComponent,
+  Chip,
   Eye,
   EyeOff,
   InputComponent,
@@ -40,8 +41,9 @@ type PsychologistSignUpFormData = {
   phone: string
   email?: string
   bio?: string
-  specialties?: string
-  pricePerSession: string
+  specialties: string[]
+  specialtyInput: string
+  pricePerSession: number
   password: string
   passwordConfirmation: string
 }
@@ -86,6 +88,7 @@ const psychologistSignUpValidation = ValidationComposite.build(
 export function SignUpScreen() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const currency = currencyMask()
 
   const [accountType, setAccountType] = useState<AccountType>(
     searchParams.get('tipo') === 'psicologo' ? 'psychologist' : 'user'
@@ -131,12 +134,24 @@ export function SignUpScreen() {
     register: registerPsychologist,
     handleSubmit: handlePsychologistSubmit,
     reset: resetPsychologist,
+    watch: watchPsychologist,
+    setValue: setPsychologistValue,
     formState: {
       errors: psychologistErrors,
       isValid: isPsychologistValid,
       isSubmitted: isPsychologistSubmitted,
     },
-  } = useForm<PsychologistSignUpFormData>({ resolver: psychologistResolver })
+  } = useForm<PsychologistSignUpFormData>({
+    resolver: psychologistResolver,
+    defaultValues: {
+      specialties: [],
+      specialtyInput: '',
+      pricePerSession: 0,
+    },
+  })
+
+  const psychologistSpecialties = watchPsychologist('specialties')
+  const specialtyDraft = watchPsychologist('specialtyInput')
 
   const handlePatientSignUp = async (data: PatientSignUpFormData) => {
     const result = await signUpMutation({
@@ -154,14 +169,7 @@ export function SignUpScreen() {
   }
 
   const handlePsychologistSignUp = async (data: PsychologistSignUpFormData) => {
-    const specialties =
-      data.specialties
-        ?.split(',')
-        .map((specialty) => specialty.trim())
-        .filter(Boolean) ?? []
-
-    const price = Number(data.pricePerSession)
-    if (Number.isNaN(price)) {
+    if (!data.pricePerSession || Number.isNaN(data.pricePerSession)) {
       toast.error('Informe um valor por sessão válido')
       return
     }
@@ -172,8 +180,8 @@ export function SignUpScreen() {
       phone: data.phone,
       email: data.email || null,
       bio: data.bio || null,
-      specialties,
-      pricePerSession: price,
+      specialties: data.specialties,
+      pricePerSession: data.pricePerSession,
       password: data.password,
     })
     if (result.isLeft()) return
@@ -182,6 +190,10 @@ export function SignUpScreen() {
     resetPsychologist()
     navigate('/?tipo=psicologo')
   }
+
+  useEffect(() => {
+    registerPsychologist('specialties')
+  }, [registerPsychologist])
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background">
@@ -467,40 +479,82 @@ export function SignUpScreen() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <TextField error={psychologistErrors.pricePerSession?.message}>
-                    <TextField.Label htmlFor="psychologist-price-field">
-                      Valor por sessão (R$)
-                    </TextField.Label>
+                  <Controller
+                    name="pricePerSession"
+                    control={psychologistControl}
+                    render={({ field }) => (
+                      <TextField error={psychologistErrors.pricePerSession?.message}>
+                        <TextField.Label htmlFor="psychologist-price-field">
+                          Valor por sessão (R$)
+                        </TextField.Label>
 
-                    <TextField.Container>
-                      <TextField.Input
-                        {...registerPsychologist('pricePerSession')}
-                        id="psychologist-price-field"
-                        placeholder="200"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                      />
-                    </TextField.Container>
+                        <TextField.Container>
+                          <TextField.Input asChild>
+                            <InputComponent
+                              {...field}
+                              id="psychologist-price-field"
+                              mask={currency}
+                              inputMode="numeric"
+                            />
+                          </TextField.Input>
+                        </TextField.Container>
 
-                    <TextField.Error />
-                  </TextField>
+                        <TextField.Error />
+                      </TextField>
+                    )}
+                  />
 
-                  <TextField error={psychologistErrors.specialties?.message}>
-                    <TextField.Label htmlFor="psychologist-specialties-field">
-                      Especialidades (separe por vírgula)
-                    </TextField.Label>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                      <TextField.Label className="sm:w-36" htmlFor="psychologist-specialties-field">
+                        Especialidades
+                      </TextField.Label>
 
-                    <TextField.Container>
-                      <TextField.Input
-                        {...registerPsychologist('specialties')}
-                        id="psychologist-specialties-field"
-                        placeholder="TCC, Ansiedade, Burnout"
-                      />
-                    </TextField.Container>
+                      <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                        <Controller
+                          name="specialtyInput"
+                          control={psychologistControl}
+                          render={({ field }) => (
+                            <TextField.Container className="flex-1">
+                              <TextField.Input asChild>
+                                <InputComponent
+                                  {...field}
+                                  id="psychologist-specialties-field"
+                                  placeholder="Digite e inclua as especialidades"
+                                />
+                              </TextField.Input>
+                            </TextField.Container>
+                          )}
+                        />
 
-                    <TextField.Error />
-                  </TextField>
+                        <ButtonComponent
+                          type="button"
+                          mode="contained"
+                          onClick={handleAddSpecialty}
+                        >
+                          Incluir
+                        </ButtonComponent>
+                      </div>
+                    </div>
+
+                    {psychologistSpecialties.length === 0 ? (
+                      <span className="text-sm text-text-light">
+                        Nenhuma especialidade adicionada.
+                      </span>
+                    ) : (
+                      <div className="flex w-full max-w-full flex-wrap items-center gap-2">
+                        {psychologistSpecialties.map((specialty) => (
+                          <Chip
+                            key={specialty}
+                            className="bg-primary/10 text-primary"
+                            onDelete={() => handleRemoveSpecialty(specialty)}
+                          >
+                            {specialty}
+                          </Chip>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <TextField error={psychologistErrors.bio?.message}>
@@ -606,5 +660,24 @@ export function SignUpScreen() {
         </div>
       </div>
     </div>
+  )
+}
+const handleAddSpecialty = () => {
+  const value = specialtyDraft?.trim()
+  if (!value) return
+
+  if (psychologistSpecialties.includes(value)) {
+    setPsychologistValue('specialtyInput', '')
+    return
+  }
+
+  setPsychologistValue('specialties', [...psychologistSpecialties, value])
+  setPsychologistValue('specialtyInput', '')
+}
+
+const handleRemoveSpecialty = (value: string) => {
+  setPsychologistValue(
+    'specialties',
+    psychologistSpecialties.filter((item) => item !== value)
   )
 }

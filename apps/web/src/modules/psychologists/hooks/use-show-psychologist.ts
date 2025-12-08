@@ -5,7 +5,14 @@ import { cacheConfig } from '@/modules/shared/core/config/cache.config'
 import { toast } from '@/modules/shared/core/utils/toast.util'
 import { useInjectableProvider } from '@/modules/shared/presentation/contexts/injectable-provider.context'
 
-export function useShowPsychologist(psychologistId: string) {
+type UseShowPsychologistOptions = {
+  enabled?: boolean
+}
+
+export function useShowPsychologist(
+  psychologistId: string,
+  options: UseShowPsychologistOptions = {}
+) {
   const showPsychologistUseCase = useInjectableProvider('showPsychologistUseCase')
 
   const queryFn = throwLeft(() => showPsychologistUseCase.execute(psychologistId))
@@ -13,7 +20,7 @@ export function useShowPsychologist(psychologistId: string) {
   const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: [cacheConfig.keys.showPsychologist, psychologistId],
     queryFn,
-    enabled: Boolean(psychologistId),
+    enabled: options.enabled ?? Boolean(psychologistId),
     onError(error) {
       toast.error((error as Error).message)
     },

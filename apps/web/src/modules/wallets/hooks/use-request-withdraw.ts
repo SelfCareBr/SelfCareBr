@@ -19,7 +19,9 @@ export function useRequestWithdraw() {
       : requestUserWithdrawUseCase
   const { invalidate } = useWallet()
 
-  const execute = throwLeft(requestWithdrawUseCase.execute)
+  const execute = throwLeft((input: Parameters<typeof requestWithdrawUseCase.execute>[0]) =>
+    requestWithdrawUseCase.execute(input)
+  )
 
   const { mutateAsync, isLoading } = useMutation({
     mutationFn: execute,

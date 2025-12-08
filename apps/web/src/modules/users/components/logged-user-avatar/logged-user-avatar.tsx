@@ -1,6 +1,7 @@
 import { AvatarComponent, AvatarProps } from '@frontend/web/ui'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+import { useLoggedPsychologist } from '@/modules/psychologists/hooks/use-logged-psychologist'
 
 import { useLoggedUser } from '../../hooks/use-logged-user'
 
@@ -11,14 +12,17 @@ export type LoggedUserAvatarProps = LoggedUserAvatarInheritedProps
 export function LoggedUserAvatar(props: LoggedUserAvatarProps) {
   const { account } = useAuth()
   const { user } = useLoggedUser()
+  const { psychologist } = useLoggedPsychologist()
 
   const displayName =
     account?.type === 'psychologist'
-      ? account.psychologist.name
+      ? (psychologist?.name ?? account.psychologist.name)
       : (user?.name ?? account?.user?.name)
 
   const avatarSrc =
-    account?.type === 'psychologist' ? account.psychologist.avatar : (user?.avatar ?? undefined)
+    account?.type === 'psychologist'
+      ? (psychologist?.avatar ?? account.psychologist.avatar ?? undefined)
+      : (user?.avatar ?? undefined)
 
   return <AvatarComponent {...props} name={displayName} src={avatarSrc} />
 }

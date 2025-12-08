@@ -231,8 +231,8 @@ export function PsychologistProfileScreen() {
                         ⭐
                       </span>
 
-                      {`${psychologist.ratingAverage.toFixed(1)} (${psychologist.ratingCount} avaliação${
-                        psychologist.ratingCount === 1 ? '' : 's'
+                      {`${psychologist.ratingAverage.toFixed(1)} (${psychologist.ratingCount} ${
+                        psychologist.ratingCount === 1 ? 'avaliação' : 'avaliações'
                       })`}
                     </span>
                   </BadgeComponent>
@@ -312,8 +312,8 @@ export function PsychologistProfileScreen() {
                 </BadgeComponent>
 
                 <span>
-                  {`${psychologist.ratingCount} avaliação${
-                    psychologist.ratingCount === 1 ? '' : 's'
+                  {`${psychologist.ratingCount} ${
+                    psychologist.ratingCount === 1 ? 'avaliação' : 'avaliações'
                   }`}
                 </span>
               </div>

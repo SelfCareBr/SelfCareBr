@@ -12,7 +12,9 @@ import { Link, UIMatch, useMatches } from 'react-router-dom'
 import { tv } from 'tailwind-variants'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
+import { useLoggedPsychologist } from '@/modules/psychologists/hooks/use-logged-psychologist'
 import { LoggedUserAvatar } from '@/modules/users/components/logged-user-avatar/logged-user-avatar'
+import { useLoggedUser } from '@/modules/users/hooks/use-logged-user'
 
 import { useSearchBar } from '../contexts/search-bar.context'
 
@@ -28,6 +30,8 @@ type RouteMatchCrumbProps = UIMatch<unknown, SearchBarConfigProps | undefined>
 export function Header() {
   const { signOut, account } = useAuth()
   const { search, setSearch, clear } = useSearchBar()
+  const { psychologist } = useLoggedPsychologist()
+  const { user } = useLoggedUser()
 
   const matches = useMatches() as RouteMatchCrumbProps[]
 
@@ -42,7 +46,9 @@ export function Header() {
   })
 
   const profileName =
-    account?.type === 'psychologist' ? account.psychologist.name : account?.user.name
+    account?.type === 'psychologist'
+      ? (psychologist?.name ?? account.psychologist.name)
+      : (user?.name ?? account?.user.name)
 
   const signUserOut = async () => {
     await signOut()

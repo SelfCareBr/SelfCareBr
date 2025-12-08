@@ -13,7 +13,7 @@ export function Chip({ children, onDelete, ...props }: ChipProps) {
     <div
       {...props}
       className={twMerge(
-        'inline-flex items-center gap-2 rounded-full bg-stroke px-3 py-1 text-sm',
+        'inline-flex max-w-full items-center gap-2 rounded-full bg-stroke px-3 py-1 text-sm break-words whitespace-normal',
         props.className
       )}
     >

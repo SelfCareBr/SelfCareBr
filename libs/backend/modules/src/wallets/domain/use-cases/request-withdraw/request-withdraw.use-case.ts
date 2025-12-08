@@ -1,5 +1,9 @@
 import { Either, JobQueue, QueueProviderInterface, left, right } from '@backend/shared/contracts'
-import { ListOfEntities, NotFoundError } from '@backend/shared/errors'
+import {
+  InsufficientWalletBalanceError,
+  ListOfEntities,
+  NotFoundError,
+} from '@backend/shared/errors'
 import {
   ActivatedStatusFilter,
   ActivatedStatusFilterTypes,
@@ -29,7 +33,7 @@ type Input = {
 }
 
 export namespace RequestWithdrawUseCaseOutput {
-  export type Error = NotFoundError | ValueObjectValueInvalidError
+  export type Error = NotFoundError | ValueObjectValueInvalidError | InsufficientWalletBalanceError
   export type Success = {
     transactionId: string
   }
@@ -57,6 +61,11 @@ export class RequestWithdrawUseCase {
 
     const wallet = await this.walletsRepository.findById(walletId)
     if (!wallet) return left(new NotFoundError(ListOfEntities.WALLET))
+
+    // Block request when wallet balance is insufficient
+    if (wallet.balance < amount.value) {
+      return left(new InsufficientWalletBalanceError())
+    }
 
     const transaction = WalletTransaction.create({
       props: {

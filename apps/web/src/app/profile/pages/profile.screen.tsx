@@ -146,7 +146,11 @@ export function ProfileScreen() {
                         className="w-full rounded-xl border border-stroke px-3 py-2 text-sm focus:border-primary focus:outline-none"
                         placeholder="Valor em reais (ex: 100,00)"
                         value={withdrawAmount}
-                        onChange={(e) => setWithdrawAmount(e.target.value)}
+                        onChange={(e) => {
+                          const cents = currency.restore(e.target.value)
+                          const masked = cents > 0 ? currency.apply(cents) : ''
+                          setWithdrawAmount(masked)
+                        }}
                       />
 
                       <ButtonComponent
