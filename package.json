@@ -91,7 +91,7 @@
     "@nx/react": "21.6.3",
     "@nx/vite": "21.6.3",
     "@nx/web": "21.6.3",
-    "@nx/webpack": "21.6.3",
+    "@nx/webpack": "22.1.2",
     "@nx/workspace": "21.6.3",
     "@svgr/rollup": "8.1.0",
     "@swc-node/register": "1.9.2",
