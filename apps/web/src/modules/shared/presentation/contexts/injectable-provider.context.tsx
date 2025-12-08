@@ -19,6 +19,7 @@ import { makeScheduleConsultationUseCase } from '@/modules/consultations/use-cas
 import { makeCreatePsychologistReviewUseCase } from '@/modules/psychologists/use-cases/create-review/create-psychologist-review-use-case.factory'
 import { makeListPsychologistsUseCase } from '@/modules/psychologists/use-cases/list-psychologists/list-psychologists-use-case.factory'
 import { makeShowPsychologistUseCase } from '@/modules/psychologists/use-cases/show-psychologist/show-psychologist-use-case.factory'
+import { makeUpdateAvailabilitiesUseCase } from '@/modules/psychologists/use-cases/update-availabilities/update-availabilities-use-case.factory'
 // removed unused domains: campaign, category, cities, establishments, plans, users
 import { makeCreateUserUseCase } from '@/modules/users/use-cases/create-user/create-user-use-case.factory'
 import { makeListUsersUseCase } from '@/modules/users/use-cases/list-users/list-users-use-case.factory'
@@ -52,6 +53,7 @@ const injectables = {
   completeConsultationUseCase: makeCompleteConsultationUseCase,
   listPsychologistsUseCase: makeListPsychologistsUseCase,
   showPsychologistUseCase: makeShowPsychologistUseCase,
+  updatePsychologistAvailabilitiesUseCase: makeUpdateAvailabilitiesUseCase,
   createPsychologistReviewUseCase: makeCreatePsychologistReviewUseCase,
   createUserUseCase: makeCreateUserUseCase,
   updateUserUseCase: makeUpdateUserUseCase,

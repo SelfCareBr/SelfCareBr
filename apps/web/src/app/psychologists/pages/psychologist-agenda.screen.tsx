@@ -11,6 +11,7 @@ import {
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { FiMoreVertical } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
 
 import { useAuth } from '@/modules/auth/presentation/contexts/authentication-context'
 import { useCancelConsultation } from '@/modules/consultations/hooks/use-cancel-consultation'
@@ -252,6 +253,13 @@ export function PsychologistAgendaScreen() {
                 Atualizando
               </div>
             )}
+
+            <Link
+              to="/psicologos/disponibilidade"
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Ajustar disponibilidade
+            </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
