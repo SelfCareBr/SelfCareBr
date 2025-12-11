@@ -72,7 +72,7 @@ export function SlideOverRoot({
               leaveFrom="translate-x-0"
               leaveTo="translate-x-full"
             >
-              <div className="flex h-full min-w-[36rem] flex-col overflow-y-auto bg-white shadow-xl ">
+              <div className="flex h-full w-screen min-w-[36rem] max-w-[44rem] flex-col overflow-y-auto bg-white shadow-xl ">
                 <div className="flex flex-row items-center gap-4 p-6">
                   {headerLeft && (
                     <IconButtonComponent size="lg" mode="transparent">

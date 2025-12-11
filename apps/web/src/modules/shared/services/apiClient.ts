@@ -6,6 +6,11 @@ export const api = axios.create({
 })
 
 export function setAccessToken(token?: string) {
-  if (token) api.defaults.headers.common['Authorization'] = `Bearer ${token}`
-  else delete api.defaults.headers.common['Authorization']
+  if (token) {
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
+  } else {
+    delete api.defaults.headers.common['Authorization']
+    delete axios.defaults.headers.common['Authorization']
+  }
 }

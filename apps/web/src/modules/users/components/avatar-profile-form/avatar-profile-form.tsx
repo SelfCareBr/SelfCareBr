@@ -18,6 +18,7 @@ export type AvatarProfileFormProps = {
   isLoading?: boolean
   onSubmit: (formData: AvatarProfileFormDataSubmitOutput) => void
   onClose: () => void
+  avatarLabel?: string
 }
 
 export function AvatarProfileForm({
@@ -26,6 +27,7 @@ export function AvatarProfileForm({
   onClose,
   avatarUri,
   isLoading,
+  avatarLabel,
 }: AvatarProfileFormProps) {
   const resolver = useValidationResolver(AvatarProfileFormValidation)
 
@@ -50,7 +52,7 @@ export function AvatarProfileForm({
               <SlideOverField error={errors.avatar?.message}>
                 <SlideOverField.Container>
                   <SlideOverField.Content>
-                    <SlideOverField.Label>Foto do usuário</SlideOverField.Label>
+                    <SlideOverField.Label>{avatarLabel ?? 'Foto do usuário'}</SlideOverField.Label>
 
                     <div className="flex w-72 flex-col">
                       <ImagePicker uri={avatarUri ?? undefined} {...field} />

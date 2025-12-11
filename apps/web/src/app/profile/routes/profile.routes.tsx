@@ -1,13 +1,13 @@
 import { RouteObject } from 'react-router-dom'
 
-import { ProfileScreen } from '../pages/profile.screen'
+import { ProfileIndexScreen } from '../pages/profile-index.screen'
 
 export const profileRoutes: RouteObject = {
   path: 'perfil',
   children: [
     {
       index: true,
-      Component: ProfileScreen,
+      Component: ProfileIndexScreen,
       handle: {
         searchBarConfig: {
           title: 'Perfil',

@@ -36,6 +36,7 @@ export {
   FiClock as Clock,
   FiSlash as Ban,
   FiCoffee as Coffee,
+  FiHome as Home,
   FiLifeBuoy as LifeBuoy,
   FiFlag as Flag,
   FiAward as Award,
