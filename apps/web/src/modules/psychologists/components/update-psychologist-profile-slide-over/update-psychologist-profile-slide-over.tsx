@@ -1,7 +1,7 @@
 import { SlideOver } from '@frontend/web/ui'
 
-import { useUpdatePsychologist } from '@/modules/psychologists/hooks/use-update-psychologist'
 import { useLoggedPsychologist } from '@/modules/psychologists/hooks/use-logged-psychologist'
+import { useUpdatePsychologist } from '@/modules/psychologists/hooks/use-update-psychologist'
 
 import {
   PsychologistProfileForm,

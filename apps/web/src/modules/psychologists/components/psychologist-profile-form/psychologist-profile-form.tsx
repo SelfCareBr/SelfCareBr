@@ -1,9 +1,10 @@
+import { useEffect, useMemo } from 'react'
+
 import { ValidationBuilder } from '@frontend/common/helpers/validation-builder'
 import { ValidationComposite } from '@frontend/common/helpers/validation-composite'
 import { useValidationResolver } from '@frontend/common/presentation/hooks'
 import { currencyMask, isEmailValid, phoneMask } from '@frontend/common/utils'
 import { ButtonComponent, Chip, InputComponent, SlideOver, SlideOverField } from '@frontend/web/ui'
-import { useEffect, useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 const psychologistProfileFormValidation = ValidationComposite.build(
